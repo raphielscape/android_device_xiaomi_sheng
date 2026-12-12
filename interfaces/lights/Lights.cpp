@@ -416,6 +416,8 @@ ndk::ScopedAStatus Lights::getLights(std::vector<HwLight>* lights) {
 
 void Lights::refreshEnabled() {
     std::lock_guard<std::mutex> lock(mMutex);
+    // Without an LED node every attempt fails and logs; setLightState() rejects too.
+    if (!mLedDetected) return;
     bool enabled = ::android::base::GetBoolProperty("persist.sys.sheng.indicator", false);
     if (enabled == mEnabled && mApplied) return;
     mEnabled = enabled;
