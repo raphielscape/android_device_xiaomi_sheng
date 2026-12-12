@@ -283,6 +283,8 @@ public final class ShengStylusApplication extends Application {
                     retryAt = SystemClock.uptimeMillis() + Math.min(60000, 5000L << failures);
                 });
         session.observe(currentAwake, currentDock);
+        // observe() can fail the session, and the finished callback then clears it.
+        if (session == null) return;
         session.start();
     }
 }
