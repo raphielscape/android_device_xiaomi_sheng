@@ -1,4 +1,5 @@
 # Standalone sheng stock blob inventory, including native Dolby stack.
+# Default source: HyperOS OS3.0.3.0.WNXMIXM. Entries pinned with a SHA-1 name their own source.
 odm/bin/fidoca
 odm/bin/hw/vendor.qti.camera.provider-service_64
 odm/bin/hw/vendor.xiaomi.hw.touchfeature@1.0-service
