@@ -318,11 +318,15 @@ void testThermalGovernor() {
     GovernorOutputs o4b = gov.stepOnce();
     assert(o4b.displayFpsCdev == 8 && o4b.tempState == 112520001);
 
-    // Charger thermistor spike (charger_therm0 >= 58 C) forces max battery cdev 16
+    // Charger thermistor spike (charger_therm0 >= 58 C) forces max battery cdev 16,
+    // holds across the 2 C hysteresis band (57.5 C), and releases below 56 C.
     writeFile(root / "thermal_zone51/temp", "34000");
     writeFile(root / "thermal_zone56/temp", "58500");
     GovernorOutputs o4c = gov.stepOnce();
     assert(o4c.batteryCdev == 16);
+    writeFile(root / "thermal_zone56/temp", "57500");
+    GovernorOutputs o4d = gov.stepOnce();
+    assert(o4d.batteryCdev == 16);
     writeFile(root / "thermal_zone56/temp", "37078");
 
     // Cool down to 28 C -> all cooling levels release cleanly to 0

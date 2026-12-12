@@ -339,12 +339,18 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     (void)readZoneMc(tzBattery_, battMc);
     (void)readZoneMc(tzCharger0_, chg0Mc);
 
-    // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling
+    // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling (2 C hysteresis)
     state_.batteryLevel = evalSteps(batteryStepRules(), state_.batteryLevel, skinMc);
     out.batteryCdev = (state_.batteryLevel > 0)
                           ? batteryStepRules()[state_.batteryLevel - 1].target
                           : 0;
-    if (usbMc >= 60000 || battMc >= 48000 || chg0Mc >= 58000 || skinMc >= 46500) {
+    if (usbMc >= 60000 || battMc >= 48000 || chg0Mc >= 58000) {
+        state_.batteryCeilingActive = true;
+    } else if (state_.batteryCeilingActive &&
+               usbMc < 58000 && battMc < 46000 && chg0Mc < 56000) {
+        state_.batteryCeilingActive = false;
+    }
+    if (state_.batteryCeilingActive || skinMc >= 46500) {
         out.batteryCdev = (cdevBattery_.maxState > 0) ? cdevBattery_.maxState : 16;
     }
     writeCdevIfChanged(cdevBattery_, out.batteryCdev);

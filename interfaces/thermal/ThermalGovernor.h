@@ -31,6 +31,7 @@ struct GovernorStepState {
     size_t tempStateSkinLevel = 0;
     size_t tempStateFlashLevel = 0;
     bool lowBatteryActive = false;
+    bool batteryCeilingActive = false;
 };
 
 struct GovernorOutputs {
