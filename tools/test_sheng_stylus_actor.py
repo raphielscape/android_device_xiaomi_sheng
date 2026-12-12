@@ -297,8 +297,12 @@ public class PenActorTest {
   shortcuts.haptic.accept(3);r.run(15100);
   check(r.count(0x5e)==1 && r.finished==0 && r.nativeControl.ready==1,
         "missing accessory reply does not end writing");
-  shortcuts.haptic.accept(4);r.run(1500);
+  shortcuts.haptic.accept(4);r.run(100);
   check(r.count(0x5e)==1,"do not reuse an opcode while its late reply can match");
+  r.run(1500);
+  shortcuts.haptic.accept(4);r.run(100);
+  check(r.count(0x5e)==1 && r.nativeControl.owned && r.nativeControl.ready==1,
+        "a delivered late reply does not unblock the opcode or disturb writing");
   shortcuts.pointer.accept(true);r.run(500);
   shortcuts.pointer.accept(false);r.run(500);
   check(r.count(0x5f)==2 && r.finished==0,"the fence leaves other accessory commands available");
@@ -306,6 +310,11 @@ public class PenActorTest {
   PenShortcutController.latest.haptic.accept(3);fresh.run(100);
   PenShortcutController.latest.haptic.accept(4);fresh.run(100);
   check(fresh.count(0x5e)==2,"a new session can repeat successfully acknowledged haptics");
+  Run noWrite=new Run();noWrite.start();noWrite.run(4000);
+  noWrite.pen.gatt.omitWriteCallback=true;
+  PenShortcutController.latest.haptic.accept(3);noWrite.run(15100);
+  check(noWrite.count(0x5e)==1 && noWrite.finished==1 && noWrite.nativeControl.releases==1
+        && !noWrite.nativeControl.owned,"a reply without ATT write completion does not save the session");
  }
  static void dockWake(){lateAccessoryReply();allocationFailure();Run r=new Run();r.start();r.run(4000);
   check(r.nativeControl.acquires==1&&r.nativeControl.ready==1,"initial native owner/ready");
