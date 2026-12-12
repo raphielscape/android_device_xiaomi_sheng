@@ -4,7 +4,13 @@ import argparse
 import json
 from pathlib import Path
 
-NAMES = {"SFMainPolicy", "SFRenderEnginePolicy"}
+DISPLAY_NAMES = {"SFMainPolicy", "SFRenderEnginePolicy"}
+ADPF_QOS_NAMES = {
+    "SCHED_QOS_SENSITIVE_EXTREME",
+    "SCHED_QOS_SENSITIVE_STANDARD",
+    "SCHED_QOS_NONE",
+}
+NAMES = DISPLAY_NAMES | ADPF_QOS_NAMES
 
 
 def profiles(path):
@@ -31,13 +37,16 @@ def verify(rom, product):
     if set(local) != NAMES:
         raise ValueError("Device override must contain only the two display profiles")
     base = profiles(rom / "system/core/libprocessgroup/profiles/task_profiles.json")
-    if not NAMES <= base.keys():
+    if not DISPLAY_NAMES <= base.keys():
         raise ValueError("ROM does not define the expected SurfaceFlinger profiles")
-    for name in NAMES:
+    for name in DISPLAY_NAMES:
         if cpuset(local[name]) != ["foreground"]:
             raise ValueError(f"{name} must select the foreground cpuset")
         if len(local[name]["Actions"]) != 1:
             raise ValueError(f"Unexpected extra action in {name}")
+    for name in ADPF_QOS_NAMES:
+        if local[name]["Actions"] != []:
+            raise ValueError(f"{name} must not alter thread cgroups or fail on missing vendor_sched")
     composer = device / "interfaces/display/composer/vendor.qti.hardware.display.composer-service-sheng.rc"
     declarations = [
         line.split()[1:]
@@ -56,7 +65,8 @@ def verify(rom, product):
     result = {
         "scope": "source configuration; runtime thread membership not tested",
         "passed": True,
-        "display_cpuset": {name: cpuset(local[name])[0] for name in sorted(NAMES)},
+        "display_cpuset": {name: cpuset(local[name])[0] for name in sorted(DISPLAY_NAMES)},
+        "adpf_qos_profiles": sorted(ADPF_QOS_NAMES),
         "hwc_profiles": declarations[0],
     }
     if product is not None:
