@@ -91,11 +91,21 @@ final class PenInputLease {
         return restoreOwned(-1);
     }
 
+    private void retireDebt(int index) throws Exception {
+        JSONObject debt = debts.remove(index);
+        try { save(); }
+        catch (Exception error) { debts.add(index, debt); throw error; }
+    }
+
     private boolean restoreOwned(int onlyId) throws Exception {
         boolean unresolved = false;
         for (int index = debts.size() - 1; index >= 0; index--) {
             JSONObject debt = debts.get(index);
             JSONArray ids = debt.getJSONArray("ownedIds");
+            if (ids.length() == 0) {
+                retireDebt(index);
+                continue;
+            }
             for (int offset = ids.length() - 1; offset >= 0; offset--) {
                 int id = ids.getInt(offset);
                 if (id < 0) throw new IllegalStateException("Invalid owned input ID");
@@ -114,9 +124,15 @@ final class PenInputLease {
                 if (current != null && (!matches(current, debt) || !current.isEnabled())) {
                     unresolved = true; continue;
                 }
-                ids.remove(offset); save();
+                // Keep restoration authority in memory until the journal commits.
+                if (ids.length() == 1) {
+                    retireDebt(index);
+                } else {
+                    ids.remove(offset);
+                    try { save(); }
+                    catch (Exception error) { ids.put(id); throw error; }
+                }
             }
-            if (ids.length() == 0) { debts.remove(index); save(); }
         }
         return !unresolved;
     }

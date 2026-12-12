@@ -125,6 +125,22 @@ public class PenInputLeaseTest {
   r=new Run();Files.writeString(new File(r.context.files,"pro-input-lease.json").toPath(),"{broken",StandardCharsets.UTF_8);Run malformed=r;
   rejects(()->new PenInputLease(malformed.context),"corrupt journal must fail closed");check(r.manager.disables==0&&r.manager.enables.isEmpty(),"corrupt journal changes no input state");
  }
+ static void failedRestoreCommit()throws Exception{
+  for(boolean multiple:new boolean[]{false,true}){
+   Run r=new Run();InputDevice target=r.target(3);if(multiple)r.target(33);
+   r.guard();
+   Path blocked=Files.createDirectory(new File(r.context.files,"pro-input-lease.json.new").toPath());
+   rejects(r.lease::restore,"restore reports failure when the journal cannot retire ownership");
+   rejects(r.lease::restore,"retry must keep ownership until the journal commits");
+   rejects(r.lease::restore,"repeated write failures must not report successful restoration");
+   check(entries(r)==1,"disk still records the owned input");
+   Files.delete(blocked);
+   check(r.lease.restore()&&entries(r)==0,"retry commits the restored ownership before success");
+   target.enabled=false;r.manager.disabled.add(3);r.manager.enables.clear();
+   r.lease=new PenInputLease(r.context);
+   check(r.lease.restore()&&!target.enabled&&r.manager.enables.isEmpty(),"restart must not enable an input disabled by another owner");
+  }
+ }
  static void pointerMode()throws Exception{
   for(int product:new int[]{0x4d80,0x3280,0x5081,0x3281}){
    Run run=new Run();PenModel model=PenModel.fromBluetoothIds(34,product);
@@ -154,7 +170,7 @@ public class PenInputLeaseTest {
    check(!mouse.enabled,"external mouse disable is never overridden");
   }
  }
- public static void main(String[] args)throws Exception{root=Path.of(args[0]);identityAndPriorState();ordinaryCompanion();asynchronousAndAbsent();reconnectAndCrash();writeFailureAndBoot();pointerMode();System.out.println("PASS input_lease_checks="+checks+" hardware_tested=false framework_input_service_tested=false");}
+ public static void main(String[] args)throws Exception{root=Path.of(args[0]);identityAndPriorState();ordinaryCompanion();asynchronousAndAbsent();reconnectAndCrash();writeFailureAndBoot();failedRestoreCommit();pointerMode();System.out.println("PASS input_lease_checks="+checks+" hardware_tested=false framework_input_service_tested=false");}
 }
 '''
 }
