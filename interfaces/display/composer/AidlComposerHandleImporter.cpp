@@ -81,7 +81,13 @@ void ComposerHandleImporter::InoFdMapRemove(int fd) {
     return;
   }
   uint64_t ino = static_cast<uint64_t>(buf1.st_ino);
-  std::vector<uint32_t> *fds = &ino_fds_map_[ino];
+  // find(), not operator[]: a miss must not insert an empty entry that is never erased.
+  auto map_it = ino_fds_map_.find(ino);
+  if (map_it == ino_fds_map_.end()) {
+    ALOGW("Ino value not found! Should not happen. ino=%lu", ino);
+    return;
+  }
+  std::vector<uint32_t> *fds = &map_it->second;
   auto it = std::find(fds->begin(), fds->end(), static_cast<uint32_t>(fd));
   if (it == fds->end()) {
     ALOGW("Ino value not found! Should not happen. ino=%lu, size=%zu", ino, fds->size());
