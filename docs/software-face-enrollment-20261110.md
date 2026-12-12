@@ -77,7 +77,7 @@ Final artifact is `artifacts/ShengFaceLab-enrollment-20261110/ShengFaceLab.apk`.
 Disposable build, source verification/sync and installed runtime evidence live
 in `reports/device/20261110-resume/face-enrollment/`. The updated sources are
 synced to the WSL device tree for future builds. The user subsequently confirmed
-the new enrollment flow with “可以了” and proposed cosine >0.5 as a practical
+the new enrollment flow worked and proposed cosine >0.5 as a practical
 recognition threshold. Record this as user acceptance of the test flow; the
 installed lab still makes no unlock decision. Threshold evaluation and formal
 system integration are now the first task in REPAIR_GOAL.md.

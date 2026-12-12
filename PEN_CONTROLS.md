@@ -1,22 +1,19 @@
-# 手写笔控制
+# Pen controls
 
-支持已识别的普通版和 Pro 手写笔。书写和压感保留原有输入链路；普通版的压力转发仅用于精确匹配的 HID 描述符，不猜测未知型号布局。
+- **Focus Pen:** button 1 takes a screenshot; button 2 opens the shortcut menu; hold button 3 to use the mouse pointer, then release to exit.
+- **Focus Pen Pro:** enable the mouse pointer in the shortcut menu. Squeeze to click, hold the squeeze to drag, release to let go, and double-tap the barrel to exit. Barrel swipes scroll up or down.
+- The pen and a connected mouse or trackpad share Android's system cursor. Exiting pen mouse mode leaves the other devices active.
 
-普通版三键分别用于截图、快捷菜单、按住启用系统鼠标指针；第三键松开后退出。
-Pro 在快捷菜单中打开鼠标指针，握压单击、按住握压拖动，松开释放；双击笔杆退出。笔身上滑和下滑固定为页面上下滚动。
-鼠标是 Android 原生指针，与键盘触摸板共用显示器光标；退出笔鼠标后，其他鼠标设备仍可能保留光标。
+## Per-app shortcuts
 
-## 应用接管
+Add an app to the shortcut exclusion list in Pen Settings to send these keys to that app while it has focus:
 
-在手写笔设置的“全局快捷键屏蔽列表”选择应用并保存。只有该应用位于当前用户的前台焦点窗口时，停用系统截图、菜单、鼠标等快捷动作，并向该应用发送可绑定的兼容键。
-
-| 输入 | 应用收到的键 |
+| Pen input | Key sent |
 | --- | --- |
-| 普通版第一／第二／第三键 | F1／F2／F3 |
-| Pro 握压／双击笔杆 | F1／F2 |
-| Pro 笔身上滑／下滑 | PageUp／PageDown |
+| Standard buttons 1 / 2 / 3 | F1 / F2 / F3 |
+| Pro squeeze / barrel double-tap | F1 / F2 |
+| Pro barrel swipe up / down | PageUp / PageDown |
 
-请在绘画应用内将这些键绑定为所需工具。本功能不修改第三方应用，也不自动替应用配置画笔或橡皮。
-未选择的应用继续使用全局动作；初始列表为空。切换焦点、锁屏和断开时取消按住状态；事件只定向当前应用 UID，不向其他应用广播。
+Bind the keys in the drawing app. The list starts empty; apps outside it use the global actions. Focus changes, screen lock, and disconnection release held keys. Delivery is scoped to the focused app's UID.
 
-APK 更新依赖同签名的系统底包。完整支持需要配套原生服务、键位表、权限与 SELinux 策略；单独安装 APK 不能替代这些分区内容。
+APK upgrades require a matching system-app signature. The ROM supplies the paired vendor service, key layouts, permissions, and SELinux policy.

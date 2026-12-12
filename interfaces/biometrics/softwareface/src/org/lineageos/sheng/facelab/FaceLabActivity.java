@@ -82,7 +82,7 @@ public class FaceLabActivity extends Activity {
         @Override public void onDisplayChanged(int id) {
             if (cameraRequested && getDisplay() != null && id == getDisplay().getDisplayId()
                     && getDisplay().getRotation() != openedDisplayRotation) {
-                stopCamera(); message("方向已改变，请重新开启前摄；未完成的采集已取消");
+                stopCamera(); message("Screen orientation changed. Reopen the front camera. Incomplete capture was canceled.");
             }
         }
     };
@@ -103,27 +103,27 @@ public class FaceLabActivity extends Activity {
             view.setPadding(pad + bars.left, pad + bars.top, pad + bars.right, pad + bars.bottom);
             return insets;
         });
-        TextView title = new TextView(this); title.setTextSize(22); title.setText(isSystemFace() ? "人脸解锁" : "人脸录入测试");
+        TextView title = new TextView(this); title.setTextSize(22); title.setText(isSystemFace() ? "Face unlock" : "Face enrollment test");
         root.addView(title);
         TextView description = new TextView(this);
         description.setText(isSystemFace()
-                ? "录入人脸后可用于解锁平板。重启后的首次解锁仍需锁屏密码。\n请靠近镜头，保持整张脸清晰入镜。"
-                : "自行编写的前摄与特征采集测试。仅点击后开启摄像头。\n"
-                + "只在本应用保存加密特征，不保存照片；尚未接入系统解锁。");
+                ? "Enroll your face to unlock the tablet. After a restart, use your screen lock credential for the first unlock.\nMove closer and keep your whole face clearly in view."
+                : "Test front camera capture and face recognition. The camera opens only when you tap Open front camera.\n"
+                + "Only this app stores the encrypted face features. It does not save photos or unlock the tablet.");
         root.addView(description);
         preview = new Preview(); root.addView(preview, new LinearLayout.LayoutParams(-1, 0, 1));
         status = new TextView(this); status.setTextSize(18); root.addView(status);
         guidanceView = new TextView(this); guidanceView.setTextSize(16); root.addView(guidanceView);
         performanceView = new TextView(this); performanceView.setTextSize(14);
         if (!isSystemFace()) root.addView(performanceView);
-        button(root, "开启前摄", this::requestCamera);
-        if (!isSystemFace()) button(root, "检查识别引擎（不打开前摄）", this::checkEngine);
-        button(root, isSystemFace() ? "录入人脸" : "录入样本（先验证锁屏密码）", this::requestEnrollment);
-        if (!isSystemFace()) button(root, "比较当前人脸", this::requestComparison);
-        button(root, "停止前摄", this::stopCamera);
-        button(root, isSystemFace() ? "删除人脸" : "删除已录入样本", this::requestDelete);
+        button(root, "Open front camera", this::requestCamera);
+        if (!isSystemFace()) button(root, "Check recognition engine without opening the camera", this::checkEngine);
+        button(root, isSystemFace() ? "Enroll face" : "Enroll sample (confirm screen lock first)", this::requestEnrollment);
+        if (!isSystemFace()) button(root, "Compare current face", this::requestComparison);
+        button(root, "Stop front camera", this::stopCamera);
+        button(root, isSystemFace() ? "Delete face" : "Delete enrolled sample", this::requestDelete);
         addSystemControls(root);
-        setContentView(root); root.requestApplyInsets(); message("前摄尚未开启");
+        setContentView(root); root.requestApplyInsets(); message("Front camera is off");
         getSystemService(DisplayManager.class).registerDisplayListener(displayListener, new Handler(getMainLooper()));
         if (getIntent().getBooleanExtra("engine_self_test", false)) checkEngine();
     }
@@ -141,24 +141,24 @@ public class FaceLabActivity extends Activity {
         collector.cancel(); enrollmentRequest.cancel(false);
         worker.post(() -> {
             purpose++; collector.cancel(); comparing = false; wipeEnrolled();
-            try { store.delete(); message(isSystemFace() ? "人脸已删除" : "已删除样本及加密密钥"); }
-            catch (Exception e) { message("删除未完成：" + e.getClass().getSimpleName()); }
+            try { store.delete(); message(isSystemFace() ? "Face deleted" : "Sample and encryption key deleted"); }
+            catch (Exception e) { message("Could not finish deleting: " + e.getClass().getSimpleName()); }
         });
     }
 
     private void checkEngine() {
-        message("正在检查识别引擎，前摄保持关闭…");
+        message("Checking the recognition engine. The front camera stays off…");
         worker.post(() -> {
-            if (cameraRequested || camera != null || analysisGate.busy()) { message("请先停止前摄并等待当前检测结束"); return; }
+            if (cameraRequested || camera != null || analysisGate.busy()) { message("Stop the front camera and wait for the current detection to finish."); return; }
             try {
                 if (engine == null) engine = new OpenCvEngine(this);
                 engine.checkFeatureOutput();
                 android.util.Log.i("ShengFaceLab", engine.benchmark());
                 android.util.Log.i("ShengFaceLab", "Engine self-test passed; camera not opened");
-                message("检测与识别引擎检查通过，前摄尚未开启");
+                message("Detection and recognition engine checks passed. The front camera is off.");
             } catch (Exception | LinkageError failure) {
                 android.util.Log.e("ShengFaceLab", "Engine self-test failed", failure);
-                message("识别引擎检查失败：" + failure.getClass().getSimpleName());
+                message("Recognition engine check failed: " + failure.getClass().getSimpleName());
             }
         });
     }
@@ -181,7 +181,7 @@ public class FaceLabActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
-        stopCamera(); message("方向已改变，请重新开启前摄；未完成的采集已取消");
+        stopCamera(); message("Screen orientation changed. Reopen the front camera. Incomplete capture was canceled.");
     }
 
     private void requestCamera() {
@@ -189,13 +189,13 @@ public class FaceLabActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION); return;
         }
         if (!resumed || cameraRequested) return;
-        if (!preview.available()) { message("预览区域正在准备，请稍后点击开启前摄"); return; }
+        if (!preview.available()) { message("The preview is getting ready. Try opening the front camera again in a moment."); return; }
         cameraRequested = true;
         long token = epoch.incrementAndGet();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         openedDisplayRotation = getDisplay().getRotation();
         int degrees = openedDisplayRotation * 90;
-        message("正在开启普通前摄…");
+        message("Opening the front camera…");
         worker.post(() -> openCamera(token, degrees));
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
@@ -203,7 +203,7 @@ public class FaceLabActivity extends Activity {
         if (code == CAMERA_PERMISSION || code == ENROLLMENT_PERMISSION) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
                 if (code == ENROLLMENT_PERMISSION) requestEnrollment(); else requestCamera();
-            } else message("未授予前摄权限");
+            } else message("Camera permission was not granted.");
         }
     }
     private boolean current(long token) { return resumed && token == epoch.get(); }
@@ -215,7 +215,7 @@ public class FaceLabActivity extends Activity {
         if (preview != null) preview.clear();
         if (performanceView != null) performanceView.setText("");
         if (worker != null) worker.post(this::closeCamera);
-        message("前摄已停止，未完成的采集已取消");
+        message("Front camera stopped. Incomplete capture was canceled.");
     }
     private void closeCamera() {
         // Repeat cancellation on the camera worker: a start already executing
@@ -241,7 +241,7 @@ public class FaceLabActivity extends Activity {
         if (!current(token)) return;
         try {
             if (engine == null) {
-                message("正在加载已校验的检测和识别模型…");
+                message("Loading the verified detection and recognition models…");
                 engine = new OpenCvEngine(this);
             }
             if (!current(token)) return;
@@ -288,7 +288,7 @@ public class FaceLabActivity extends Activity {
                     if (next == null) return;
                     receivedFrames++; statistics(token);
                     processImage(next, token);
-                } catch (Exception e) { cameraFailure(token, "接收前摄帧失败：" + e.getClass().getSimpleName()); }
+                } catch (Exception e) { cameraFailure(token, "Could not receive a front camera frame: " + e.getClass().getSimpleName()); }
             }, worker);
             final String frontId=front;
             final Size displaySize=selectedPreview;
@@ -300,11 +300,11 @@ public class FaceLabActivity extends Activity {
                     Surface target=preview.configure(displaySize,rotation);
                     if (!worker.post(() -> openDevice(token,frontId,target,disableRotateCrop,fps))) target.release();
                 } catch (RuntimeException failure) {
-                    worker.post(() -> cameraFailure(token,"预览区域已关闭，请重新开启前摄"));
+                    worker.post(() -> cameraFailure(token,"Preview closed. Reopen the front camera."));
                 }
             });
         } catch (Exception | LinkageError e) {
-            cameraFailure(token, "开启前摄或引擎失败：" + e.getClass().getSimpleName());
+            cameraFailure(token, "Could not start the front camera or recognition engine: " + e.getClass().getSimpleName());
         }
     }
     private static Range<Integer> previewRate(Range<Integer>[] rates) {
@@ -349,25 +349,25 @@ public class FaceLabActivity extends Activity {
                                     runOnUiThread(() -> { if (current(token)) preview.showStream(); });
                                     android.util.Log.i("ShengFaceLab","Preview stream="+preview.streamSizeText()
                                             +" YUV="+reader.getWidth()+"x"+reader.getHeight()+" FPS="+fps);
-                                    message("前摄已开启，软件检测已就绪；请保持单人正脸入镜");
+                                    message("Front camera and face detection are ready. Keep one face in view, looking at the camera.");
                                     beginEnrollment(token);
-                                } catch (Exception e) { cameraFailure(token, "启动预览失败：" + e.getClass().getSimpleName()); }
+                                } catch (Exception e) { cameraFailure(token, "Could not start preview: " + e.getClass().getSimpleName()); }
                             }
                             @Override public void onConfigureFailed(CameraCaptureSession s) {
-                                s.close(); cameraFailure(token, "前摄流配置失败");
+                                s.close(); cameraFailure(token, "Front camera stream setup failed.");
                             }
                         }, worker);
-                    } catch (Exception e) { cameraFailure(token, "配置前摄失败：" + e.getClass().getSimpleName()); }
+                    } catch (Exception e) { cameraFailure(token, "Could not configure the front camera: " + e.getClass().getSimpleName()); }
                 }
                 @Override public void onDisconnected(CameraDevice device) {
-                    device.close(); cameraFailure(token, "前摄已断开");
+                    device.close(); cameraFailure(token, "Front camera disconnected.");
                 }
                 @Override public void onError(CameraDevice device, int error) {
-                    device.close(); cameraFailure(token, "前摄错误 " + error);
+                    device.close(); cameraFailure(token, "Front camera error " + error);
                 }
             }, worker);
         } catch (Exception | LinkageError e) {
-            cameraFailure(token, "开启前摄失败：" + e.getClass().getSimpleName());
+            cameraFailure(token, "Could not open the front camera: " + e.getClass().getSimpleName());
         }
     }
     private static long sizeCost(Size size) {
@@ -381,12 +381,12 @@ public class FaceLabActivity extends Activity {
         }
         if (enrollmentRequest.pending(SystemClock.elapsedRealtime())) { continueEnrollment(); return; }
         Intent intent = getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent(
-                "确认录入测试", "确认锁屏密码后，将开启前摄并录入；请靠近镜头，保持整张脸入镜");
-        if (intent == null) { message("请先设置锁屏密码"); return; }
+                "Confirm test enrollment", "Confirm your screen lock to open the front camera and start enrollment. Move closer and keep your whole face in view.");
+        if (intent == null) { message("Set a screen lock first."); return; }
         if (!enrollmentRequest.confirm()) return;
         try { startActivityForResult(intent, CONFIRM_CREDENTIAL); }
         catch (RuntimeException failure) {
-            enrollmentRequest.cancel(false); message("无法打开锁屏密码确认，请稍后重试");
+            enrollmentRequest.cancel(false); message("Could not open screen lock confirmation. Try again in a moment.");
         }
     }
     private void continueEnrollment() {
@@ -404,17 +404,17 @@ public class FaceLabActivity extends Activity {
         enrollmentDeadline = SystemClock.elapsedRealtime() + 30_000;
         worker.postDelayed(() -> {
             if (collector.generation() == generation && collector.collecting()) {
-                collector.cancel(); message("采集超时，未修改原有样本");
+                collector.cancel(); message("Capture timed out. The existing sample was not changed.");
             }
         }, 30_000);
-        message("采集 0/12：请靠近镜头，保持整张脸清晰入镜，允许轻微移动");
+        message("0/12 samples captured. Move closer and keep your whole face clearly in view. Slight movement is fine.");
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == CONFIRM_CREDENTIAL) {
             if (enrollmentRequest.result(result == RESULT_OK, SystemClock.elapsedRealtime())) {
-                message("密码已确认，正在准备前摄；录入时请靠近镜头"); continueEnrollment();
-            } else message("密码确认已取消或请求已失效");
+                message("Screen lock confirmed. Starting the front camera. Move closer for enrollment."); continueEnrollment();
+            } else message("Screen lock confirmation was canceled or expired.");
         }
     }
     private void wipeEnrolled() {
@@ -427,9 +427,9 @@ public class FaceLabActivity extends Activity {
             purpose++; collector.cancel(); comparing = false; wipeEnrolled();
             try {
                 enrolled = store.load(); comparing = enrolled != null && camera != null;
-                message(enrolled == null ? "尚未录入样本" : camera == null
-                        ? "请先开启前摄" : "正在比较，仅显示特征距离，不执行解锁");
-            } catch (Exception e) { message("读取样本失败：" + e.getClass().getSimpleName()); }
+                message(enrolled == null ? "No sample enrolled." : camera == null
+                        ? "Open the front camera first." : "Comparing face features. This shows similarity only and does not unlock the tablet.");
+            } catch (Exception e) { message("Could not read the sample: " + e.getClass().getSimpleName()); }
         });
     }
 
@@ -444,7 +444,7 @@ public class FaceLabActivity extends Activity {
         } catch (Exception failure) {
             if (owned) analysisGate.release();
             if (copied != null) copied.clear();
-            cameraFailure(token,"复制前摄帧失败："+failure.getClass().getSimpleName()); return;
+            cameraFailure(token,"Could not copy a front camera frame: "+failure.getClass().getSimpleName()); return;
         }
         // The camera Image is closed before native inference. Busy callbacks only drain and close.
         final OpenCvEngine.Frame frame=copied;
@@ -460,7 +460,7 @@ public class FaceLabActivity extends Activity {
                 if (!worker.post(() -> acceptResult(result,token,purposeToken,generation,frameTimestamp))
                         && result.embedding != null) Arrays.fill(result.embedding,0);
             } catch (Exception | LinkageError failure) {
-                worker.post(() -> cameraFailure(token,"检测前摄帧失败："+failure.getClass().getSimpleName()));
+                worker.post(() -> cameraFailure(token,"Face detection failed: "+failure.getClass().getSimpleName()));
             } finally { frame.clear(); analysisGate.release(); }
         })) { frame.clear(); analysisGate.release(); }
     }
@@ -474,19 +474,19 @@ public class FaceLabActivity extends Activity {
             });
             if (purposeToken != purpose) return;
             if (collector.collecting() && SystemClock.elapsedRealtime() >= enrollmentDeadline) {
-                collector.cancel(); message("采集超时，未修改原有样本"); return;
+                collector.cancel(); message("Capture timed out. The existing sample was not changed."); return;
             }
             String guidance=result.guidance;
             if (descriptor != null && collector.collecting()) {
                 if (collector.offer(generation, timestamp, descriptor)) {
-                    int count = collector.count(); message("采集 " + count + "/12");
+                    int count = collector.count(); message("Samples captured: " + count + "/12");
                     float[][] complete = collector.completed(generation);
                     if (complete != null) {
                         try {
                             // A pause/configuration change invalidates token before it can persist.
                             if (current(token)) {
-                                store.save(complete); message(isSystemFace() ? "人脸已录入，可开启人脸解锁"
-                                        : "已加密保存 12 个特征样本，可点击比较");
+                                store.save(complete); message(isSystemFace() ? "Face enrolled. You can now turn on face unlock."
+                                        : "Saved 12 encrypted face samples. Tap Compare current face to test them.");
                             }
                         } finally { for (float[] sample : complete) Arrays.fill(sample, 0); }
                     }
@@ -494,17 +494,17 @@ public class FaceLabActivity extends Activity {
             } else if (descriptor != null && comparing && enrolled != null) {
                 double sum = 0;
                 for (float[] sample : enrolled) sum += FaceEmbedding.cosine(descriptor, sample);
-                guidance=String.format(Locale.ROOT, "平均余弦相似度 %.4f（越高越相似）\n测试结果，不执行解锁", sum / enrolled.length);
+                guidance=String.format(Locale.ROOT, "Average cosine similarity: %.4f (higher means more similar)\nTest only. Does not unlock the tablet.", sum / enrolled.length);
             }
             periodic(token,guidance);
-        } catch (Exception e) { cameraFailure(token, "处理检测结果失败：" + e.getClass().getSimpleName()); }
+        } catch (Exception e) { cameraFailure(token, "Could not process the detection result: " + e.getClass().getSimpleName()); }
         finally { if (descriptor != null) Arrays.fill(descriptor,0); }
     }
     private void periodic(long token, String text) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastUi >= 500) {
             lastUi = now;
-            String prefix = collector.collecting() ? "当前采集 " + collector.count() + "/12：" : "";
+            String prefix = collector.collecting() ? "Samples captured: " + collector.count() + "/12: " : "";
             runOnUiThread(() -> { if (current(token)) guidanceView.setText(prefix+text); });
         }
     }
@@ -513,7 +513,7 @@ public class FaceLabActivity extends Activity {
         if (elapsed<2000) return;
         double seconds=elapsed/1000.0;
         long shown=displayedFrames.get();
-        String text=String.format(Locale.ROOT,"预览 %.1f 帧/秒 · 检测 %.1f 次/秒",
+        String text=String.format(Locale.ROOT,"Preview: %.1f fps · Detection: %.1f/s",
                 (shown-priorDisplayed)/seconds,analyzedFrames/seconds);
         android.util.Log.i("ShengFaceLab",String.format(Locale.ROOT,
                 "Pipeline preview_fps=%.2f received_fps=%.2f analyzed_fps=%.2f copy_ms=%.2f analysis_ms=%.2f",

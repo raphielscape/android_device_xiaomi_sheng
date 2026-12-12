@@ -5,7 +5,6 @@ The r31 offscreen Dolby Vision profile 8.1 reproduction fails to allocate format
 libcamxexternalformatutils.so and resolves CamxFormatUtil_GetStrideInBytes and
 the other layout functions. Both /vendor/lib64 and /odm/lib64 lack this library;
 the allocation service repeatedly reports the unresolved stride function.
-Evidence: reports/device/r31-video-investigation-20261108-101538.
 
 The original sheng firmware contains vendor/lib64/libcamxexternalformatutils.so,
 36264 bytes, SHA-256

@@ -81,9 +81,6 @@ policy input IDs, signatures and unrelated AVB descriptors. Syntax and base
 hash checks, image readback, signatures and reboot validation passed for r5.
 Ordinary rebuilds use the device's product modules and need no delta packager.
 
-## 待修：蓝牙耳机双向音频音量失效（2026-11-19）
+## Bluetooth headset volume during calls
 
-- 触发：连接蓝牙耳机后，同时使用麦克风输入和音频播放。
-- 现象：音量滑块拉到底才静音；任何非零档实际听感都相当于 100%，无法逐级调节。
-- 预期：双向音频期间，非零音量档也应能逐级调节。
-- 状态：用户实机反馈，尚未独立复现。应用、耳机型号、实际输出路由和蓝牙音频模式待确认；本次只记录，不修改音频实现。
+With simultaneous microphone input and playback, a reported volume fault mutes at zero and plays at full volume at every nonzero setting. Capture the app, headset, active route, and Bluetooth audio mode before changing the volume path.

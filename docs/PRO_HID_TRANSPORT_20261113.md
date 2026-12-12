@@ -46,7 +46,4 @@ hardware, and do not prove that later CCCD state held throughout the trial.
 They do not justify changing public Bluetooth sources, bypassing HID identity
 checks, synthesizing coordinates or marking writing fixed.
 
-Receipts, readbacks, retained capture and analysis are under workspace
-`reports/device/20261113-full-product/pen-hid-transport-review`. The user feedback
-and original trial are recorded separately in `pen-tip-physical-trial.json`.
 Ordinary Focus Pen remains without physical hardware acceptance.

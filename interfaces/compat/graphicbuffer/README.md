@@ -24,7 +24,5 @@ pinned in patch.py. Existing device-owned decoder filegroups supply the other
 two inputs. Generated vendor installers retain their original module names
 and destinations. The archive and patch tool are build inputs only.
 
-Evidence: workspace reports/device/r24-investigation/camera-* and
-graphicbuffer-abi-probe-r25.txt, followed by reports/device/r25-investigation.
 Successful generation or empty-object tests do not establish working camera
 preview, image processing, DRM, or real Dolby video-stream decoding.

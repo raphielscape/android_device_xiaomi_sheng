@@ -60,8 +60,6 @@ preferred-prebuilt selection. The device snapshot now uses `std::move`, and
 the hardware helper requests the two installed library paths. The composer,
 DAL, and DRM outputs compiled successfully through the generated normal Ninja
 graph; the preferred device ELF inputs and installed outputs were verified.
-The postbuild fresh-fetch audit is `upstream-refresh-submode-build-audit.json`:
-all 1,243 repo-managed projects are clean and all 13 public-source checks pass.
 This is build validation; 144 Hz runtime validation is still pending.
 
 DSI mode data is validated in `HWDeviceDRM::Init` before the legacy void

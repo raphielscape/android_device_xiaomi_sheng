@@ -30,7 +30,4 @@ Evidence directories under workspace `reports/device/20261113-full-product`:
 - `full-product-kernel-restat-run`: generated restat rule and Repo-cache failure.
 - `full-product-manifest-cache-run`: successful supervised incremental continuation.
 
-Compilation, package verification and artifact retention have successful
-terminal receipts under `full-product-native-validation` and the E-drive
-`normal-full-product` snapshot. None of these fixes is a hardware acceptance
-or completion of the whole device tree.
+Compilation and package verification passed. Hardware was not tested.

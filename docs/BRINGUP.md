@@ -1,13 +1,11 @@
-# sheng 设备配置
+# Sheng bring-up
 
-设备树面向小米平板 6S Pro，硬件型号为 24018RPACC。启动、分区、HAL、输入、音频、显示、权限和应用配置集中在本目录，原厂驱动由 `vendor/xiaomi/sheng` 提供。
+This tree targets the Xiaomi Pad 6S Pro (`24018RPACC`). It owns boot, partitions, HALs, input, audio, display, permissions, and device apps. `vendor/xiaomi/sheng` supplies the proprietary drivers.
 
-LineageOS 与 PixelOS 使用独立产品入口，共用硬件配置和内核输入。构建入口及命令见 [ROM 产品入口](ROM_COMPATIBILITY.md)。
+1. Follow the [build guide](../BUILD.md) to sync the device, vendor, kernel, module, and firmware inputs. Use the manifest for shared ROM sources and keep vendor firmware intact.
+2. Choose a [ROM product](ROM_COMPATIBILITY.md). Build it in a fresh output directory with its full product target.
+3. Check image sizes, VINTF, SELinux, native dependencies, and the AVB chain before flashing. Check boot and the affected hardware on the device after installation.
 
-准备源码时，应同时提供设备树、私有驱动、板级内核设备树、模块源码及固件输入。原厂固件保持原始内容，公共源码遵循目标 ROM 的清单。设备应用与随附特权权限放在 product。
+Keep kernel and module inputs together. Check module dependency and symbol metadata, the boot and recovery load lists, and firmware paths at first mount, normal boot, and recovery. Use separate source and output trees for each ROM.
 
-分区大小依据本机布局配置。内核及模块必须来自匹配的构建输入，打包时校对依赖、符号和模块加载清单。固件在系统启动、首次挂载和 Recovery 中需要使用各自可达的路径。
-
-首次构建使用对应 ROM 的完整产品目标。完整产物需要检查镜像大小、VINTF、SELinux、原生依赖和 AVB 链，再进行刷入与启动检查。切换 ROM 时使用独立输出目录，后续局部修复采用增量编译。
-
-构建交换空间与原生暂存目录由 C 盘承载。存储配置见 [构建交换区配置](BUILD_SWAP_STORAGE.md)，依赖维护见 [源码策略](SOURCE_POLICY.md)。
+See [source policy](SOURCE_POLICY.md) and [WSL swap requirements](BUILD_SWAP_STORAGE.md).

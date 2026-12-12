@@ -104,15 +104,15 @@ def capture(args):
 
     observer = (f'CLASSPATH={jar}', 'app_process', '/system/bin', 'BoseReadback', 'tunings')
     policy = ('dumpsys', 'media.audio_policy')
-    input('播放音乐并保持 A2DP 耳机连接，在原音效下按回车采集基线。')
+    input('Play music with the A2DP headphones connected. Keep the original sound effect selected and press Enter to capture the baseline.')
     record('before-policy.txt', *policy)
     record('before-headphone.txt', *observer)
     for mode in MODES:
-        input(f'在产品选择器选 Bose「{mode}」，待界面稳定后按回车。')
+        input(f'Select Bose "{mode}" in the effect picker. Once the UI settles, press Enter.')
         record(mode + '-before.txt', *policy)
         record(mode + '-ports.txt', *observer)
         record(mode + '-policy.txt', *policy)
-    input('恢复测试前的音效，按回车采集释放状态。')
+    input('Restore the sound effect used before the test and press Enter to capture the released state.')
     record('released-headphone.txt', *observer)
 
 

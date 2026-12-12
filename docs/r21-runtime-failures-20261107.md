@@ -50,14 +50,7 @@ The current global name already has the marketing name; that existing value
 alone cannot verify the factory default. Verify formatted provider resources
 across installed locales without erasing data or overwriting custom names.
 
-## Evidence and next acceptance
-
-Raw evidence is in workspace reports/device/r21-runtime: crash-initial.txt,
-installed-partition-hashes.txt, tablet-probe-expanded.txt, classpath-root.txt,
-zygote-environ.txt, zygote-maps.txt, logcat-full.txt, isolated-fragment-order.txt,
-isolated-append-with-original-dex2oat.txt and crash-after-isolated.txt.
-The host resource probe is under /root/sheng-lineage/douyin-review-r22.
-
+## Acceptance checks
 After the unified r22 build and flash: verify partition hashes, init/ART
 startup, exact original classpath prefix, the normal-UID compatibility probe,
 About-device and model-detail pages, all-locale default-name formatting and

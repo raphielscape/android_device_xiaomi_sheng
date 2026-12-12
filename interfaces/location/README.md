@@ -18,8 +18,7 @@ Add `ShengMetokNLP` and `ShengLocationOverlay` to the device product's
 The APK declares the existing `com.android.location.provider` shared Java
 library. Its four ARM64 JNI libraries remain inside the signed APK, are stored
 uncompressed and start at page-aligned offsets. Their dynamic dependencies are
-only the public Android libraries listed in `PROVENANCE.json`; those libraries
-are present in the current system's public-libraries list. No separately
+only libraries in the current system's public-libraries list. No separately
 installed Xiaomi native libraries are needed for these dependencies.
 
 ## Original APK and signing
@@ -120,9 +119,7 @@ standard network request returned a non-mock fix with age 7 ms and accuracy
 confirmed that the repeated network-location crash popup no longer appeared
 after reboot. The global `hidden_api_policy` remained unset, and the signed
 system provider received only its package-specific non-SDK access. Installed
-image hashes and the 144 Hz display mode were also checked. See
-`docs/network-location-r9-validation.json` for the validation boundaries and
-`docs/upstream-location-r9-build-audit.json` for the fresh upstream audit.
+image hashes and the 144 Hz display mode were also checked.
 
 This provider serves clients using Android's standard network-location and
 geocoder APIs; client apps need no package allowlist. The tests establish those

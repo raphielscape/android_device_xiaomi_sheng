@@ -15,8 +15,6 @@ Do not describe it as a repaired GSI path or enable another board's IPA node.
 The Linux 6.18 Android fragment enables `CONFIG_USB_CONFIGFS_RNDIS` because
 the reference kernel configuration did not supply the selected USB function.
 That candidate still requires compilation and runtime verification.
-Evidence: `reports/device/20261115-keyboard-indicator-release/ipa-current/`
-and `usb-factory-path-audit.json` in that report directory's parent.
 
 ## Original diagnosis (historical)
 

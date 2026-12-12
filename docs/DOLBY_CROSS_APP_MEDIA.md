@@ -52,10 +52,7 @@ return status=0, error=0, value=1. Diagnostic query 08001026 returns -131 on
 this DAP module; retain it rather than claiming every diagnostic parameter
 is supported. This does not replace the successful DAP-specific enable query.
 
-Post-boot evidence: r52-douyin-live-audioflinger.txt,
-r52-douyin-live-audiopolicy.txt, r52-douyin-live-dsp.txt and r52-native-state.txt
-in the same directory, plus r52-runtime-readback.json and
-r52-dolby-media-acceptance.json in its parent. This accepts the reproduced
+This accepts the reproduced
 Douyin ordinary-media route. Explicit fast/game routes and additional apps
 remain outside the acceptance scope; accessory audio and USB internet were
 not re-tested at this reboot.

@@ -1,40 +1,34 @@
-# 构建 Xiaomi Pad 6S Pro（sheng）
+# Building PixelOS or LineageOS for Xiaomi Pad 6S Pro (`sheng`)
 
-## 环境
+## Prerequisites
 
-先拉齐 Android 17 ROM 源码及其 Qualcomm CAF / SELinux 公共依赖，使用 Linux 或 WSL
-原生文件系统。当前验收基线为 PixelOS seventeen；精确提交见 `patches/rom-manifest.xml`。
-安装 ROM 所需主机依赖及 Python 3.11+、Git LFS、rsync、ccache、make、gcc、flex、bison、
-bc、cpio、kmod、jq、zstd、libssl-dev、libelf-dev、zlib1g-dev。
+Sync the Android 17 ROM sources and their Qualcomm CAF and SELinux dependencies onto a native Linux filesystem. The recorded PixelOS `seventeen` baseline is pinned in [`patches/rom-manifest.xml`](patches/rom-manifest.xml). Install the ROM's host dependencies plus Python 3.11+, Git LFS, rsync, ccache, make, gcc, flex, bison, bc, cpio, kmod, jq, zstd, libssl-dev, libelf-dev, and zlib1g-dev.
 
-## 拉取设备源码
+## Device, vendor, and kernel trees
 
-在 ROM 源码根目录执行：
+From the ROM root:
 
 ```sh
 git lfs install
-git clone -b seventeen https://github.com/peiyuesheng666/android_device_xiaomi_sheng.git device/xiaomi/sheng
-git clone -b seventeen https://github.com/peiyuesheng666/android_vendor_xiaomi_sheng.git vendor/xiaomi/sheng
-git clone -b main https://github.com/peiyuesheng666/android_kernel_xiaomi_sheng_618.git kernel/xiaomi/sheng-build
+git clone -b sheng-dev https://github.com/raphielscape/android_device_xiaomi_sheng.git device/xiaomi/sheng
+git clone -b seventeen https://github.com/raphielscape/android_vendor_xiaomi_sheng.git vendor/xiaomi/sheng
+git clone -b 6.18 https://github.com/raphielscape/android_kernel_xiaomi_sheng.git kernel/xiaomi/sheng-build
 git -C device/xiaomi/sheng lfs pull
 git -C vendor/xiaomi/sheng lfs pull
 ```
 
-`hardware/xiaomi` 是公共依赖，未随设备仓库重复携带。若 ROM 尚未同步它：
+If the ROM has not synced `hardware/xiaomi`:
 
 ```sh
 git clone -b lineage-24.0 https://github.com/LineageOS/android_hardware_xiaomi.git hardware/xiaomi
 git -C hardware/xiaomi checkout c3de4412ad6317b820c8cef7c5e80b7cceb4acda
 ```
 
-同时确保 `hardware/qcom-caf/common`、SM8550 CAF、`device/qcom/sepolicy_vndr`、
-`vendor/qcom/opensource` 及 `tools/extract-utils` 等 ROM 公共依赖已同步。
-不需要独立的 5.15 内核和旧模块仓库。
+Check that `hardware/qcom-caf/common`, SM8550 CAF, `device/qcom/sepolicy_vndr`, `vendor/qcom/opensource`, and `tools/extract-utils` are present. This tree uses the 6.18 kernel and does not need the older 5.15 kernel or module repositories.
 
-## 内核工具链
+## Kernel toolchain
 
-固定版本及下载仓库见内核项目 `provenance/toolchains.json`，主机构建步骤见
-`docs/BUILD.zh-CN.md`。准备以下布局，elfutils 0.193 启用 zstd：
+The kernel repository lists pinned toolchains in `provenance/toolchains.json` and setup in `docs/BUILD.zh-CN.md`. Build elfutils 0.193 with zstd enabled:
 
 ```text
 /path/to/kernel-deps/
@@ -47,22 +41,16 @@ git -C hardware/xiaomi checkout c3de4412ad6317b820c8cef7c5e80b7cceb4acda
 └── elfutils-0.193/{include,lib}/
 ```
 
-## 准备构建
+## Prepare the ROM
 
 ```sh
 python3.11 device/xiaomi/sheng/tools/prepare_sheng_rom.py --rom "$PWD" --kernel-deps /path/to/kernel-deps --check
 python3.11 device/xiaomi/sheng/tools/prepare_sheng_rom.py --rom "$PWD" --kernel-deps /path/to/kernel-deps
 ```
 
-脚本验证依赖、LFS 人脸输入和补丁基线，应用 `patches/` 下三组必要 ROM 补丁，
-将本仓库 `prebuilts/` 的 DTB/DTBO 放到 `device/xiaomi/sheng-kernel`，建立内核入口
-`kernel/xiaomi/sheng -> sheng-build/sources/k618/ws/common`，并建立构建所需的
-`../diagnostics/kernel618-android-deps` 工具链链接。它不会刷机或修改 Git 历史。
-补丁基线不匹配时停止，需先适配补丁，不能直接忽略。
+The script checks dependencies, Git LFS face-engine inputs, and patch baselines. It applies the ROM patch series, copies DTB/DTBO inputs to `device/xiaomi/sheng-kernel`, and creates the `kernel/xiaomi/sheng` and `../diagnostics/kernel618-android-deps` symlinks. A patch baseline mismatch stops preparation; sync the pinned source or rebase the patch.
 
-## 编译
-
-PixelOS：
+## Build PixelOS
 
 ```sh
 export OUT_DIR=out-sheng-pixelos
@@ -71,25 +59,38 @@ source build/envsetup.sh
 lunch custom_sheng-cp2a-userdebug
 python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_shell.py --rom "$PWD"
 python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_settings.py --rom "$PWD"
+```
+
+**Native Linux:** Run `m -j4 pixelos` after preparation. To use the wrapper's audit and artifact checks, run them separately; the wrapper requires WSL.
+
+**WSL wrapper:** `build_hardware.sh` requires the `Ubuntu-22.04` distro on Windows C: and `[wsl2] swap=0` in `.wslconfig`. The wrapper allocates and activates a 32 GiB swap file by default when no approved file exists. `SHENG_BUILD_SWAP_GIB=0` disables allocation, not validation or activation of existing files.
+
+```sh
 SHENG_LUNCH=custom_sheng-cp2a-userdebug SHENG_BUILD_JOBS=4 \
     bash device/xiaomi/sheng/tools/build_hardware.sh --full
 ```
 
-LineageOS 保留 `lineage_sheng-cp2a-userdebug` 产品入口，使用独立源码和输出目录。
-公共补丁可能需要适配；当前 PixelOS 的整包/实机验收不能代替 LineageOS 验收。
+LineageOS uses `lineage_sheng-cp2a-userdebug` with a separate source and output tree. Port any incompatible ROM patches before building. OTA and `boot`, `init_boot`, `vendor_boot`, and `recovery` images land in `$OUT_DIR/target/product/sheng/`.
 
-完整 OTA 包及 boot、init_boot、vendor_boot、recovery 位于
-`$OUT_DIR/target/product/sheng/`。内核及外置驱动由正常 ROM 构建规则编译。
+## VINTF
 
+Both products check the built kernel version and config during OTA packaging. The Android 17 ACK 6.18 kernel targets FCM `202604` independently of the device HAL manifest.
 
-## 2026-11-23 发布状态
+The development port retains HAL FCM `7` and shipping API `34`. The Gatekeeper AIDL `1` service delegates to the stock QTI implementation and preserves its password handles, secure user IDs, retry timeouts, and signed hardware auth tokens. It replaces the legacy executable at the stock init path; it does not register a separate HIDL service.
 
-2026-11-22 完整构建成功；随后按原构建图定向编译传感器 HAL 和配件应用，
-重建 vendor、product、vbmeta_system、vbmeta，AVB 链校验通过并刷入实机。
-用户已确认四方向旋转和键盘开关配色均正常。完整发布包由这套镜像生成。
-不修改 persist 或传感器校准；原厂备份保持只读。
-USB、Magisk、KernelSU 保留此前已验收版本，不重复测试。
-保留原生 pstore，debug 保留启动 rawdump 日志；无自定义 pystore 节点或自动重启超时。
-DP 采用最高可用刷新率优先、同刷新率选最大分辨率的已验收策略；
-不宣称任意分辨率切换绿色画面的底层问题已根治。手写笔掌拒仍待优化。
-公共仓库版本见 patches/rom-manifest.xml；设备专属修复保留在设备树及内核树。
+Two declared services still mismatch the pinned PixelOS FCM `8` matrix:
+
+| HAL | Declared service | FCM `8` | Migration blocker |
+| --- | --- | --- | --- |
+| Bluetooth Audio | AIDL `2` | AIDL `3` | The QTI provider and session libraries share the V2 C++ ABI; V3 changes codec parcelables. Upgrade the provider and its consumers together to keep hardware offload. |
+| Graphics Allocator | HIDL `4.0` | AIDL `1–2` | Camera's `com.qti.chi.override.so` looks up HIDL `IQtiAllocator`, which inherits the platform allocator. `hwservicemanager` refuses to register it without the parent manifest entry. Migrate the client before removing that entry. |
+
+The current Face AIDL `5` and Camera Provider AIDL `1` declarations match. The `dolby` Codec2 instance matches `configs/vintf/framework_dolby_matrix.xml`.
+
+After migrating the remaining services, run `check_target_files_vintf` on a candidate FCM `8` target-files package. For the Gatekeeper adapter, boot and test existing PIN unlock, wrong-PIN throttling, and changing the PIN on hardware.
+
+## Feature checks
+
+- **LHDC V5:** The normal build installs the audio policy but leaves out the Bluetooth V5 patches and generated QTI interface. See the [LHDC build guide](bluetooth/lhdcv5/README.md).
+- **Camera:** Test preview interleaved with full-resolution JPEG requests, check the JPEG dimensions, and measure the recorded frame rate for 60 fps modes.
+- **Stylus:** See the [Focus Pen implementation](docs/FOCUS_PEN_INTEGRATION.md).

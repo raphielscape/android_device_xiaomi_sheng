@@ -27,6 +27,5 @@ The DAL and separate Settings marketing-name overlay are being compiled as
 r21. Compilation, packaging and runtime validation are separate milestones;
 this source change is not an app tablet-mode acceptance claim.
 
-Raw read-only evidence: reports/device/r20-runtime/display-metrics.txt,
-surfaceflinger-dpi.txt and aweme-base.apk. Disassembly stays outside the
+Disassembly stays outside the
 source tree in /root/sheng-lineage/douyin-review-r21.

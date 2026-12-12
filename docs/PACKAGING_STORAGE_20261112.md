@@ -32,8 +32,5 @@ extraction, returning only `blocked by policy`. They remain at:
 - `E:\XiaomiPad6SProPort6.18-artifacts\local-work\r61-staging.ext4`
 - `E:\XiaomiPad6SProPort6.18-artifacts\device-continue-r61-work-20261112`
 
-Raw receipts are in workspace `reports/device/20261112-device-continue/`:
-`staging-cleanup-plan.json`, `staging-cleanup-result.json`,
-`failed-c-staging-cleanup.json` and the preserved locale-failure JSON files.
 Use `LANG=C.UTF-8 LC_ALL=C.UTF-8` for packaging commands: Java's APK verifier
 otherwise rejects the Unicode workspace directory under the default C locale.

@@ -17,6 +17,5 @@ use alone did not express this dependency. No graphics service, public library,
 face executable or biometric security checks are changed. Compilation, exact
 permission review and runtime acceptance remain pending.
 
-Evidence: reports/device/r35-face-runtime-20261108/crash.txt and
-logcat-after-attempt.txt. Original secure-world initialization succeeded on the
+Original secure-world initialization succeeded on the
 daemon's restart; no secure-world failure has been established by these logs.

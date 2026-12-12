@@ -49,8 +49,8 @@ Original SystemUI and public ROM repositories were not modified.
 - Installed on ca10ede3 as versionCode 3 / versionName 0.3. Device APK hash
   matches the final artifact. No partition flash or reboot was required.
 - An initial candidate used a different development signing key and was rejected
-  by PackageManager. The original signing key was recovered from the 0.2 build
-  receipt, verified against the installed certificate and reused for `install
+  by PackageManager. The original 0.2 signing key matched the installed
+  certificate and was reused for `install
   -r`. No uninstall, application-data clear or key replacement was performed.
   Explicit `--signing-dir` now requires an existing key/password pair.
 - Installed/final certificate SHA256:
@@ -65,9 +65,6 @@ Original SystemUI and public ROM repositories were not modified.
   rejected installation belonged to 0.2 and is not evidence for 0.3.
 
 Final artifact: `artifacts/ShengFaceLab-performance-20261110-final/ShengFaceLab.apk`.
-Session receipts: `reports/device/20261110-resume/face-performance/`, including
-`build-review-final.json`, `build-final.log`, `signature-check.json`,
-`runtime-final.txt`, `installed-final.txt` and `camera-state-final.txt`.
 
 ## Mirror correction and user acceptance (0.3.1)
 
@@ -86,8 +83,6 @@ including the direction of movement. APK SHA256 is
 It was installed as versionCode 4 / versionName 0.3.1 with the original signing
 certificate, preserving application data. On resumption, the device APK hash
 was checked again and matched this build; the 135 pipeline checks passed again.
-Build/source hashes and runtime receipts are under
-`reports/device/20261110-resume/face-mirror/`.
 
 The user explicitly confirmed that both mirroring and green-box tracking now
 work. Improved smoothness and these two behaviors are accepted; a sustained

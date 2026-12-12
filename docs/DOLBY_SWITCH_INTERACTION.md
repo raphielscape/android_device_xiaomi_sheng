@@ -16,8 +16,7 @@ them to zero. Thus this report does not justify changing native audio routing
 or silently changing the selected sound mode when editing an automatic profile.
 The UI remains in Custom for the user's EQ checks.
 
-Evidence: reports/device/20261111-simple/dolby-cross-app-r51/ui-controls-before.xml,
-ui-custom-before.xml and native ShengDolby logcat. No screenshot or camera was used.
+No screenshot or camera was used.
 Normal module build passed. The final mirror verified 32 device-tree inputs;
 the fresh public-source audit found all 1243 repositories clean. Packaging
 changed only the APK content in system_ext and its vbmeta_system descriptor,

@@ -24,9 +24,6 @@ the identified null-preview blocker; further camera, secure-world or enrollment
 failures must be diagnosed from the next actual attempt. Build and runtime
 acceptance are pending.
 
-Raw evidence: reports/device/r33-face-failure-20261108 and WSL
-/root/sheng-lineage/hardware-diagnostics/r33-face-aidl-disassembly.txt.
-
 ## Built and installed candidate
 
 Scoped overlay compilation, signing and enforced host/device idmap checks passed.

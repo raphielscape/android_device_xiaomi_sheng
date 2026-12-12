@@ -43,15 +43,13 @@ This validates the live policy trial, not persistence across reboot. The bind
 mount is still active pending the combined installation; no partition bytes
 were changed by the trial. Permanent build/flash/readback remains pending.
 
-Touch read-only evidence: the system double_tap_to_wake is 1, while the
+The system double_tap_to_wake is 1, while the
 controller gesture bit is 0. The existing generic high-polling HAL targets the
 nonexistent bump_sample_rate path. The board-owned mode-14 candidate is not
 installed. Direct proc writes previously caused firmware/wake failure and
 must not be repeated. High-report-rate mode needs stock ABI and measured
 controller-event evidence before enabling it.
 
-Raw evidence and build receipts are under reports/device/20261111-simple and
-/root/sheng-lineage/hardware-diagnostics/sheng-simple-r47-20261111.
 Bluetooth temporary playback and accessory reconnection passed the user trial.
 USB standard RNDIS selection was added after the user reported immediate toggle
 failure; temporary DHCP and Internet access passed, see usb-tethering-20261111.md.

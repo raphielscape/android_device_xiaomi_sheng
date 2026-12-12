@@ -25,10 +25,10 @@ input lists into its checked scope, and rejects unknown local assignments.
 Seven source reconciliation regressions pass, including preservation of an
 unknown assignment and repeated synchronization. The build wrapper also handles
 SIGPIPE so an interrupted output pipe runs its compiler-restoration trap; a
-temporary-fixture signal test confirmed restoration and a failed-build receipt.
+signal test confirmed compiler restoration and a failing build status.
 
 `tools/verify_sheng_boot_chain.py` checks the seven normal image targets and
-their successful build/audit receipts. It unpacks the actual boot, vendor_boot,
+their build and audit status. It unpacks the actual boot, vendor_boot,
 init_boot and Recovery images, applies their merge order, and checks load lists,
 complete depmod entries, packaged symbol providers and Recovery input bytes.
 It also reads both DLKM filesystems and validates module import CRCs against
@@ -48,14 +48,12 @@ matching import CRCs; each merged ramdisk has 337 complete depmod entries and
 descriptors passed. The source-fixed vendor_boot contains a newly generated
 qrng depmod entry; a stale file is no longer required for the build.
 
-Receipts are in workspace `reports/device/20261113-full-product/boot-module-union-validation`.
 The corrected images and matching verification metadata are retained at
 `E:/XiaomiPad6SProPort6.18-artifacts/normal-boot-chain-union-20261113`.
 The earlier broken image set is rejected by the same dependency-table check.
 
 The earlier snapshot in `E:/XiaomiPad6SProPort6.18-artifacts/normal-boot-chain-20261113`
-has `not-for-installation.json`; its limited passing receipt does not supersede
-the subsequently discovered depmod failure. It was never flashed.
+has `not-for-installation.json` because of the depmod failure. It was never flashed.
 
 Reference review retained piano seventeen `8c0bb4b9d15ea349eaa09d6de0aa4fec43f7ff41`,
 nuwa lineage-24.0 `8e2b6ca4375919035587115189760eed64f14b8d` and sm8550-common

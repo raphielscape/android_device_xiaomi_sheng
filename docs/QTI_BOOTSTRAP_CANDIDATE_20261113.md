@@ -5,10 +5,8 @@ user's request. Continue source fixes and isolated checks; qualify the normal
 production pair during the combined integration stage. No build is active.
 The source-sync wrapper now accepts an explicit, qualified QTI selection and
 reapplies it after default extraction while keeping media source verification.
-Twelve local checks passed in
-`reports/device/20261114-source-iteration/qti-selection-checks-ivpv8wyk/receipt.json`.
-They cover early rejection of incomplete/unqualified selection, actual output
-lock ownership and extraction/reselection formatting. No production candidate
+Twelve local checks passed for selection validation, output-lock ownership
+and extraction/reselection formatting. No production candidate
 was selected, built or installed by those checks. E: remains forbidden for swap.
 
 The new candidate creates the current 288-byte HIDL ComponentStore wrapper,
@@ -20,13 +18,9 @@ every YUV byte matches an independent software reference, including EOS and
 normal stop/detach/release/exit. Normal Soong production-pair qualification,
 HAL installation, boot behavior, application video, HDR and DRM remain pending.
 
-The frame receipt is `reports/device/20261114-qti-frames/runtime-r7/runtime.json`,
-using fixture-r1 and the separately compiled qti-frames-20261114-r6 build.
-Each frame is 24,576 bytes; all eight differing-byte counts and error metrics
-are zero. The original seccomp policies remain enforced. No HAL was registered,
-partition flashed or system service restarted; device baseline and existing
-QTI/Dolby process identities matched before/after. This receipt qualifies the
-diagnostic bridge, not the normally built production pair or historical boot crash.
+The frame test used `fixture-r1` and the separately compiled `qti-frames-20261114-r6` build.
+Each frame was 24,576 bytes; all eight matched exactly. The original seccomp
+policies remained enforced.
 
 The tablet stayed on ca10ede3 A, kernel 5.15.220-gf9ca2b71f672 and SELinux
 Enforcing. QTI PID 3313 and Dolby PIDs 1378/1412 remained unchanged.
@@ -68,27 +62,14 @@ Ordinary global finalizers still run. No finalizer is intercepted or removed,
 no module uses RTLD_NODELETE, and no early process-exit function is substituted.
 Both the wrapper probe and the expanded interface probe now exit with code 0.
 
-## Evidence and limits
-
-Directories below are under workspace reports/device/20261113-full-product.
-
-| Directory | Result |
-| --- | --- |
-| qti-load-groups | Wrong V4L2 order; binding mismatch and exit 159. Rejected. |
-| qti-load-groups-r3 | All 318 bindings match; 19 components; natural exit 0. |
-| qti-bootstrap-r1 | Wrapper status 0 and 19 components; exit SIGSEGV/SIGSYS. Rejected. exit.strace records the unmapped plugin access. |
-| qti-bootstrap-r2 | Two additional plugin references; wrapper/status/list/release and natural exit 0. |
-| qti-bootstrap-r3 | Sandbox mode confirmed; wrapper 288/status 0; all 19 interfaces created with C2_OK and released; natural exit 0. Eleven ELF hashes and both policy hashes match the device. |
-| qti-bootstrap-r4 | All r3 wrapper/interface checks plus actual c2.qti.avc.decoder and c2.qti.hevc.encoder construction, intf/name access and release; both C2_OK and natural exit 0. The same device inputs/policies and QTI/Dolby service PIDs match before/after. |
+## Diagnostic limits
 
 The r4 directly compiled bootstrap is SHA-256
 ad6cb37e6e7dc8f876f7332273e618a606b79bfecf331a345cddc7ba7f82ff44;
 its payload is
 679b1c8037f9d753a443f150b30db834c770a3960fdb3f8b485034eab55c7afa.
-Commands, source hashes and output identities are retained in build.json and
-commands.json. These builds reuse recorded normal compiler/linker flags and
-matching platform libraries, with separate outputs. They are not normal Soong
-module-build receipts. Both new Soong modules remain installable:false.
+The direct builds reuse normal compiler/linker flags and matching platform
+libraries but use separate outputs. Both new Soong modules remain installable:false.
 The current full product build retains the OEM QTI installer.
 
 These experiments do not establish the historical QTI boot-exit cause.
@@ -102,7 +83,7 @@ Unsupported CPU-read usage is optional, matching CCodecBufferChannel;
 FLAG_INCOMPLETE input-consumed callbacks are accepted while complete output
 and EOS remain mandatory. Protected content is still untested.
 Normal-pair installation qualification now also requires this component
-creation/release check; the previous interface-only receipt is insufficient.
+creation/release check, not only interface enumeration.
 The probes run in the temporary su domain rather than the final mediacodec
 service domain.
 
@@ -117,7 +98,7 @@ The previous full build has completed and its baseline is retained separately.
 The later frozen stylus/media build attempts are historical; the latest analysis
 was cancelled by the user to prioritize source repair. Normal qualification of
 the current production pair remains pending. During integration, verify the
-successful normal receipt, exact source mirror, dependencies and newly built
+normal build result, exact source mirror, dependencies and newly built
 pair with the isolated probe before changing installer selection. Keep the old
 single-main candidate excluded.
 
@@ -132,11 +113,11 @@ previously selected them, without leaving the companion payload installed.
 linker commands after a successful dedicated normal build of both new modules.
 It checks the synchronized five source inputs, completed source/public-source
 audits, AArch64, the payload SONAME and the bootstrap's narrow DT_NEEDED list.
-The existing runtime runner accepts that receipt and records both output hashes
-and the build-receipt hash. Direct compiler experiments remain separate.
+The runtime runner verifies that it tests the same pair. Direct compiler
+experiments remain separate.
 
 `prepare_sheng_qti_bootstrap_installer.py` requires the normal-built pair and
-its matching successful isolated runtime receipt. It prepares one binary
+a passing isolated runtime test of that pair. It prepares one binary
 installer at the original QTI path, with one separately installed payload at
 `/vendor/lib64/libsheng_qti_codec2_service.so`. The payload and nine providers
 are `required` modules rather than bootstrap link dependencies. This preserves
@@ -147,12 +128,10 @@ can borrow its enclosing wrapper's FD 9 after validating the file type and
 device/inode; closing the duplicate retains the parent's lock. Candidate
 qualification occurs before source/vendor writes and again after extraction.
 
-Static checks in `reports/device/20261113-full-product/qti-installer-static`
-confirm Blueprint parsing, one installer for each output, idempotent selection,
+Static checks confirm Blueprint parsing, one installer for each output, idempotent selection,
 byte-identical default restoration, rejection of the old candidate and raw
-compiler receipts, and refusal to modify the live build. The rendered BP uses
-the previous raw receipt as a **formatting fixture only**. It is unqualified
-and has not been applied, normally built or installed.
+compiler outputs, and refusal to modify a live build. The fixture Blueprint
+was not applied, normally built or installed.
 
 After the source repair batch is substantially ready, the integration sequence is:
 
@@ -160,7 +139,7 @@ After the source repair batch is substantially ready, the integration sequence i
    `SHENG_INCLUDE_MEDIA_SENSORS=1` using the dedicated module wrapper.
 2. Record that successful normal build with the new recorder and test the exact
    pair using `run_sheng_qti_bootstrap_candidate.py`.
-3. Prepare and select the installer with the qualified build/runtime receipts.
+3. Prepare and select the installer after the normal build and runtime checks pass.
 4. Build the selected service, companion payload and vendor image with
    `SHENG_INCLUDE_MEDIA_SENSORS=1`, `SHENG_QTI_BOOTSTRAP_BUILD` pointing to the
    qualified build directory, and `SHENG_QTI_BOOTSTRAP_RUNTIME` pointing to its
@@ -175,14 +154,11 @@ The three bootstrap/payload/header source verification arguments were added
 after the four-job full invocation terminated on an explicit Ninja SIGINT.
 The earlier full build completed and retained the OEM QTI selection. The recorder
 independently checks current source bytes against the normal invocation's
-source-sync receipt; neither new QTI module has normal-build artifact or
+source-sync check; neither new QTI module has normal-build artifact or
 installed-service qualification yet.
 
-The refreshed reference inputs are retained in
-`reports/device/20261114-source-iteration/qti-display-reference-quy2w2fp`:
-piano `544cc866793abce19bef661fe4a9fdea1b6d35d2`, nuwa
+Relevant reference revisions: piano `544cc866793abce19bef661fe4a9fdea1b6d35d2`, nuwa
 `8e2b6ca4375919035587115189760eed64f14b8d`, and sm8550-common
 `acec5e2cc86d350a498d2f5b621d6e68699c494c`. Their extraction hooks retain
 device-specific codec compatibility handling; no reference application or
-unrelated board values were imported. The two common-tree filename misses
-are recorded as HTTP 404, not successful reference reads.
+unrelated board values were imported.

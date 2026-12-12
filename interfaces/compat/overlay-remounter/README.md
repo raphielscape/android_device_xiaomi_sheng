@@ -18,7 +18,7 @@ They use the same preserve boot, Recovery and modules; only `init_boot_b` and
 its matching `vbmeta_b` differ. The C-only Magisk pair matches the previously
 booted images exactly and was not newly flashed. Sections below are historical.
 
-## Current evidence: product stack correction (2026-11-21)
+## Product stack correction
 
 UPDATE: the corrected binary is now installed and read back. Bounded run
 `959658ec369b9d29` genuinely recreated `/product`, `/vendor` and `/odm`
@@ -158,16 +158,13 @@ Soong analysis, strict Kati installation rules and actual Ninja compilation
 now pass. Both canonical staging files match their source-compiler and preferred
 adapter outputs byte-for-byte, with static AArch64 ELF checks passed. The actual
 init link response includes all five owned private archives; the source gate
-and a strict verbose/explain incremental no-work check also pass. Receipts:
-`reports/sheng-magisk-preferred-real-build-20261120a/`,
-`reports/sheng-magisk-preferred-install-graph-20261120b/`, and
-`reports/sheng-magisk-preferred-artifact-audit-20261120b/`.
+and a strict verbose/explain incremental no-work check also pass.
 This qualifies the two binaries, not a complete product or deployable image.
 Matching full kernel/modules, new image/AVB integration and Android Enforcing
 Magisk boot/root/Recovery acceptance remain pending.
 Historical installer experiments below are superseded, not deployment candidates.
 
-## Evidence (2026-11-20)
+## Stock failure (2026-11-20)
 
 One bounded real-device replay, run `43688be29d73ba3c`, captured the failing
 `/system` overlay (mount 45) and three direct tmpfs child mounts (67–69):
@@ -218,9 +215,7 @@ holders for diagnostics; this is not claimed to be a fully reversible transactio
 - Enforcing Android runtime, full recreation-failure recovery, and repeated
   boots remain **pending**. Recovery testing is not SELinux acceptance.
 - Public fs_mgr/init/remounter sources remain untouched. The kernel candidate
-  is now in the actual source kernel package, with an updated source inventory
-  and an additive pinned provenance-contract extension. All 2490 original LTS
-  source checks remain; an isolated compile with production saved flags passes
+  is now in the source kernel package. All 2490 original LTS source checks remain; an isolated compile with production saved flags passes
   and all 25 object export CRCs match baseline. Full kernel/modules rebuild is
   not claimed. See `reports/sheng-magisk-kernel-source-integration-20261120a/`.
   Source-owned init/fs_mgr variants now retain the upstream defaults while

@@ -23,16 +23,16 @@ public final class FaceUnlockActivity extends FaceLabActivity {
     @Override protected boolean isSystemFace() { return true; }
     @Override protected TemplateStore createTemplateStore() { return new TemplateStore(this, true); }
     @Override protected void addSystemControls(LinearLayout root) {
-        toggle = new Switch(this); toggle.setText("使用人脸解锁"); toggle.setMinHeight(
+        toggle = new Switch(this); toggle.setText("Use face unlock"); toggle.setMinHeight(
                 Math.round(56 * getResources().getDisplayMetrics().density));
         toggle.setChecked(FaceUnlockSettings.enabled(this)); root.addView(toggle);
         toggle.setOnCheckedChangeListener((button, checked) -> {
             if (refreshing) return;
             if (!checked) { FaceUnlockSettings.enabled(this, false); return; }
-            refreshToggle(); confirm(ENABLE, "确认开启人脸解锁");
+            refreshToggle(); confirm(ENABLE, "Confirm turning on face unlock");
         });
         TextView explanation = new TextView(this);
-        explanation.setText("人脸解锁属于便利解锁，照片可能被误识别；敏感操作请使用密码或指纹。");
+        explanation.setText("Face unlock is for convenience. A photo may be mistaken for your face. Use your screen lock credential or fingerprint for sensitive actions.");
         root.addView(explanation);
     }
     @Override protected void button(LinearLayout root, String label, Runnable action) {
@@ -62,34 +62,34 @@ public final class FaceUnlockActivity extends FaceLabActivity {
     private void confirm(int operation, String title) {
         if (pending != 0) return;
         Intent intent = getSystemService(KeyguardManager.class).createConfirmDeviceCredentialIntent(
-                title, "请输入锁屏密码以继续");
-        if (intent == null) { message("请先设置锁屏密码"); return; }
+                title, "Confirm your screen lock to continue.");
+        if (intent == null) { message("Set a screen lock first."); return; }
         pending = operation; startActivityForResult(intent, operation);
     }
     @Override protected void requestEnrollment() {
         FaceUnlockSettings.enabled(this, false); refreshToggle(); super.requestEnrollment();
     }
-    @Override protected void requestDelete() { confirm(DELETE, "确认删除已录入人脸"); }
+    @Override protected void requestDelete() { confirm(DELETE, "Confirm deleting your enrolled face"); }
     @Override protected void onResume() { super.onResume(); refreshToggle(); }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request != pending || pending == 0) return;
         pending = 0;
-        if (result != RESULT_OK) { message("密码确认已取消"); return; }
+        if (result != RESULT_OK) { message("Screen lock confirmation was canceled."); return; }
         if (request == DELETE) {
             FaceUnlockSettings.enabled(this, false); refreshToggle(); super.requestDelete();
         } else if (request == ENABLE) {
             float[][] samples = null;
             try {
                 samples = store.load();
-                if (samples == null) { message("请先录入人脸"); return; }
+                if (samples == null) { message("Enroll your face first."); return; }
                 // The agent may have been unbound during credential confirmation.
                 // This successful system credential result resets its own lockout.
                 if (!getSharedPreferences(FaceUnlockSettings.PREFS, MODE_PRIVATE).edit()
                         .putInt("failed_attempts", 0).commit())
                     throw new IllegalStateException("Lockout reset failed");
-                FaceUnlockSettings.enabled(this, true); message("人脸解锁已开启");
-            } catch (Exception failure) { message("无法开启，请重新录入人脸"); }
+                FaceUnlockSettings.enabled(this, true); message("Face unlock is on.");
+            } catch (Exception failure) { message("Could not turn on face unlock. Enroll your face again."); }
             finally {
                 if (samples != null) for (float[] sample : samples) java.util.Arrays.fill(sample, 0);
                 refreshToggle();

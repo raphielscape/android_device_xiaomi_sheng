@@ -30,7 +30,7 @@ public final class CompatibilityActivity extends Activity {
         setTitle("FaceUnlock");
         TextView explanation = new TextView(this); explanation.setTextSize(18);
         explanation.setPadding(24,24,24,24);
-        explanation.setText("此系统版本不支持人脸解锁。请继续使用锁屏密码或指纹。\n"
+        explanation.setText("This Android version does not support face unlock. Use your screen lock credential or fingerprint.\n"
                 + "Face unlock is unavailable on this system. Use your device credential or fingerprint.");
         setContentView(explanation);
     }

@@ -1,7 +1,7 @@
 # Dolby Voice profile selection
 
-The user reported that Dynamic, Movie and Music worked, but selecting 人声
-reported “未能应用，请重新调整此选项” on r40. The AudioEffect command returned
+The user reported that Dynamic, Movie and Music worked, but selecting Voice
+reported “Could not apply this option” on r40. The AudioEffect command returned
 success while the selected profile read back as 4 instead of the requested 8.
 This was a selection error, not a reason to suppress the readback warning.
 
@@ -61,6 +61,6 @@ The installed APK hash is
 `5b6486ab75dabcb31c91ecca24e9dad4cce4703953c341da0e68404965b6d5ca`.
 Original SystemUI remains byte-identical. A read-only effect observer finds
 the user's current Dynamic profile 0 enabled, without taking control from the
-app. The user confirmed “修好了可以了” on 2026-11-10 and directed work back
+app. The user confirmed the fix on 2026-11-10 and directed work back
 to face recognition. This accepts the reported Voice-selection issue;
 third-party playback coverage is a separate item.

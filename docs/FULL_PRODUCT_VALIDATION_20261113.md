@@ -7,14 +7,8 @@ the normal LineageOS 24.0 / 5.15.220 baseline, with no new installation. The suc
 module build remains the separate boot/Recovery result documented in
 [BOOT_CHAIN_PRODUCT.md](BOOT_CHAIN_PRODUCT.md).
 
-The current continuation is `full-product-manifest-cache-run` under the same
-workspace evidence directory. The touch ELF installer passed; later retries
-found unchanged-Image restat and stale Repo Git-cache issues. Device-owned
-fixes and their evidence are described in
-[KERNEL_INCREMENTAL_BUILD.md](KERNEL_INCREMENTAL_BUILD.md). The wrapper was
-only edited after the preceding invocation had ended and its Soong compiler
-had been restored. The first receipt in `full-product-touch-elf-validation`
-rejected DTBO whole-image equality. That failed receipt remains intact.
+The touch ELF installer passed. See [KERNEL_INCREMENTAL_BUILD.md](KERNEL_INCREMENTAL_BUILD.md)
+for the unchanged-Image restat and stale Repo Git-cache fixes.
 
 The normally packaged DTBO has the exact same 14,726,354-byte payload as the
 product DTBO and its `PREBUILT_IMAGES` copy. Releasetools replaces its AVB
@@ -23,12 +17,11 @@ in four empty character-device entry permissions when rebuilt from ROOT.
 Filesystem and vbmeta images are normally rebuilt under target-files, as
 recorded by the actual successful build log. `PRODUCT_OUT/*.img` cannot be
 mixed with the package's vbmeta chain or required to have identical full-file
-hashes. Evidence is in workspace `package-image-provenance.json` and
-`init-boot-content-comparison/comparison.json` under this full-product run.
+hashes.
 
 `tools/verify_sheng_target_files.py` now provides the postbuild validation step.
 It requires terminal success, completed source/public-source audits and the
-explicit full target. A seven-image module receipt is rejected before it
+explicit full target. It rejects seven-image module builds before it
 creates a validation output directory. It takes the existing output lock and
 requires the generated Soong compiler to have been restored before reading
 the product images.
@@ -45,8 +38,7 @@ The source mapping follows the selected Soong libraries. In particular,
 ota_metadata_proto compiles ota_metadata.proto, so its embedded generated
 Python must not be compared with the checked-in ota_metadata_pb2.py merely
 because the names match. Generated proto modules, native tools and the runtime
-are outside this Python source audit. Its receipts are under workspace
-`reports/device/20261113-full-product/host-tool-source-audit`.
+are outside this Python source audit.
 
 The validator exports the ZIP with normal `img_from_target_files`, then checks
 all 14 exported images byte-for-byte against its IMAGES members. An existing
@@ -69,9 +61,7 @@ the chain is correct. The device verifier validates the root signature and
 exact expected child key/location, then the child signature and its descriptors
 with the child key. Independent real-package checks passed for both keys and
 all image hashes/hashtrees; wrong root/child keys and a wrong chain location
-were each rejected. The full run also passed its remaining checks. Evidence is
-in `avb-key-rejection-regression.json` and the two `avb-*-explicit-key.log` files.
-It checks coverage of the packaged image set. Public
+were each rejected. The verifier checks coverage of the packaged image set. Public
 sources are unchanged: build/make is
 `90d006387398ae6899145e6531a304500cfa0f70` and external/avb is
 `01ecfc9c3df4fbe3e785185742f3313252e70a18`.
@@ -90,26 +80,17 @@ and enough space; the validator probes these capabilities first and reserves the
 expanded archive size, image workspace and 5 GiB before starting. Keep builds
 on the C-drive SSD. If needed, use space within the final artifact directory
 on E for scratch rather than migrating the build output. Direct E-drive DrvFS
-extraction failed on the relative fingerprint library symlink. The failed
-`full-product-split-key-validation` receipt is preserved. The rerun uses a
+extraction failed on the relative fingerprint library symlink. The rerun uses a
 native WSL Linux directory after reserving 5 GiB of host C space in addition
 to the calculated validation requirement. A task-owned ext4 scratch file on
 E has also been created and mounted; relative symlinks and character devices
 passed its independent probe. It is available for later runs and does not
-change product images or the WSL system disk configuration. See
-`native-root-scratch-reserve.json` and `native-validation-scratch.json`.
+change product images or the WSL system disk configuration.
 
-The prepared checker passed Python syntax validation and rejected the genuine
-seven-image build receipt. Evidence is under workspace
-`reports/device/20261113-full-product/full-validator-preparation`. These are
-preparation checks only. The actual terminal receipt is now workspace
-`reports/device/20261113-full-product/full-product-native-validation/verification.json`:
-14 coherent images, AVB root/child keys, target-files validation, enforced
+Full validation passed for 14 coherent images, AVB root/child keys, target-files validation, enforced
 VINTF, 419 modules and 25,134 import CRCs passed. Normal and Recovery ramdisks
 each have 337 complete dependency records and 17,087 provider checks. Packaged
 Recovery source/touch hashes and the two GKI module signatures also passed.
-No IMAGES block maps exist, so the receipt explicitly claims no per-file
-comparison through the upstream sparse-image validator.
 
 On a successful full run, `verification.json` records
 `full_product_build_passed:true`. Hardware acceptance, new kernel integration

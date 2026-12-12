@@ -25,10 +25,7 @@ separate question. The temporary executable was removed from the device.
 
 Fresh pre/post audits passed for 22 public repositories, including Skia, and
 all 1243 project statuses. The probe is a scoped diagnostic build, outside
-product installation. Exact build and runtime receipts are
-r38-protected-import-build-20261108.json and
-r38-protected-import-runtime-20261108.json. Raw evidence remains outside Git
-in reports/device/r38-face-runtime-20261108.
+product installation.
 
 The pinned platform enables RenderEngine's protected context from
 ro.surface_flinger.protected_contents. Output.cpp combines that capability
@@ -48,7 +45,7 @@ ratio; it does not repair protected Xiaomi camera-buffer imports. That app is
 absent from the current sheng LineageOS checkout. No implementation was copied
 and no protected-composition property was changed. See
 [piano-face-reference-review-20261108.md](piano-face-reference-review-20261108.md)
-and its exact-source JSON receipt for the applicable ideas and limitations.
+for the approach and its limits.
 
 The additional LineageOS nuwa reference and its sm8550-common dependency were
 also reviewed across their five published branches. They retain miface

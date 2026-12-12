@@ -27,7 +27,6 @@ It passed with both ordinary and vendor/ODM library search paths. No real camera
 was loaded/opened, and no image was captured. Raw evidence is in
 reports/device/r26-camera-orientation-20261108/synthetic-test.txt.
 
-Build evidence: /root/sheng-lineage/hardware-diagnostics/r26-camera-orientation-attempt2/.
 Exact source/output hashes are in r26-camera-orientation-review-20261108.json.
 This is a candidate, not an installed repair or a user preview pass. Packaging,
 AVB-chain review, provider startup and user direction validation remain pending.

@@ -8,9 +8,7 @@ model and the vendor model used for attestation. No Settings, framework or
 public build source was changed.
 
 The normal hardware-build helper compiled system/build.prop successfully on
-2026-11-07. Its fresh-fetch receipt is `upstream-model-name-build-audit.json`:
-all 1,243 public repo-managed projects are clean and the 13 detailed source
-checks passed. The generated model properties have both the marketing name
+2026-11-07. The generated model properties have both the marketing name
 and the preserved scoped model. The temporary generated Soong memory wrapper
 was restored to the original ELF after the build.
 

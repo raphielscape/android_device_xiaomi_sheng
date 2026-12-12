@@ -81,8 +81,8 @@ r61 subsequently passed the normal build, exact image delta/metadata checks,
 actual split-policy compilation, AVB and all 14 installed partition/dependency
 hash checks. Both generic properties are false, both effective Doze strings
 are empty and neither tap sensor is registered. The standard switch remains 1
-and the user answered “可以正常双击亮屏”. See
-[DEVICE_CONTINUATION_R61.md](DEVICE_CONTINUATION_R61.md) for the receipts.
+and the user confirmed double-tap to wake. See
+[DEVICE_CONTINUATION_R61.md](DEVICE_CONTINUATION_R61.md) for the test conditions.
 
 On 2026-11-12 source checks passed: the overlay XML parses, both generic sensor
 properties are false exactly once, both Doze sensor strings are empty, the

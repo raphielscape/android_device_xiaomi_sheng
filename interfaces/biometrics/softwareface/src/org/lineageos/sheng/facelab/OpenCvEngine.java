@@ -165,7 +165,7 @@ final class OpenCvEngine {
             long detectStart=System.nanoTime();
             detector.setInputSize(small.size()); detector.detect(small,found);
             detectionNs=System.nanoTime()-detectStart;
-            String guidance = found.rows() == 0 ? "未检测到人脸" : "请保持只有一张人脸入镜";
+            String guidance = found.rows() == 0 ? "No face detected." : "Keep only one face in view.";
             RectF bounds = null;
             if (found.rows() == 1) {
                 float[] row = new float[15]; found.get(0,0,row);
@@ -178,10 +178,10 @@ final class OpenCvEngine {
                 boolean near = row[2]/sx >= 90 && row[3]/sy >= 90;
                 boolean enrollmentNear = !enrolling || EnrollmentFraming.closeEnough(
                         row[2], row[3], upright.cols(), upright.rows());
-                guidance = !inside ? "请将整张脸完整移入画面，避免额头或下巴被截掉"
-                        : !enrollmentNear ? "录入时请靠近镜头，保持正脸清晰完整"
-                        : !near ? "请将脸靠近一些"
-                        : enrolling ? "距离合适，请保持正脸并轻微移动" : "正脸已检测到";
+                guidance = !inside ? "Bring your whole face into view, including your forehead and chin."
+                        : !enrollmentNear ? "Move closer for enrollment. Face the camera and keep your whole face clearly in view."
+                        : !near ? "Move a little closer."
+                        : enrolling ? "You are close enough. Keep facing the camera and move slightly." : "Face detected.";
                 if (inside && near && enrollmentNear && extractFeature) {
                     long featureStart=System.nanoTime();
                     Mat landmarks = new Mat(1,15,CvType.CV_32FC1);
@@ -194,7 +194,7 @@ final class OpenCvEngine {
                     Core.meanStdDev(laplacian,mean,deviation);
                     double sharpness = deviation.toArray()[0];
                     if (brightness < 35 || brightness > 220 || contrast < 12 || sharpness < 5) {
-                        guidance = "请改善光线并保持正脸清晰";
+                        guidance = "Improve the lighting and keep your face clearly in view.";
                     } else {
                         recognizer.feature(aligned,feature);
                         if (feature.total() != FaceEmbedding.LENGTH || feature.type() != CvType.CV_32FC1)
@@ -202,7 +202,7 @@ final class OpenCvEngine {
                         float[] raw = new float[FaceEmbedding.LENGTH];
                         try { feature.get(0,0,raw); embedding = FaceEmbedding.normalized(raw); }
                         finally { Arrays.fill(raw,0); }
-                        guidance = enrolling ? "距离合适，正脸质量可用" : "正脸质量可用";
+                        guidance = enrolling ? "Distance and image quality are good for enrollment." : "Image quality is good enough.";
                     }
                     featureNs=System.nanoTime()-featureStart;
                 }

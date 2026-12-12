@@ -8,8 +8,7 @@ unrelated device source drift to reach a subsequent image.
 
 verify_device_source_mirror.py compares file bytes and symbolic-link targets for
 Git-inventoried device build inputs, including non-ignored new files, against the
-chosen ROM mirror. Missing inputs fail. It writes a hash receipt and refuses
-the build on differences; it does not synchronize or edit sources. Documentation
+chosen ROM mirror. Missing or different inputs stop the build; it does not synchronize or edit sources. Documentation
 and local tools/caches are excluded. The independent upstream source audit still
 checks all public repositories. This guard does not check extra untracked ROM
 files or establish complete output dependency coverage.
@@ -21,7 +20,7 @@ SHENG_SOURCE_WORKSPACE=/path/to/workspace bash device/xiaomi/sheng/tools/build_h
 ```
 
 For a scoped build, SHENG_SOURCE_SCOPE accepts whitespace-separated paths
-relative to device/xiaomi/sheng; the receipt records that limited scope. Omit it
+relative to device/xiaomi/sheng. Omit it
 to compare all inventoried build inputs. Do not describe a scoped pass as a
 whole-tree pass. Kernel 6.18 experiments in the user's other chat are excluded
 from this display batch's synchronization and scoped guard.

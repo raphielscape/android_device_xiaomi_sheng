@@ -21,6 +21,3 @@ The effective persist.vendor.qcom.bluetooth.a2dp_offload_cap does not include
 LHDC, while the device's other persist.vendor.bt.a2dp_offload_cap line does.
 Do not declare DSP LHDCv5 support or disable all hardware offload from a
 property string alone. Public Bluetooth source remains unchanged.
-
-Evidence: workspace reports/device/r19-runtime/lhdc-read-only-inventory.txt,
-lhdc-loader-baseline.txt, lhdc-runtime-flag.txt and lhdc-selection-readback.txt.

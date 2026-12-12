@@ -37,6 +37,4 @@ unsuccessful. The corrected eight-job full run is under workspace
 Later restat and Repo cache failures were corrected in the device-owned rules.
 Normal full-product compilation and validation passed; the actual packaged
 `VENDOR/bin/sheng-touch-report` is an ELF with the same SHA-256 listed above.
-The independent provenance report is workspace `package-image-provenance.json`
-under `reports/device/20261113-full-product`, and the terminal package receipt
-is `full-product-native-validation/verification.json`. No new image has been flashed.
+No new image was flashed.

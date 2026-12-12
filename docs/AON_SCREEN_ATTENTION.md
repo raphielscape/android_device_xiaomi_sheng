@@ -1,7 +1,7 @@
 # sheng AON screen attention integration
 
 Current candidate: restore the stock system application and exact native AIDL
-service identity while using Android's existing 屏幕感知 / Screen attention
+service identity while using Android's existing Screen attention
 switch in Display / Screen timeout. Adaptive sleep remains absent/default OFF;
 no camera, proximity or rotation setting is enabled automatically. Keyboard
 and double-tap candidates remain paused. All changes are device-owned.
@@ -33,8 +33,7 @@ The retained boot trace has debuggerd signal35 from CamX NotifyResult/StreamOn
 and CHXUsecaseAON.Initialize. The same provider PID1468 remains live, so this
 is a timeout/debug stack, not proof of a SIGSEGV crash. media.camera reports
 nine devices and no active public clients. Backend detection remains untested.
-Raw evidence: workspace reports/device/r18-runtime/aon-inventory-log.txt,
-crash-backends-for-aon.txt and camera-inventory-for-aon.txt. Static DEX review
+Static DEX review
 is in /root/sheng-lineage/aon-review-20261107, with stock input unchanged.
 
 ## Integration and limits
@@ -92,8 +91,7 @@ Both installed aon_front.pb copies are 8983 bytes with SHA256
 `b0d920c16e4968173cf8f4f90c1056e959b9aad1c2651a76cca17ee19dac46d6`.
 The existing qsh_camera sensor registry is present. These checks do not prove
 successful sensor initialization. No runtime restart, capture or detection
-request was issued. Raw text evidence: reports/device/r20-runtime/
-aon-native-offline.txt and aon-sensor-registry.txt.
+request was issued.
 
 ## r21 preparation: firmware comparison, no firmware changes
 
@@ -138,8 +136,6 @@ not inferred from an unrelated warning. Existing r22 logs still show firmware
 init error1. Acceptance requires the installed link and target hash, a new boot
 trace without that pipeline failure, and the user's physical attention test.
 No camera/provider restart or attention request is issued for investigation.
-Raw string evidence: reports/device/r23-investigation/aon-firmware-strings.txt;
-live/stock segment identity: reports/device/r20-runtime/aon-adsp-file-comparison.json.
 
 ## r23 runtime acceptance
 
@@ -151,8 +147,6 @@ to the exact stock ODM protobuf and both resolved hashes are unchanged.
 The new boot's existing CamX text trace shows QSEEAONSensorInit success and
 QSEEAONServiceCallback Event Received: 0 during the user's test. The previous
 Init failed error: 1, AONPipeline finalization and StreamOn failures are absent
-from that trace. The user explicitly confirmed "aon好了". This is now accepted,
+from that trace. The user confirmed screen attention worked,
 with adaptive_sleep=1 and screen_off_timeout=15000 preserved. No agent camera
-launch, capture, provider restart or attention request was used. Evidence:
-reports/device/r23-runtime-20261107-232657/aon-native-current.txt and the r23
-runtime review. USB/root transitions were announced before execution.
+launch, capture, provider restart or attention request was used. USB/root transitions were announced before execution.

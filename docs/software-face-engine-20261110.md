@@ -34,8 +34,8 @@ Final APK: 61,891,032 bytes, SHA256
 All 52 existing synthetic checks and ten embedding/collector checks passed;
 Java/D8 compilation, signing, package contents and 16 KiB ZIP alignment passed.
 Fresh pre/final-post audits passed for 21 known public repositories and 1243
-project statuses, plus SDK/R8/JDK toolchain byte checks. APK and detailed build
-receipt are in artifacts/ShengFaceLab-20261110. Sources were compiled directly
+project statuses, plus SDK/R8/JDK toolchain byte checks. The APK is in
+`artifacts/ShengFaceLab-20261110`. Sources were compiled directly
 from this workspace via --source, with public build inputs read-only in WSL.
 
 After the authorized data reset, r38 booted and the APK installed successfully.

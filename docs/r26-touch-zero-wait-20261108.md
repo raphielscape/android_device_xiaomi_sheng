@@ -28,8 +28,6 @@ Validation completed:
 - Postbuild physical audit passed: all 1,243 projects clean and all 20 audited
   public source repositories match pinned upstream content.
 
-Evidence: /root/sheng-lineage/hardware-diagnostics/r26-touch-zero/ and the
-fresh-fetch prebuild audit r26-prebuild-audit-20261108.json in its parent.
 The firmware still needs real transfer time; zero artificial delay does not
 mean a physically instantaneous controller start. This is not a complete ROM
 build or a runtime pass. Packaging, AVB review and device validation are pending.

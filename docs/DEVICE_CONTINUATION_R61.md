@@ -23,9 +23,7 @@ can qualify a QTI replacement unless sandboxing and full process teardown pass.
 Use the normal scoped build helper `tools/build_sheng_device_continue_r60.sh`.
 Its name retains the original investigation batch; r61 consumes only the
 configuration outputs. A valid build needs the normal success marker,
-matching source mirror and a fresh upstream audit. The helper's final success
-receipt now additionally requires its postbuild checks to have completed;
-an early clean exit cannot alone report success.
+matching source mirror and a fresh upstream audit. The helper reports success only after its postbuild checks finish.
 
 Package in a UTF-8 environment (`LANG=C.UTF-8 LC_ALL=C.UTF-8`) with
 `tools/package_sheng_device_continue_r60.py --configuration-only`
@@ -61,8 +59,7 @@ automated statistics access does not establish either functional result.
 ## Installed results
 
 Normal scoped module/policy build, 24-input source mirror and fresh audit of
-all 1,243 repo-managed projects passed. The completed receipt is
-`r60-20261112-121037-N4gXWk` beneath the WSL device-continue build directory.
+all 1,243 repo-managed projects passed.
 The initial build wrapper failed after its successful module build when its
 running script was edited; the stable rerun completed all postbuild checks.
 
@@ -71,8 +68,8 @@ combined boot-policy compilation with neverallows, and full AVB verification.
 Only three vendor files and the ODM framework overlay changed. Preflight
 verification additionally binds the unchanged system image to the accepted
 r38 restore receipt and reads that logical partition through its mapper.
-Valid receipts passed; altered system identity, an enabled QTI candidate,
-a missing boot dependency and an extra overlay change were all rejected.
+Preflight rejected altered system identity, an enabled QTI candidate,
+a missing boot dependency and an extra overlay change.
 
 | Installed A-slot image | SHA-256 |
 | --- | --- |
@@ -86,7 +83,7 @@ with the FPC device-control label retained. `suspend_control_internal` reports
 all five names without fresh related read errors or AVCs. The two unavailable
 tap sensors are absent from SensorService; both effective Doze strings are
 empty and standard double-tap wake remains enabled. The user answered
-“可以正常双击亮屏”.
+that double-tap to wake worked.
 
 The device retains 144/144 refresh settings and high-report property 1;
 touch, keyboard and both Codec2 services are running. The current boot's crash
@@ -94,11 +91,5 @@ buffer is empty. This one clean boot does not establish a fix for the earlier
 Dolby startup failure. Long-standby fingerprint, full product and wider media
 validation remain open.
 
-Evidence is in workspace `reports/device/20261112-device-continue/`:
-`r61-normal-build-status.json`, `r61-source-mirror.json`,
-`r61-upstream-audit.json`, `r61-manifest-guard-tests.json`,
-`r61-runtime/runtime.json`, `r61-user-acceptance.json`, and the flash/boot logs.
-The automated receipt intentionally leaves physical-test fields false; the
-separate user receipt records the subsequent real double-tap acceptance.
 Storage preparation and its remaining E-drive files are documented in
 [PACKAGING_STORAGE_20261112.md](PACKAGING_STORAGE_20261112.md).

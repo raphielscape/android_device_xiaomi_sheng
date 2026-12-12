@@ -2,7 +2,7 @@
 
 r30 kernel evidence records mi_thermald being denied a property-service set of
 vendor.sys.thermal.bcl.boot_completed, which has the default vendor property type.
-The property remains unset. Evidence: reports/device/r30-20261108-101116/kernel.txt.
+The property remains unset.
 
 The original mi_thermald binary calls property_set with that exact name and the
 string "1" at virtual address 0x9c674, after installing its signal handlers and

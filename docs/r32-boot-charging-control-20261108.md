@@ -29,8 +29,7 @@ was needed for recovery. This is temporary recovery, not a persistent fix.
 
 The r32 guarded VerifyRuntime check then verified all seven partition hashes,
 fourteen payload files, nine new-node metadata entries, and original SystemUI.
-Evidence: reports/device/r32-20261108-121958 and
-reports/device/r32-boot-investigation-20261108. Subsequent system_server/SystemUI
+Subsequent system_server/SystemUI
 PIDs remained 6631/6929 and the crash buffer was empty.
 
 Face status: IFace/default and IMiFace/default registered in their intended

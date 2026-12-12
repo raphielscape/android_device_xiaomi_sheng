@@ -5,7 +5,7 @@
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.front" android:required="true" />
-    <application android:label="人脸录入测试" android:allowBackup="false"
+    <application android:label="Face enrollment test" android:allowBackup="false"
         android:fullBackupContent="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".FaceLabActivity" android:exported="true"

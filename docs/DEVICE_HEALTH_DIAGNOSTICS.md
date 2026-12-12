@@ -47,9 +47,7 @@ does not contain an original first-use date. No reliable serial-date decoder
 or independent retained historical date was found, so both dates remain
 unknown. Do not substitute ROM installation or first boot for battery history.
 
-Evidence: battery-date-node-inventory.txt, battery-date-exact-paths.txt,
-stock-battery-date-strings.json, stock-battery-date-calls.txt and
-stock-battery-date-utility.txt. The framework/native disassembly review is
+The framework/native disassembly review is
 retained in /root/sheng-lineage/battery-date-review-20261107.
 
 The read-only ShengHealthReadback utility calls the same standard properties

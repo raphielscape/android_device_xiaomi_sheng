@@ -1,11 +1,15 @@
-# sheng LHDCv5
+# Sheng LHDC V5 hardware offload
 
-`build.sh /absolute/path/to/new/out full` 在私有挂载命名空间内构建 `custom_sheng-cp2a-userdebug`。`modules` 模式构建 `com.android.bt`、`ShengDolby` 和 `vendorimage`。在 Linux 上使用具有挂载权限的账户，从具备完整 Android 构建依赖的源码树运行。为每次构建指定一个不存在的输出目录。
+From a synced PixelOS tree, run `build.sh /absolute/path/to/new/out full` with Linux mount privileges. `modules` mode builds `com.android.bt`, `ShengDolby`, and `vendorimage`. Use a new output directory for each run.
 
-`pixelos-bt.patch` 对应 PixelOS Bluetooth 提交 `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae`。构建入口只在隔离视图应用补丁并生成 QTI NDK 源码；三种主 A2DP 输出的 LHDC 格式由设备音频策略声明。发布时将蓝牙模块、设备音频策略和耳机音效应用配套使用。
+The script applies `pixelos-bt.patch` and `qti-controller.patch` to PixelOS Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae` in a private mount namespace and generates the QTI NDK bindings. The [normal ROM build](../../BUILD.md) installs the LHDC audio policy without those Bluetooth changes. Ship the patched Bluetooth APEX, vendor audio policy and libraries, and headset effects app together.
 
-`aidl/vendor/qti/hardware/bluetooth/audio` 保留 Qualcomm 声明和原始包名，取自 Onyx 接口参考补丁所在提交 `8f3e8423fe0ab3d4da4d649a7f7ae9574661c4f1`。接口补丁 SHA-256 为 `21a563e20c23986b9e4a739a06d182e7566e9579c54f1224fc3f8b0e31694064`。`os3-lhdc-capability.parcel` 是 sheng OS3.0.303.0 音频库序列化的厂商能力。`test-provider.sh EXISTING_SHENG_OUT os3-lhdc-capability.parcel` 使用本产品构建的工具、ARM64 运行库及 QEMU 验证该 Parcel 与协商测试向量。
+The QTI declarations in `aidl/vendor/qti/hardware/bluetooth/audio` retain their original package names. They come from the Onyx interface reference at `8f3e8423fe0ab3d4da4d649a7f7ae9574661c4f1` (interface patch SHA-256 `21a563e20c23986b9e4a739a06d182e7566e9579c54f1224fc3f8b0e31694064`). `os3-lhdc-capability.parcel` is the capability object serialized by the stock Sheng audio library.
 
-当前适配处理带 V5 能力的立体声 ABR 配置。本机非 V2 控制器通过 QTI 多媒体启停命令传递协商 IE，输入不受支持时由蓝牙栈决定软件路径。哈曼应用按活动耳机地址和主 HAL 的 A2DP 输出路由选择音乐场景。
+The implementation handles stereo ABR with V5 capabilities. The non-V2 controller receives the negotiated information element in QTI media start/stop commands. The Bluetooth stack selects the software path for unsupported inputs. The Harman app selects its music profile based on the active headset address and primary HAL A2DP route.
 
-sheng OS3.0.303.0.WNXCNXM 的 `vendor/lib64/vendor.qti.hardware.bluetooth.audio-V1-ndk.so` 原件 SHA-256 为 `cb763c8d709d4d885916a158e2b18cac3e63776604757daa95c5e8b0f4901bdf`。提取清单为四个厂商调用方分配机型专属库名。
+## Verification
+
+- `test-provider.sh EXISTING_SHENG_OUT os3-lhdc-capability.parcel` exercises the parcel and negotiation fixtures with the built ARM64 libraries under QEMU.
+- `audit_product.py` checks the vendor ABI: the private SONAME and the four consumers that link to it. Stock input `vendor/lib64/vendor.qti.hardware.bluetooth.audio-V1-ndk.so` from `OS3.0.303.0.WNXCNXM` has SHA-256 `cb763c8d709d4d885916a158e2b18cac3e63776604757daa95c5e8b0f4901bdf`.
+- On the target, check V5 negotiation, DSP offload, and audio playback with an LHDC V5 headset.

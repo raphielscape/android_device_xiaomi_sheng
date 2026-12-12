@@ -24,4 +24,4 @@ r29 booted on ca10ede3/b and all seven partition/file hashes passed. The exact
 boot_complete wait timeout is absent from the new kernel log. mi_thermald and
 vendor.thermal-hal remain running, sconfig remains 19, thermalservice reports
 temperatures, and the captured crash buffer is empty. No claim is made about
-total boot-animation duration. Evidence: runtime-r29-identity-boot-20261108.json.
+total boot-animation duration.

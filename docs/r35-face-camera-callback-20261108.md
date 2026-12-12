@@ -15,7 +15,6 @@ cameraserver-to-miface Binder call for camera/session and buffer-queue callbacks
 No fd permission, domain membership, new type or permissive domain is added.
 Build, exact compiled-policy difference and runtime acceptance remain pending.
 
-Evidence: reports/device/r34-face-runtime-20261108/logcat-after-attempt.txt and
-dmesg-after-attempt.txt. Seven r34 partition hashes, the installed overlay and
+Seven r34 partition hashes, the installed overlay and
 all three face resource values passed guarded postboot readback in
 reports/device/r34-20261108-125447. User enrollment remained unsuccessful.

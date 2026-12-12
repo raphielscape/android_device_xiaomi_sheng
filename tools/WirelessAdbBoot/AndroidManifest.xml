@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-    <application android:label="无线调试开机恢复" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:directBootAware="true" android:defaultToDeviceProtectedStorage="true">
+    <application android:label="Restore wireless debugging at boot" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:directBootAware="true" android:defaultToDeviceProtectedStorage="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

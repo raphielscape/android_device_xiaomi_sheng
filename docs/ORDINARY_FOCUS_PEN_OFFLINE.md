@@ -1,9 +1,14 @@
-# 普通 Focus Pen 协议
+# Focus Pen Bluetooth protocol
 
-普通 Focus Pen 的 Bluetooth SIG vendor 为 34，product 为 `0x4d80` 或 `0x3280`，使用控制器 type 3。Pro 的 product 为 `0x5081` 或 `0x3281`，使用 type 8。身份必须来自完整七字节 PnP，来源为 Bluetooth SIG，并与实际连接设备匹配。
+| Model | Bluetooth SIG vendor | Products | Touch controller type |
+| --- | --- | --- | --- |
+| Focus Pen (standard) | `0x0022` (34) | `0x4D80`, `0x3280` | `3` |
+| Focus Pen Pro | `0x0022` (34) | `0x5081`, `0x3281` | `8` |
 
-`ShengStylusSupport` 管理共享身份和本机初始化协议。普通版使用对应的 32 字节参数、双 ID 阶段、频率、电压、时间及吸附状态；Pro 专属的屏幕和移动命令不发送给普通版。
+The seven-byte PnP record must specify the Bluetooth SIG source and match the connected device. The standard pen uses its own 32-byte parameter block, two controller IDs, frequency, voltage, time, and dock state. Pro-only screen and motion commands are sent only to Pro.
 
-报告解析必须与型号、Report Map 和压力范围对应。Pro 的十五字节 report 5 不能直接用于普通版。电量也按设备地址归属，换笔或无有效读数时不能复用上一支笔的数值。
+Both supported descriptors define 15-byte `hidraw` input report `0x05`, including the report ID. The first two payload bytes carry little-endian pressure; the native controller accepts values through `0x4000`. Each model has its own full descriptor match. An unknown standard descriptor disables native pressure forwarding. A missing or ambiguous standard GATT pressure report skips only that subscription and leaves NVT input and available buttons active.
 
-显示请求通过 `DisplayRateLease` 管理，支持模式应取自设备能力；结束会话或进程退出后自动释放。具体服务入口见 [Focus Pen 接入](FOCUS_PEN_INTEGRATION.md)。
+Standard Focus Pen button report `0x02` uses `0x4B`, `0x4E`, and `0x6E`, with `0x00` for release. The NVT node can report contact pressure as `0`/`1` while Bluetooth carries continuous pressure.
+
+See [Focus Pen integration](FOCUS_PEN_INTEGRATION.md) and [interface reference](FOCUS_PEN_REFERENCE.md).
