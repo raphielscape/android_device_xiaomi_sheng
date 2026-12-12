@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<manifest version="5.0" type="device" target-level="7">
-    <!-- The Android 17 ACK 6.18 kernel has a newer FCM than these legacy HALs. -->
+<manifest version="5.0" type="device" target-level="8">
+    <!-- The Android 17 ACK 6.18 kernel targets a newer FCM than the device HALs. -->
     <kernel target-level="202604" />
     <hal format="hidl">
         <name>android.hardware.audio</name>
@@ -34,7 +34,7 @@
     </hal>
     <hal format="aidl">
         <name>android.hardware.bluetooth.audio</name>
-        <version>2</version>
+        <version>3</version>
         <fqname>IBluetoothAudioProviderFactory/default</fqname>
     </hal>
     <hal format="aidl">

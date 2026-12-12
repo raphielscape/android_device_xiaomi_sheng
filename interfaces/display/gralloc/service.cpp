@@ -26,14 +26,18 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-#include <hidl/LegacySupport.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
+#include <log/log.h>
 #include <unistd.h>
 
-#include "QtiAllocator.h"
+#include <cerrno>
+#include <string>
 
-using android::hardware::configureRpcThreadpool;
-using android::hardware::joinRpcThreadpool;
-using IQtiAllocator4 = vendor::qti::hardware::display::allocator::V4_0::IQtiAllocator;
+#include "AllocatorAidl.h"
+
+using sheng::graphics::AllocatorAidl;
+using sheng::graphics::QtiAllocator;
 
 int main(int, char **) {
   // The stock KGSL driver probes asynchronously. Do not let the prebuilt
@@ -47,17 +51,20 @@ int main(int, char **) {
     return -ENODEV;
   }
 
-  configureRpcThreadpool(4, true /*callerWillJoin*/);
-
-  android::sp<IQtiAllocator4> service4 =
-      new vendor::qti::hardware::display::allocator::V4_0::implementation::QtiAllocator();
-  if (service4->registerAsService() != android::OK) {
-    ALOGE("Cannot register QTI Allocator 4 service");
+  auto backend = android::sp<QtiAllocator>::make();
+  auto aidl = ndk::SharedRefBase::make<AllocatorAidl>(backend);
+  const std::string instance = std::string(AllocatorAidl::descriptor) + "/default";
+  if (AServiceManager_addServiceWithFlags(
+          aidl->asBinder().get(), instance.c_str(),
+          AServiceManager_AddServiceFlag::ADD_SERVICE_ALLOW_ISOLATED) != STATUS_OK) {
+    ALOGE("Cannot register AIDL graphics allocator");
     return -EINVAL;
   }
-  ALOGI("Initialized qti-allocator 4");
+  ALOGI("Initialized qti-allocator AIDL");
 
-  joinRpcThreadpool();
+  ABinderProcess_setThreadPoolMaxThreadCount(4);
+  ABinderProcess_startThreadPool();
+  ABinderProcess_joinThreadPool();
 
   return 0;
 }

@@ -39,18 +39,15 @@
 #include <hidl/LegacySupport.h>
 #include <unistd.h>
 
+#include "AidlComposer.h"
 #include "DisplayConfigAIDL.h"
-#include "QtiComposer.h"
 #include "hwc_debugger.h"
 
+using aidl::vendor::qti::hardware::display::composer3::AidlComposer;
 using aidl::vendor::qti::hardware::display::config::DisplayConfigAIDL;
 using android::ProcessState;
 using android::sp;
 using android::hardware::configureRpcThreadpool;
-using android::hardware::joinRpcThreadpool;
-using android::hardware::graphics::composer::V2_3::IComposer;
-using vendor::qti::hardware::display::composer::V3_1::IQtiComposer;
-using vendor::qti::hardware::display::composer::V3_1::implementation::QtiComposer;
 
 int main(int, char **) {
   // The stock KGSL driver probes asynchronously. Do not let the prebuilt
@@ -92,36 +89,36 @@ int main(int, char **) {
     ALOGI("Scheduler priority settings completed");
   }
 
-  ALOGI("Initializing QtiComposer");
-  sp<IQtiComposer> composer = QtiComposer::initialize();
-  if (composer == nullptr) {
-    ALOGE("Initializing QtiComposer...failed!");
-    return -EINVAL;
-  } else {
-    ALOGI("Initializing QtiComposer...done!");
-  }
-
   ALOGI("Configuring RPC threadpool");
-  configureRpcThreadpool(composer_thread_count, true /*callerWillJoin*/);
+  configureRpcThreadpool(composer_thread_count, false /*callerWillJoin*/);
   ALOGI("Configuring RPC threadpool...done!");
 
-  ALOGI("Registering Display HW Composer HAL as a service");
-  if (composer->registerAsService() != android::OK) {
-    ALOGE("Registering Display HW Composer HAL as a service...failed!");
+  ABinderProcess_setThreadPoolMaxThreadCount(composer_thread_count);
+
+  ALOGI("Initializing AidlComposer");
+  std::shared_ptr<AidlComposer> composer = ndk::SharedRefBase::make<AidlComposer>();
+  if (!composer || !composer->isInitialized()) {
+    ALOGE("Initializing AidlComposer...failed!");
     return -EINVAL;
   }
-  ALOGI("Registering Display HW Composer HAL as a service...done!");
+
+  const std::string composer_instance = std::string() + AidlComposer::descriptor + "/default";
+  binder_status_t status =
+      AServiceManager_addService(composer->asBinder().get(), composer_instance.c_str());
+  if (status != STATUS_OK) {
+    ALOGE("Registering AidlComposer failed (status:%d)", status);
+    return -EINVAL;
+  }
+  ALOGI("Successfully registered AidlComposer as a service");
 
   ALOGI("Registering DisplayConfig AIDL as a service");
-  ABinderProcess_setThreadPoolMaxThreadCount(0);
   std::shared_ptr<DisplayConfigAIDL> displayConfig = ndk::SharedRefBase::make<DisplayConfigAIDL>();
   const std::string instance = std::string() + DisplayConfigAIDL::descriptor + "/default";
   if (!displayConfig->asBinder().get()) {
     ALOGW("Display Config AIDL's binder is null");
   }
 
-  binder_status_t status = AServiceManager_addService(displayConfig->asBinder().get(),
-                                                      instance.c_str());
+  status = AServiceManager_addService(displayConfig->asBinder().get(), instance.c_str());
   if (status != STATUS_OK) {
     ALOGW("Failed to register DisplayConfig AIDL as a service (status:%d)", status);
   } else {
@@ -129,6 +126,7 @@ int main(int, char **) {
   }
 
   ALOGI("Joining RPC threadpool...");
+  ABinderProcess_startThreadPool();
   ABinderProcess_joinThreadPool();
 
   return 0;

@@ -1,6 +1,4 @@
-# Replace the QTI init services with the device-configured implementation.
 service vendor.health-default /vendor/bin/hw/android.hardware.health-service.sheng
-    override
     class hal
     user system
     group system
@@ -8,7 +6,6 @@ service vendor.health-default /vendor/bin/hw/android.hardware.health-service.she
     file /dev/kmsg w
 
 service vendor.charger /vendor/bin/hw/android.hardware.health-service.sheng --charger
-    override
     class charger
     seclabel u:r:charger_vendor:s0
     user system

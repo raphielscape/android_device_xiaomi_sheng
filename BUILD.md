@@ -76,18 +76,14 @@ LineageOS uses `lineage_sheng-cp2a-userdebug` with a separate source and output 
 
 Both products check the built kernel version and config during OTA packaging. The Android 17 ACK 6.18 kernel targets FCM `202604` independently of the device HAL manifest.
 
-The development port retains HAL FCM `7` and shipping API `34`. The Gatekeeper AIDL `1` service delegates to the stock QTI implementation and preserves its password handles, secure user IDs, retry timeouts, and signed hardware auth tokens. It replaces the legacy executable at the stock init path; it does not register a separate HIDL service.
+The device HAL manifests declare target FCM `8` and shipping API `34`. Compatibility adapters keep existing vendor and hardware integrations working:
 
-Two declared services still mismatch the pinned PixelOS FCM `8` matrix:
+- **Gatekeeper (`interfaces/biometrics/gatekeeper/`):** Serves AIDL `IGatekeeper/default` v1 over the stock QTI TEE backend, preserving password handles, secure user IDs, retry timeouts, and signed hardware auth tokens.
+- **Bluetooth Audio (`interfaces/bluetooth/audio/`):** Serves AIDL `IBluetoothAudioProviderFactory/default` v3 from the audio HAL service, forwarding to the QTI v2 offload provider while filtering v3-only latency modes and rejecting v3-only LE codecs.
+- **Graphics Allocator (`interfaces/display/gralloc/`):** Serves AIDL `IAllocator/default` v1 over `QtiAllocator` and provides a passthrough `vendor.qti.hardware.display.allocator@4.0` shim for legacy camera and sensor clients without declaring HIDL `IAllocator` 4.0.
+- **Graphics Composer (`interfaces/display/composer/`):** Serves Composer3 AIDL `IComposer/default` v2 over Sheng's `HWCSession` backend alongside `DisplayConfigAIDL` v4 and the vendor display HIDL services.
 
-| HAL | Declared service | FCM `8` | Migration blocker |
-| --- | --- | --- | --- |
-| Bluetooth Audio | AIDL `2` | AIDL `3` | The QTI provider and session libraries share the V2 C++ ABI; V3 changes codec parcelables. Upgrade the provider and its consumers together to keep hardware offload. |
-| Graphics Allocator | HIDL `4.0` | AIDL `1–2` | Camera's `com.qti.chi.override.so` looks up HIDL `IQtiAllocator`, which inherits the platform allocator. `hwservicemanager` refuses to register it without the parent manifest entry. Migrate the client before removing that entry. |
-
-The current Face AIDL `5` and Camera Provider AIDL `1` declarations match. The `dolby` Codec2 instance matches `configs/vintf/framework_dolby_matrix.xml`.
-
-After migrating the remaining services, run `check_target_files_vintf` on a candidate FCM `8` target-files package. For the Gatekeeper adapter, boot and test existing PIN unlock, wrong-PIN throttling, and changing the PIN on hardware.
+Verify assembled target-files with `check_target_files_vintf` during a full ROM build. On hardware, test PIN unlock and throttling, A2DP offload playback, camera capture, and display rotation and refresh-rate switching.
 
 ## Feature checks
 

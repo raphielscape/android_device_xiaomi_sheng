@@ -60,7 +60,7 @@ static constexpr std::array<std::string_view, 3> ucsiPSYNames = {
 void qti_healthd_board_init(struct healthd_config *hc)
 {
     FILE *fp = NULL;
-    int fd;
+    int fd = -1;
     unsigned char retries = RETRY_COUNT;
     int ret = 0;
     unsigned char buf;

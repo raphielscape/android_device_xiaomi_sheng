@@ -17,41 +17,41 @@
  * limitations under the License.
  */
 
+/*
+ * Changes from Qualcomm Innovation Center are provided under the following license:
+ *
+ * Copyright (c) 2022 Qualcomm Innovation Center, Inc. All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
+ */
+
+#include "AidlComposerHandleImporter.h"
+
+#include <cutils/properties.h>
 #include <log/log.h>
 
-#include "QtiComposerHandleImporter.h"
-#include <cutils/properties.h>
+#include <algorithm>
+
 #include "display_properties.h"
 
-namespace vendor {
-namespace qti {
-namespace hardware {
-namespace display {
-namespace composer {
-namespace V3_1 {
+namespace aidl::vendor::qti::hardware::display::composer3 {
 
-using android::hardware::graphics::mapper::V4_0::Error;
+using ::android::hardware::graphics::mapper::V4_0::Error;
 
 ComposerHandleImporter::ComposerHandleImporter() : mInitialized(false) {}
 
 void ComposerHandleImporter::initialize() {
-    // allow only one client
   if (mInitialized) {
     return;
   }
 
   mMapper = IMapper::getService();
   if (mMapper == nullptr) {
-    ALOGE("%s: cannnot acccess graphics mapper HAL!", __FUNCTION__);
+    ALOGE("%s: cannot access graphics mapper HAL!", __FUNCTION__);
     return;
   }
 
-  int value = 0;  // Default value when property is not present.
-  value = property_get_bool("vendor.display.enable_memory_mapping", 0);
-  enable_memory_mapping_ = (value == 1);
-
+  enable_memory_mapping_ = (property_get_bool("vendor.display.enable_memory_mapping", 0) == 1);
   mInitialized = true;
-  return;
 }
 
 void ComposerHandleImporter::cleanup() {
@@ -65,11 +65,11 @@ void ComposerHandleImporter::InoFdMapInsert(int fd) {
     ALOGW("Fstat failed! fd=%d", fd);
     return;
   }
-  uint64_t ino = (uint64_t)buf1.st_ino;
+  uint64_t ino = static_cast<uint64_t>(buf1.st_ino);
   ALOGV("insert fd=%d, ino=%lu", fd, ino);
   ino_fds_map_[ino].push_back(fd);
   if (ino_fds_map_.size() > MAX_INO_VALS) {
-    ALOGW("ino allocation count=%lu", ino_fds_map_.size());
+    ALOGW("ino allocation count=%zu", ino_fds_map_.size());
   }
 }
 
@@ -79,27 +79,24 @@ void ComposerHandleImporter::InoFdMapRemove(int fd) {
     ALOGW("Fstat failed! fd=%d", fd);
     return;
   }
-  uint64_t ino = (uint64_t)buf1.st_ino;
+  uint64_t ino = static_cast<uint64_t>(buf1.st_ino);
   std::vector<uint32_t> *fds = &ino_fds_map_[ino];
-  auto it = std::find(fds->begin(), fds->end(), fd);
+  auto it = std::find(fds->begin(), fds->end(), static_cast<uint32_t>(fd));
   if (it == fds->end()) {
-    ALOGW("Ino value not found! Should not happen. ino=%lu, size=%lu", ino, fds->size());
+    ALOGW("Ino value not found! Should not happen. ino=%lu, size=%zu", ino, fds->size());
     return;
   }
   ALOGV("remove fd=%d, ino=%lu", fd, ino);
   fds->erase(it);
-  if (!ino_fds_map_[ino].size()) {
+  if (fds->empty()) {
     ino_fds_map_.erase(ino);
   }
   if (ino_fds_map_.size() > MAX_INO_VALS) {
-    ALOGW("allocation count=%lu", ino_fds_map_.size());
+    ALOGW("allocation count=%zu", ino_fds_map_.size());
   }
 }
 
-// In IComposer, any buffer_handle_t is owned by the caller and we need to
-// make a clone for hwcomposer2.  We also need to translate empty handle
-// to nullptr.  This function does that, in-place.
-bool ComposerHandleImporter::importBuffer(buffer_handle_t& handle) {
+bool ComposerHandleImporter::importBuffer(buffer_handle_t &handle) {
   if (!handle) {
     return true;
   }
@@ -119,9 +116,8 @@ bool ComposerHandleImporter::importBuffer(buffer_handle_t& handle) {
     return false;
   }
 
-  Error error;
-  buffer_handle_t importedHandle;
-
+  Error error = Error::NONE;
+  buffer_handle_t importedHandle = nullptr;
   auto ret = mMapper->importBuffer(hidl_handle(handle),
                                    [&](const auto &tmpError, const auto &tmpBufferHandle) {
                                      error = tmpError;
@@ -138,14 +134,11 @@ bool ComposerHandleImporter::importBuffer(buffer_handle_t& handle) {
   }
 
   handle = importedHandle;
-
   if (enable_memory_mapping_) {
     for (int i = 0; i < handle->numFds; i++) {
-      // handle->data is the int array of fds. run insert on all fds.
       InoFdMapInsert(handle->data[i]);
     }
   }
-
   return true;
 }
 
@@ -155,7 +148,6 @@ void ComposerHandleImporter::freeBuffer(buffer_handle_t handle) {
   }
 
   Mutex::Autolock lock(mLock);
-
   if (mMapper == nullptr) {
     ALOGE("%s: mMapper is null!", __FUNCTION__);
     return;
@@ -163,7 +155,6 @@ void ComposerHandleImporter::freeBuffer(buffer_handle_t handle) {
 
   if (enable_memory_mapping_) {
     for (int i = 0; i < handle->numFds; i++) {
-      // handle->data is the int array of fds. run remove on all fds.
       InoFdMapRemove(handle->data[i]);
     }
   }
@@ -174,9 +165,4 @@ void ComposerHandleImporter::freeBuffer(buffer_handle_t handle) {
   }
 }
 
-}  // namespace V3_1
-}  // namespace composer
-}  // namespace display
-}  // namespace hardware
-}  // namespace qti
-}  // namespace vendor
+}  // namespace aidl::vendor::qti::hardware::display::composer3

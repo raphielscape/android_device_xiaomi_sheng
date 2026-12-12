@@ -54,7 +54,7 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     audioadsprpcd \
-    android.hardware.audio.service \
+    android.hardware.audio.service.sheng \
     audio.primary.kalama \
     audio.primary.sheng \
     sound_trigger.primary.kalama \
@@ -246,7 +246,6 @@ PRODUCT_COPY_FILES += \
 
 # Health
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.qti \
     android.hardware.health-service.sheng \
     android.hardware.health-service.qti_recovery
 
@@ -566,6 +565,9 @@ PRODUCT_PACKAGES += ShengTouch sheng-touchctl
 # Permanent pogo endpoints need the actual attachment and cover-fold policy.
 PRODUCT_PACKAGES += ShengKeyboardPresence
 
+PRODUCT_COPY_FILES += \
+    $(foreach product,00a1 00a2 00a3 00a4,$(LOCAL_PATH)/interfaces/input/keyboard/idc/Vendor_15d9_Product_$(product).idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/Vendor_15d9_Product_$(product).idc)
+
 # Independent Settings entry for verified Focus Pen identity and information.
 PRODUCT_PACKAGES += ShengPenSettings
 
@@ -573,8 +575,7 @@ PRODUCT_PACKAGES += ShengPenSettings
 PRODUCT_PACKAGES += ShengStylus vendor.lineage.sheng.stylus-service
 
 PRODUCT_COPY_FILES += \
-    $(foreach product,4d80 3280 5081 3281,$(LOCAL_PATH)/configs/keylayout/sheng-pen-companion.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_0022_Product_$(product).kl) \
-    $(foreach product,4d80 3280 5081 3281,$(LOCAL_PATH)/configs/keylayout/sheng-pen-companion.kl:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/Vendor_0022_Product_$(product).kl)
+    $(foreach product,4d80 3280 5081 3281,$(LOCAL_PATH)/configs/keylayout/sheng-pen-companion.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_0022_Product_$(product).kl)
 
 # Keep the QTI RGB service with its default-OFF output gate; no Settings control.
 PRODUCT_PACKAGES += vendor.qti.hardware.lights-service.sheng

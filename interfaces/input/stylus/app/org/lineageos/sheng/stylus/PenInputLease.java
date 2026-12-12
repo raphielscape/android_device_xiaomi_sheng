@@ -26,7 +26,7 @@ final class PenInputLease {
     private boolean pointerEnabled;
 
     PenInputLease(Context context) throws Exception {
-        this(context, new File("/vendor/etc/permissions"));
+        this(context, new File("/vendor/usr/keylayout"));
     }
 
     PenInputLease(Context context, File keyLayouts) throws Exception {
