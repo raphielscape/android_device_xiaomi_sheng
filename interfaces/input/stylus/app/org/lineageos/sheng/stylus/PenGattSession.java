@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Locale;
 import java.util.ArrayDeque;
 import java.util.UUID;
@@ -45,6 +46,7 @@ final class PenGattSession extends BluetoothGattCallback {
     private final ArrayDeque<BluetoothGattDescriptor> references = new ArrayDeque<>();
     private final ArrayDeque<Integer> frequencies = new ArrayDeque<>();
     private final ArrayDeque<FeatureRequest> features = new ArrayDeque<>();
+    private BitSet timedOutFeatures;
     private BluetoothGatt client;
     private BluetoothGattCharacteristic command, reply, pressure, buttonReport;
     private PenPanelObserver panel;
@@ -304,6 +306,10 @@ final class PenGattSession extends BluetoothGattCallback {
         // A missing accessory ACK after a completed ATT write need not tear
         // down pressure. An ATT operation with no completion remains fatal.
         if (featurePending && writeDone) {
+            // MIPP replies identify the opcode, not the request. Do not reuse
+            // this opcode on the same GATT client while a late reply can arrive.
+            if (timedOutFeatures == null) timedOutFeatures = new BitSet();
+            timedOutFeatures.set(expectedOpcode);
             Log.w("ShengPenButtons", "Accessory command reply timed out"); done(null);
         } else close("GATT operation timeout");
     }
@@ -528,8 +534,8 @@ final class PenGattSession extends BluetoothGattCallback {
     private void assign(boolean second) {
         exchange(new byte[] {4, 0}, 1, value -> {
             int id = value[2] & 255;
-            if (id == 0xff) {
-                close("Pen could not allocate a MIPP ID");
+            if (id > 3 || (second && id == firstId)) {
+                close("Invalid MIPP ID allocation: " + id);
                 return;
             }
             if (second) secondId = id; else firstId = id;
@@ -699,6 +705,7 @@ final class PenGattSession extends BluetoothGattCallback {
         while (!features.isEmpty()) {
             FeatureRequest request = features.remove();
             if (request.deadline != 0 && SystemClock.uptimeMillis() > request.deadline) continue;
+            if (timedOutFeatures != null && timedOutFeatures.get(request.bytes[0] & 255)) continue;
             featurePending = true;
             exchange(request.bytes, PenFeatureCommands.replyLength(request.bytes), value -> {
                 boolean accepted = PenFeatureCommands.accepted(request.bytes, value);

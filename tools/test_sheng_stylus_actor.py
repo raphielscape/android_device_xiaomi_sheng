@@ -169,7 +169,7 @@ public class BluetoothGatt {
  public final List<String> trace=new ArrayList<>(); public final BluetoothGattCharacteristic command,reply,pressure,buttons;
  public static final int GATT_WRITE_NOT_PERMITTED=3; public int assignments,pressureStatus,disconnects,closes,pressureAckDelay=10,screenAckDelay=10;public boolean omitWriteCallback,omitReply;
  public int activeReply=1,activeBeforeReply=-1,activeAfterReply=-1;
- public int rejectAssignment=-1;
+ public final int[] allocationReplies={0,1};public int hapticReplyDelay=5;
  public int commandAckDelay=10;
  public boolean failDisconnect,failClose;
  public static UUID sig(String id){return UUID.fromString("0000"+id+"-0000-1000-8000-00805f9b34fb");}
@@ -192,13 +192,13 @@ public class BluetoothGatt {
   commands.add(value.clone());trace.add(String.format("command-%02x",value[0]&255));int op=value[0]&255;
   int length=op<4?new int[]{1,2,2,3}[op]:op==4||op==0x52||op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64?1:0;
   byte[] response=new byte[length+2];response[0]=(byte)(op|128);response[1]=(byte)length;
-  if(op==4){response[2]=(byte)(assignments==rejectAssignment?0xff:assignments);assignments++;}
+  if(op==4){response[2]=(byte)(assignments<allocationReplies.length?allocationReplies[assignments]:0xff);assignments++;}
   if(op==0x52)response[2]=(byte)activeReply;
   if(op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64)response[2]=1;
   if(op==0x52 && activeBeforeReply>=0){byte state=(byte)activeBeforeReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),2);}
   if(op==0x52 && activeAfterReply>=0){byte state=(byte)activeAfterReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),8);}
   // Deliberately deliver the notification before write completion.
-  if(!omitReply)handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,response),op==0x61?screenAckDelay-5:5);
+  if(!omitReply)handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,response),op==0x61?screenAckDelay-5:op==0x5e?hapticReplyDelay:5);
   if(!omitWriteCallback)handler.postDelayed(()->callback.onCharacteristicWrite(this,c,0),op==0x61?screenAckDelay:commandAckDelay);
   return 0;
  }
@@ -231,8 +231,8 @@ public class PenPanelObserver{static PenPanelObserver latest;private final IntCo
 ''',
 'org/lineageos/sheng/stylus/PenShortcutController.java': '''package org.lineageos.sheng.stylus;
 class PenShortcutController {static PenShortcutController latest;boolean available,closed;PenModel model;int reports;
- java.util.function.Consumer<Boolean> pointer;
- PenShortcutController(android.content.Context context,android.os.Handler actor,java.util.function.IntConsumer feedback,java.util.function.Consumer<Boolean> pointerMode,java.util.function.Consumer<Boolean> pointerButton){latest=this;pointer=pointerMode;}
+ java.util.function.Consumer<Boolean> pointer;java.util.function.IntConsumer haptic;
+ PenShortcutController(android.content.Context context,android.os.Handler actor,java.util.function.IntConsumer feedback,java.util.function.Consumer<Boolean> pointerMode,java.util.function.Consumer<Boolean> pointerButton){latest=this;pointer=pointerMode;haptic=feedback;}
  void setModel(PenModel value){model=value;}void setPointerIdentity(int product,String address){}void setAvailable(boolean value){available=value;}
  void report(byte[] value){if(available&&!closed)reports++;}void close(){closed=true;available=false;}}
 ''',
@@ -267,21 +267,47 @@ public class PenActorTest {
   void off(){nativeControl.on=false;nativeControl.suspended=true;displays.display.state=Display.STATE_OFF;session.observe(false,dock);}
   void on(){nativeControl.on=true;displays.display.state=Display.STATE_ON;session.observe(true,dock);}
  }
+ static Run penRun(int product){
+  Run r=new Run();r.pen.pnp[3]=(byte)product;r.pen.pnp[4]=(byte)(product>>8);
+  if(product==0x4d80)r.pen.name="Xiaomi Focus Pen";
+  r.start();return r;
+ }
  static void allocationFailure(){
-  for(int product:new int[]{0x4d80,0x5081}) for(int rejected:new int[]{0,1}){
-   Run r=new Run();r.pen.pnp[3]=(byte)product;r.pen.pnp[4]=(byte)(product>>8);
-   if(product==0x4d80)r.pen.name="Xiaomi Focus Pen";
-   r.start();r.pen.gatt.rejectAssignment=rejected;r.run(4000);
-   check(r.count(4)==rejected+1,"stop at the refused allocation");
-   check(r.count(0x30)==rejected && r.count(0x31)==rejected && r.count(0x32)==rejected,
-         "do not submit timing commands for the refused allocation");
-   check(!r.nativeControl.calls.contains("22:"+((0xff<<8)|(rejected==0?1:3))),
-         "do not install the failure byte in the controller");
-   check(r.nativeControl.ready==0 && r.nativeControl.releases==1 && r.finished==1,
-         "refused allocation closes the session and releases native ownership");
+  for(int product:new int[]{0x4d80,0x5081}){
+   for(int[] pair:new int[][]{{0xff,1},{4,1},{0,0xff},{0,4},{0,0}}){
+    Run r=penRun(product);int rejected=pair[0]>3?0:1;
+    r.pen.gatt.allocationReplies[0]=pair[0];r.pen.gatt.allocationReplies[1]=pair[1];r.run(4000);
+    check(r.count(4)==rejected+1,"stop at the invalid allocation");
+    check(r.count(0x30)==rejected && r.count(0x31)==rejected && r.count(0x32)==rejected,
+          "do not submit timing commands for the invalid allocation");
+    check(!r.nativeControl.calls.contains("22:"+((pair[rejected]<<8)|(rejected==0?1:3))),
+          "do not install the invalid ID in the controller");
+    check(r.nativeControl.ready==0 && r.nativeControl.releases==1 && r.finished==1,
+          "invalid allocation closes the session and releases native ownership");
+   }
+   Run r=penRun(product);r.pen.gatt.allocationReplies[0]=3;r.run(4000);
+   check(r.nativeControl.ready==1 && r.nativeControl.calls.contains("22:769")
+         && r.nativeControl.calls.contains("22:259"),"accept distinct IDs in allocation order");
   }
  }
- static void dockWake(){allocationFailure();Run r=new Run();r.start();r.run(4000);
+ static void lateAccessoryReply(){
+  Run r=new Run();r.start();r.run(4000);
+  PenShortcutController shortcuts=PenShortcutController.latest;
+  r.pen.gatt.hapticReplyDelay=16000;
+  shortcuts.haptic.accept(3);r.run(15100);
+  check(r.count(0x5e)==1 && r.finished==0 && r.nativeControl.ready==1,
+        "missing accessory reply does not end writing");
+  shortcuts.haptic.accept(4);r.run(1500);
+  check(r.count(0x5e)==1,"do not reuse an opcode while its late reply can match");
+  shortcuts.pointer.accept(true);r.run(500);
+  shortcuts.pointer.accept(false);r.run(500);
+  check(r.count(0x5f)==2 && r.finished==0,"the fence leaves other accessory commands available");
+  Run fresh=new Run();fresh.start();fresh.run(4000);
+  PenShortcutController.latest.haptic.accept(3);fresh.run(100);
+  PenShortcutController.latest.haptic.accept(4);fresh.run(100);
+  check(fresh.count(0x5e)==2,"a new session can repeat successfully acknowledged haptics");
+ }
+ static void dockWake(){lateAccessoryReply();allocationFailure();Run r=new Run();r.start();r.run(4000);
   check(r.nativeControl.acquires==1&&r.nativeControl.ready==1,"initial native owner/ready");
   check(r.pen.gatt.assignments==2,"two IDs allocated exactly once");
   check(r.pen.gatt.trace.contains("pressure-ccc"),"real actor subscribes report 5");
