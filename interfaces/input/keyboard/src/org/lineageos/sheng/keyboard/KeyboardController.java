@@ -280,6 +280,9 @@ final class KeyboardController implements KeyboardHal.Listener {
         Pending waiting = new Pending(epoch, packet[5] & 0xff, packet[7] & 0xff, packet[8] & 0xff);
         pending = waiting;
         try {
+            // cancel() may have run between the check above and the publish.
+            // A request into a stale epoch would wait out the full timeout.
+            if (!current(epoch)) return null;
             if (!hal.send(packet) || !waiting.done.await(1000, TimeUnit.MILLISECONDS) || !current(epoch)) return null;
             return waiting.reply;
         } finally { if (pending == waiting) pending = null; }

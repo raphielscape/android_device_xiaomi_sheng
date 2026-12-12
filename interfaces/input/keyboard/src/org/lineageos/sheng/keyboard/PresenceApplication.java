@@ -244,6 +244,9 @@ public final class PresenceApplication extends Application
                 firmwareGeneration = nextGeneration;
             } catch (java.io.IOException | NumberFormatException stockKernel) {
                 // The stock transport manages its firmware lifecycle itself.
+            } catch (NumberFormatException | IllegalStateException invalid) {
+                // A bad value must not stop presence sync. Keep the last known generation.
+                Log.w(TAG, "Ignoring invalid firmware generation", invalid);
             }
             if (tabletMode < 0) {
                 tabletMode = input.tabletMode();
