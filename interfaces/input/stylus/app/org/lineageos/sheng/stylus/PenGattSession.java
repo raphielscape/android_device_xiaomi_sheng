@@ -44,7 +44,7 @@ final class PenGattSession extends BluetoothGattCallback {
     private final Runnable finished;
     private final PenShortcutController buttons;
     private final ArrayDeque<BluetoothGattDescriptor> references = new ArrayDeque<>();
-    private final ArrayDeque<Integer> frequencies = new ArrayDeque<>();
+    private final PenFrequencyRequests frequencies = new PenFrequencyRequests();
     private final ArrayDeque<FeatureRequest> features = new ArrayDeque<>();
     private BitSet timedOutFeatures;
     private BluetoothGatt client;
@@ -647,8 +647,8 @@ final class PenGattSession extends BluetoothGattCallback {
     }
     private void frequencyRequest(int value) {
         if (closed || ((value >>> 16) & 255) != 0x31 || (value & 255) > 3) return;
-        if (frequencies.size() >= 8) { close("Frequency request overflow"); return; }
-        frequencies.add(value); drain();
+        // One entry per pen id: a burst of panel events cannot overflow the queue or end the session.
+        frequencies.put((value >>> 8) & 255, value & 255); drain();
     }
     private void drain() {
         if (closed || !initialized || !ready || !companionReady || pendingKind != null
@@ -658,9 +658,9 @@ final class PenGattSession extends BluetoothGattCallback {
             int state = active; active = -1;
             mode(29, state, this::drain); return;
         }
-        if (!frequencies.isEmpty()) {
-            int value = frequencies.remove();
-            exchange(MippProfile.frequency((value >>> 8) & 255, value & 255), 0, ignored -> mode(22, 49, this::drain));
+        int[] frequency = frequencies.next(firstId, secondId);
+        if (frequency != null) {
+            exchange(MippProfile.frequency(frequency[0], frequency[1]), 0, ignored -> mode(22, 49, this::drain));
             return;
         }
         if (model == PenModel.PRO && (pointerSent == null || pointerRequested != pointerSent)) {
