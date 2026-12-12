@@ -409,7 +409,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/thermal/thermald-devices.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermald-devices.conf
 
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti
+    android.hardware.thermal-service.sheng
 
 # Touchscreen
 ifneq ($(wildcard hardware/lineage/interfaces/touch/Android.bp),)

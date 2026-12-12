@@ -1,8 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_binary {
+    name: "android.hardware.thermal-service.sheng",
+    overrides: ["android.hardware.thermal-service.qti"],
+    relative_install_path: "hw",
+    vendor: true,
+    init_rc: ["android.hardware.thermal-service.sheng.rc"],
+    vintf_fragments: ["android.hardware.thermal-service.sheng.xml"],
+    srcs: [
+        "ThermalCore.cpp",
+        "ThermalNetlink.cpp",
+        "ThermalService.cpp",
+        "service.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.thermal-V3-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "liblog",
+        "libutils",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],}
+
 android_app {
     name: "ShengBatteryModes",
     platform_apis: true,
     certificate: "platform",
     product_specific: true,
     srcs: ["src/**/*.java"],
-    optimize: { enabled: false },
-}
+    optimize: { enabled: false },}
