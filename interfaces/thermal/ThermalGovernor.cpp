@@ -235,8 +235,6 @@ void ThermalGovernor::init(const std::unordered_map<std::string, int>& zoneByTyp
     lastWifiLimit_ = -1;
     lastTempState_ = -1;
     lastBoardTemp_ = INT64_MIN;
-    haveSkinOffset_.store(false);
-    lastSkinOffsetMc_.store(0);
 }
 
 bool ThermalGovernor::readZoneMc(int tzn, int64_t& outMc) const {
@@ -261,17 +259,11 @@ bool ThermalGovernor::computeVirtualSkinMc(int64_t& outSkinMc) const {
             (373 * batt + 1000 * quiet + 66 * chg - 716 * wifi + 248 * cpu) / 1000 + 865;
         // Sanity-clamp against implausible thermistor drift
         outSkinMc = std::clamp<int64_t>(weighted, -40000, 125000);
-        lastSkinOffsetMc_.store(outSkinMc - quiet, std::memory_order_relaxed);
-        haveSkinOffset_.store(true, std::memory_order_relaxed);
         return true;
     }
-    // An extra zone failed. Falling back to raw quiet_therm would step the skin
-    // value by the whole formula offset, so keep the last known offset instead.
-    outSkinMc = haveSkinOffset_.load(std::memory_order_relaxed)
-                    ? std::clamp<int64_t>(quiet + lastSkinOffsetMc_.load(std::memory_order_relaxed),
-                                          -40000, 125000)
-                    : quiet;
-    return true;
+    // An extra zone failed. Report a failed read instead of guessing: the caller
+    // keeps the last cooling states (as the AOSP reference HAL does) and logs it.
+    return false;
 }
 
 std::vector<std::string> ThermalGovernor::missingInputs() const {
@@ -286,9 +278,12 @@ std::vector<std::string> ThermalGovernor::missingInputs() const {
         {"battery", &cdevBattery_}, {"cpu0", &cdevCpu0_}, {"cpu3", &cdevCpu3_},
         {"cpu7", &cdevCpu7_},       {"gpu", &cdevGpu_},   {"display-fps", &cdevDisplayFps_}};
     for (const auto& c : cdevs) {
-        if (c.second->cdevn < 0) {
-            missing.push_back(std::string("cooling device ") + c.first);
-        } else if (c.second->maxState <= 0) {
+        if (c.second->cdevn < 0) missing.push_back(std::string("cooling device ") + c.first);
+    }
+    const std::pair<const char*, const CdevHandle*> cpuCdevs[] = {
+        {"cpu0", &cdevCpu0_}, {"cpu3", &cdevCpu3_}, {"cpu7", &cdevCpu7_}};
+    for (const auto& c : cpuCdevs) {
+        if (c.second->cdevn >= 0 && c.second->maxState <= 0) {
             missing.push_back(std::string("max_state of ") + c.first);
         }
     }
@@ -298,6 +293,18 @@ std::vector<std::string> ThermalGovernor::missingInputs() const {
         if (t.second->empty()) missing.push_back(std::string("OPP table ") + t.first);
     }
     return missing;
+}
+
+std::vector<std::string> ThermalGovernor::degradedInputs() const {
+    std::vector<std::string> degraded;
+    const std::pair<const char*, const CdevHandle*> cdevs[] = {
+        {"battery", &cdevBattery_}, {"gpu", &cdevGpu_}, {"display-fps", &cdevDisplayFps_}};
+    for (const auto& c : cdevs) {
+        if (c.second->cdevn >= 0 && c.second->maxState <= 0) {
+            degraded.push_back(std::string("max_state of ") + c.first);
+        }
+    }
+    return degraded;
 }
 
 size_t ThermalGovernor::evalSteps(const std::vector<StepRule>& rules, size_t prevLevel,
@@ -362,6 +369,7 @@ GovernorOutputs ThermalGovernor::stepOnce() {
         return out;
     }
     out.skinMc = skinMc;
+    out.skinValid = true;
 
     if (lastBoardTemp_ == INT64_MIN || std::abs(skinMc - lastBoardTemp_) >= 50) {
         writeMessageIfChanged("board_sensor_temp", lastBoardTemp_, skinMc, true);
@@ -482,11 +490,12 @@ GovernorOutputs ThermalGovernor::lastOutputs() const {
     return lastOutputs_;
 }
 
-bool ThermalGovernor::start(SkinUpdateCb onSkinUpdate) {
+bool ThermalGovernor::start(SkinUpdateCb onSkinUpdate, SkinHealthCb onSkinHealth) {
     if (worker_.joinable()) {
         return true;
     }
     onSkinUpdate_ = std::move(onSkinUpdate);
+    onSkinHealth_ = std::move(onSkinHealth);
     stopping_.store(false);
     wakeFd_ = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
     if (wakeFd_ < 0) {
@@ -523,9 +532,14 @@ void ThermalGovernor::stop() {
 }
 
 void ThermalGovernor::runLoop() {
+    bool skinHealthy = true;
     while (!stopping_.load()) {
         const GovernorOutputs out = stepOnce();
-        if (onSkinUpdate_ && out.skinMc != 0) {
+        if (out.skinValid != skinHealthy) {
+            skinHealthy = out.skinValid;
+            if (onSkinHealth_) onSkinHealth_(skinHealthy);
+        }
+        if (onSkinUpdate_ && out.skinValid) {
             onSkinUpdate_(out.skinMc);
         }
 
@@ -538,7 +552,9 @@ void ThermalGovernor::runLoop() {
                                       out.cpu7Cdev > 0 || out.gpuCdev > 0 ||
                                       out.displayFpsCdev > 0 || out.maxBrightness > 0 ||
                                       out.wifiLimit > 0 || out.tempState > 0;
-        const int timeoutMs = (screenOn != 0 || usbOn != 0 || activeThrottling) ? 2000 : 30000;
+        // Retry quickly while the skin inputs are unreadable: the cooling states are held.
+        const int timeoutMs =
+            (!out.skinValid || screenOn != 0 || usbOn != 0 || activeThrottling) ? 2000 : 30000;
 
         pollfd pfds[2]{};
         nfds_t count = 0;

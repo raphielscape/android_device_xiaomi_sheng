@@ -418,39 +418,74 @@ void testHysteresisBelowThresholdGap() {
     }
 }
 
-void testVirtualSkinKeepsOffsetWhenExtraZoneFails() {
-    const fs::path root = setupShengMockSysfs(36046);
+void testSkinReadFailureHoldsStatesAndOmitsSensor() {
+    const fs::path root = setupShengMockSysfs(46500);
     ThermalCore core(root.string());
     ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
                         (root / "battery_capacity").string());
+    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
     assert(core.init());
     gov.init(core.discoveredZones(), core.discoveredCdevs());
-    int64_t skinMc = 0;
-    assert(gov.computeVirtualSkinMc(skinMc) && skinMc == 35266);
-    // wifi_therm becomes unreadable. The skin value must not jump by the formula
-    // offset (-780 mC here) back to raw quiet_therm.
+    const GovernorOutputs hot = gov.stepOnce();
+    assert(hot.skinValid && hot.cpu3Cdev > 0);
+    const std::string cpu3State = readFile(root / "cooling_device31/cur_state");
+
+    // wifi_therm becomes unreadable: no guessed value, states hold, sensor is omitted.
     fs::remove(root / "thermal_zone55/temp");
-    assert(gov.computeVirtualSkinMc(skinMc));
-    assert(skinMc == 35266);
+    int64_t skinMc = 0;
+    assert(!gov.computeVirtualSkinMc(skinMc));
+    writeFile(root / "thermal_zone51/temp", "30000");  // would unthrottle if it were used
+    const GovernorOutputs failed = gov.stepOnce();
+    assert(!failed.skinValid);
+    assert(readFile(root / "cooling_device31/cur_state") == cpu3State);
+    std::vector<SensorState> temps;
+    assert(core.readTemperatures(temps, true, SensorKind::SKIN));
+    assert(temps.empty());
     fs::remove_all(root);
 }
 
-void testGovernorReportsMissingInputs() {
+void testUnreadableSensorIsOmittedNotZero() {
+    const fs::path root = setupShengMockSysfs(36000);
+    ThermalCore core(root.string());
+    assert(core.init());
+    fs::remove(root / "thermal_zone57/temp");  // USB port
+    std::vector<SensorState> temps;
+    assert(core.readTemperatures(temps, true, SensorKind::USB_PORT));
+    assert(temps.empty());
+    assert(core.readTemperatures(temps, true, SensorKind::BATTERY));
+    assert(temps.size() == 1 && temps[0].value > 30.0f);
+    core.invalidate();
+    assert(!core.readTemperatures(temps, false, SensorKind::CPU));
+    fs::remove_all(root);
+}
+
+void testGovernorMissingInputs() {
     const fs::path root = setupShengMockSysfs(36046);
     ThermalCore core(root.string());
     ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
                         (root / "battery_capacity").string());
     assert(core.init());
     gov.init(core.discoveredZones(), core.discoveredCdevs());
-    assert(gov.missingInputs().empty());
+    assert(gov.missingInputs().empty() && gov.degradedInputs().empty());
+
+    // Required: OPP table, CPU max_state, a cooling device. Degraded: other max_state.
     fs::remove(root / "cpufreq/policy3/scaling_available_frequencies");
-    fs::remove(root / "cooling_device39/max_state");
+    fs::remove(root / "cooling_device30/max_state");  // cpu0
+    fs::remove(root / "cooling_device39/max_state");  // battery
     gov.init(core.discoveredZones(), core.discoveredCdevs());
-    const auto missing = gov.missingInputs();
-    auto has = [&](const std::string& m) {
-        return std::find(missing.begin(), missing.end(), m) != missing.end();
+    auto has = [](const std::vector<std::string>& v, const std::string& m) {
+        return std::find(v.begin(), v.end(), m) != v.end();
     };
-    assert(has("OPP table policy3") && has("max_state of battery") && missing.size() == 2);
+    const auto missing = gov.missingInputs();
+    assert(has(missing, "OPP table policy3") && has(missing, "max_state of cpu0"));
+    assert(missing.size() == 2);
+    const auto degraded = gov.degradedInputs();
+    assert(degraded.size() == 1 && has(degraded, "max_state of battery"));
+
+    std::unordered_map<std::string, int> cdevs = core.discoveredCdevs();
+    cdevs.erase("display-fps");
+    gov.init(core.discoveredZones(), cdevs);
+    assert(has(gov.missingInputs(), "cooling device display-fps"));
     fs::remove_all(root);
 }
 
@@ -484,8 +519,9 @@ int main() {
     testFastDropKeepsDownTripReachable();
     testRawSkinSampleIgnoredWithVirtualSkin();
     testHysteresisBelowThresholdGap();
-    testVirtualSkinKeepsOffsetWhenExtraZoneFails();
-    testGovernorReportsMissingInputs();
+    testSkinReadFailureHoldsStatesAndOmitsSensor();
+    testUnreadableSensorIsOmittedNotZero();
+    testGovernorMissingInputs();
     testNetlinkUnalignedLengthStaysInBounds();
     std::cout << "ThermalCoreTest passed.\n";
     return 0;

@@ -94,6 +94,9 @@ class ThermalCore {
 
     bool isInitialized() const;
     int skinZoneId() const;
+    // Mark the HAL not initialized after init() succeeded but a dependent component
+    // (the governor) could not be set up. Getters then fail with EX_ILLEGAL_STATE.
+    void invalidate();
     const std::unordered_map<std::string, int>& discoveredZones() const;
     const std::unordered_map<std::string, int>& discoveredCdevs() const;
     bool hasSensorKind(SensorKind kind) const;

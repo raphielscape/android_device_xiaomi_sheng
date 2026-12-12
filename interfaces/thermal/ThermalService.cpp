@@ -79,8 +79,20 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
         return;
     }
     governor_.init(core_.discoveredZones(), core_.discoveredCdevs());
-    for (const std::string& m : governor_.missingInputs()) {
-        LOG(WARNING) << "Thermal governor input missing, that cooling path is a no-op: " << m;
+    // The AOSP reference HAL aborts when a configured sensor or cooling device is
+    // missing. Do not crash-loop: report "not initialized" (EX_ILLEGAL_STATE) instead,
+    // so a kernel or sysfs mismatch is loud and not a silent no-op.
+    const std::vector<std::string> missing = governor_.missingInputs();
+    if (!missing.empty()) {
+        for (const std::string& m : missing) {
+            LOG(ERROR) << "Thermal governor input missing: " << m;
+        }
+        LOG(ERROR) << "Thermal HAL not initialized: the governor cannot run";
+        core_.invalidate();
+        return;
+    }
+    for (const std::string& m : governor_.degradedInputs()) {
+        LOG(WARNING) << "Thermal governor input degraded (cooling states are not clamped): " << m;
     }
     core_.refreshSkinInitial();
     (void)governor_.start([this](int64_t skinMc) {
@@ -90,6 +102,13 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
                                 [this](const ::sheng::thermal::SensorState& s) {
                                     notifyThermal(s);
                                 });
+        }
+    },
+    [](bool ok) {
+        if (ok) {
+            LOG(INFO) << "Thermal governor skin inputs readable again";
+        } else {
+            LOG(ERROR) << "Thermal governor cannot read the skin inputs; holding cooling states";
         }
     });
     if (!netlink_.start()) {
@@ -341,6 +360,9 @@ binder_status_t ThermalService::dump(int fd, const char** args, uint32_t numArgs
 
     for (const std::string& m : governor_.missingInputs()) {
         oss << "missing governor input: " << m << "\n";
+    }
+    for (const std::string& m : governor_.degradedInputs()) {
+        oss << "degraded governor input: " << m << "\n";
     }
     const auto gov = governor_.lastOutputs();
     oss << "Governor:\n"

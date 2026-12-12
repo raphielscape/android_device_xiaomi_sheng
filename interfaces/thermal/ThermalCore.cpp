@@ -280,6 +280,11 @@ bool ThermalCore::init() {
     return initialized_;
 }
 
+void ThermalCore::invalidate() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    initialized_ = false;
+}
+
 int ThermalCore::skinZoneId() const {
     std::lock_guard<std::mutex> lock(mutex_);
     return skinTzn_;
@@ -342,10 +347,13 @@ bool ThermalCore::readRawZoneTemp(int tzn, float scale, float& outValue) const {
 bool ThermalCore::readZoneTemp(const SensorState& s, float& outValue) const {
     if (s.kind == SensorKind::SKIN && virtualSkinFn_) {
         int64_t virtualMc = 0;
-        if (virtualSkinFn_(virtualMc)) {
-            outValue = static_cast<float>(virtualMc) / s.scale;
-            return true;
+        // A failed virtual read is a failed read. Falling back to raw quiet_therm would
+        // report a value that is off by the formula offset.
+        if (!virtualSkinFn_(virtualMc)) {
+            return false;
         }
+        outValue = static_cast<float>(virtualMc) / s.scale;
+        return true;
     }
     return readRawZoneTemp(s.tzn, s.scale, outValue);
 }
@@ -481,10 +489,13 @@ bool ThermalCore::readTemperatures(std::vector<SensorState>& out, bool filterKin
                 continue;
             }
             float val = 0.0f;
-            if (readZoneTemp(s, val)) {
-                if (applyTempAndUpdateSeverity(s, val, nullptr) && onThrottle) {
-                    toNotify.push_back(s);
-                }
+            // An unreadable sensor is left out, as in the AOSP reference HAL. Returning
+            // its stale or initial 0 C value would make a dead sensor look cold.
+            if (!readZoneTemp(s, val)) {
+                continue;
+            }
+            if (applyTempAndUpdateSeverity(s, val, nullptr) && onThrottle) {
+                toNotify.push_back(s);
             }
             out.push_back(s);
         }
