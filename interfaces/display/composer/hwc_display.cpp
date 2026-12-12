@@ -3097,7 +3097,10 @@ std::tuple<int64_t, int64_t> HWCDisplay::EstimateVsyncPeriodChangeTimeline(
     VsyncPeriodNanos current_vsync_period, int64_t desired_time) {
   const auto now = systemTime(SYSTEM_TIME_MONOTONIC);
   const auto delta = desired_time - now;
-  const auto refresh_rate_activate_period = current_vsync_period * vsyncs_to_apply_rate_change_;
+  // VsyncPeriodNanos and the cycle count are both uint32_t, so a 32-bit product wraps
+  // (at 258 cycles for a 60 Hz period). Widen before multiplying.
+  const int64_t refresh_rate_activate_period =
+      static_cast<int64_t>(current_vsync_period) * vsyncs_to_apply_rate_change_;
   nsecs_t refresh_time;
 
   if (delta < 0) {
