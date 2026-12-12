@@ -118,17 +118,14 @@ if [[ -n "$qti_build" ]]; then
 fi
 python3 "$workspace/device/xiaomi/sheng/tools/prepare_sheng_pen_settings_product.py" \
     --work "$run" --include-recovery "${prepare_args[@]}"
-python3 "$workspace/device/xiaomi/sheng/tools/audit_sheng_product_apps.py" \
-    --device "$rom/device/xiaomi/sheng" --reference-device "$workspace/device/xiaomi/sheng" \
-    --output "$run/product-apps.json"
 export TZ=Asia/Singapore LANG=C.UTF-8 LC_ALL=C.UTF-8
 phase=product-configuration
 # Product configuration also invokes Go tools before the sanitized analyzer.
 export GOMEMLIMIT="$memory_limit" GOGC=40
 source build/envsetup.sh
 lunch lineage_sheng-cp2a-userdebug
-[[ "$(get_build_var PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE)" == false ]] || {
-    echo 'Device product applications require the configured platform API access' >&2; exit 1;
+[[ "$(get_build_var PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE)" == true ]] || {
+    echo 'Product API enforcement must be enabled; private-API apps belong on system_ext' >&2; exit 1;
 }
 export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
 export CCACHE_DIR=/root/sheng-lineage/ccache CCACHE_COMPRESS=true
@@ -183,7 +180,7 @@ if [[ ${SHENG_INCLUDE_MEDIA_SENSORS:-0} == 1 ]]; then
         "$rom/device/xiaomi/sheng/tools/postprocess_vendor.py"
 fi
 if [[ " ${modules[*]} " == *' ShengPenSettings '* ]]; then
-    sha256sum out/target/product/sheng/product/app/ShengPenSettings/ShengPenSettings.apk > "$run/apk.sha256"
+    sha256sum out/target/product/sheng/system_ext/app/ShengPenSettings/ShengPenSettings.apk > "$run/apk.sha256"
 fi
 phase=postbuild-audit
 python3 "$workspace/device/xiaomi/sheng/tools/audit_upstream_sources.py" --fetch \

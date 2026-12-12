@@ -366,6 +366,7 @@ PRODUCT_PACKAGES += \
 
 # Security
 PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper-service.sheng \
     android.hardware.hardware_keystore.xml
 
 PRODUCT_COPY_FILES += \

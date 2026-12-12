@@ -155,7 +155,7 @@ def main():
             for path in sorted(dex.glob('*.dex')): output.write(path, path.name, compress_type=zipfile.ZIP_STORED)
         aligned = work/'aligned.apk'
         run([host/'zipalign', '-P', '16', '-f', '4', unsigned, aligned], 'align')
-        apk = target('product/priv-app/ShengStylus/ShengStylus.apk')
+        apk = target('system_ext/priv-app/ShengStylus/ShengStylus.apk')
         security = rom/'build/target/product/security'
         signer = rom/'prebuilts/sdk/tools/linux/lib/apksigner.jar'
         run([jdk/'java', '-Xmx256m', '-jar', signer, 'sign', '--key', security/'platform.pk8',
@@ -163,7 +163,7 @@ def main():
         run([jdk/'java', '-Xmx256m', '-jar', signer, 'verify', '--verbose', '--print-certs', apk], 'signature')
         run([host/'zipalign', '-c', '-P', '16', '4', apk], 'verify-alignment')
         shutil.copyfile(source/'native'/('vendor.lineage.sheng.stylus-service.rc'), target('vendor/etc/init/vendor.lineage.sheng.stylus-service.rc'))
-        shutil.copyfile(source/'privapp-permissions-org.lineageos.sheng.stylus.xml', target('product/etc/permissions/privapp-permissions-org.lineageos.sheng.stylus.xml'))
+        shutil.copyfile(source/'privapp-permissions-org.lineageos.sheng.stylus.xml', target('system_ext/etc/permissions/privapp-permissions-org.lineageos.sheng.stylus.xml'))
         native_test = workspace/'reports/device/20261114-stylus-service/native-control-test-p9dooiyv'
         test_receipt = json.loads((native_test/'receipt.json').read_text())
         for path, expected in test_receipt['actual_source_sha256'].items(): assert sha(Path(path)) == expected

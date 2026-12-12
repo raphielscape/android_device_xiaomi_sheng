@@ -86,6 +86,9 @@ def main():
             assert package[key] is True, key
         assert package['e_drive_swap_allowed'] is False and package['normal_module_build_passed'] is False
         catalog = json.loads((device/'configs/product-apps.json').read_text())
+        if any(row.get('partition', catalog['partition']) != 'product'
+               for row in catalog['applications'] + catalog['companions']):
+            raise ValueError('The legacy product-only layout does not match this tree; use normal target-files')
         assert package['applications'] == catalog['applications']
         if ui_update:
             assert package['targeted_ui_build_passed'] is True and not package['removals']

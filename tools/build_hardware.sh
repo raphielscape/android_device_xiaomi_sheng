@@ -82,7 +82,6 @@ fi
 # Enforce the user's C-only swap policy before build preparation.
 python3 device/xiaomi/sheng/tools/prepare_sheng_stylus_swap.py --work "$run" \
     --create-gib "${SHENG_BUILD_SWAP_GIB:-32}"
-python3 device/xiaomi/sheng/tools/audit_sheng_product_apps.py --output "$run/product-apps.json"
 if [[ -n "${SHENG_SOURCE_WORKSPACE:-}" ]]; then
     # Public-repository checks cannot detect drift in this separate device tree.
     # Check before staging dependencies or changing any generated build output.
@@ -145,8 +144,8 @@ set +u
 source build/envsetup.sh
 lunch "$lunch_choice"
 set -u
-[[ "$(get_build_var PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE)" == false ]] || {
-    echo 'Device product applications require the configured platform API access' >&2; exit 1;
+[[ "$(get_build_var PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE)" == true ]] || {
+    echo 'Product API enforcement must be enabled; private-API apps belong on system_ext' >&2; exit 1;
 }
 printf '%s\n' "$product" > "$build_out/.sheng-product"
 export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache

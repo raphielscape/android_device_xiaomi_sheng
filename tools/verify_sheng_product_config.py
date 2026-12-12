@@ -58,6 +58,7 @@ def main():
                 assert not str(swap).lower().startswith('/mnt/e/'), 'E-drive swap is prohibited'
             variables = ['TARGET_PRODUCT', 'PRODUCT_NAME', 'PRODUCT_DEVICE',
                          'PRODUCT_SHIPPING_API_LEVEL', 'PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE',
+                         'PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS',
                          'TARGET_COPY_OUT_PRODUCT', 'TARGET_COPY_OUT_SYSTEM_EXT',
                          'PRODUCT_PACKAGES', 'PRODUCT_COPY_FILES']
             command = ['build/soong/soong_ui.bash', '--dumpvars-mode', '--vars='+' '.join(variables)]
@@ -92,7 +93,8 @@ def main():
             receipt['effective_values'] = values
             expected = dict(TARGET_PRODUCT=product, PRODUCT_NAME=product,
                             PRODUCT_DEVICE='sheng', PRODUCT_SHIPPING_API_LEVEL='34',
-                            PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE='false',
+                            PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE='true',
+                            PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS='true',
                             TARGET_COPY_OUT_PRODUCT='product', TARGET_COPY_OUT_SYSTEM_EXT='system_ext')
             for key, value in expected.items():
                 assert values.get(key) == value, (key, values.get(key), value)

@@ -20,6 +20,10 @@ def main():
                         help='Include the separately qualified OEM IME; pen updates otherwise contain only the two pen APKs')
     args=parser.parse_args()
     workspace=Path(__file__).resolve().parents[4];device=workspace/'device/xiaomi/sheng'
+    catalog=json.loads((device/'configs/product-apps.json').read_text())
+    if any(row.get('partition',catalog['partition']) != 'product' for row in catalog['applications']
+           if row['module'] in ('ShengPenSettings','ShengStylus')):
+        parser.error('Pen apps no longer install on product; use normal target-files')
     build_path=args.build.resolve();build=json.loads(build_path.read_text())
     assert build['passed'] and build['native_service_unchanged'] and build['policy_unchanged']
     controls=build.get('controls_regression_passed') is True

@@ -7,7 +7,7 @@ android_app {
     platform_apis: true,
     min_sdk_version: "1",
     target_sdk_version: "37",
-    product_specific: true,
+    system_ext_specific: true,
     privileged: true,
     required: ["privapp-permissions-org.lineageos.sheng.dolby.xml", "default-permissions-sheng-audio-route.xml"],
     overrides: ["AudioFX", "MusicFX"],
@@ -17,12 +17,12 @@ prebuilt_etc {
     name: "privapp-permissions-org.lineageos.sheng.dolby.xml",
     src: "privapp-permissions-org.lineageos.sheng.dolby.xml",
     sub_dir: "permissions",
-    product_specific: true,
+    system_ext_specific: true,
 }
 
 prebuilt_etc {
     name: "default-permissions-sheng-audio-route.xml",
     src: "default-permissions-sheng-audio-route.xml",
     sub_dir: "default-permissions",
-    product_specific: true,
+    system_ext_specific: true,
 }

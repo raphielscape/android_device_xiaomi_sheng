@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# Device applications in product use platform input and hardware APIs.
-override PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE := false
+# Keep hidden-API clients on system_ext and enforce SDK boundaries on product.
+PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE := true
+# The source kernel embeds its build configuration for releasetools to extract.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
 PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := false
 
 # Enable USB debugging for the requested tablet bring-up, with RSA authorization.

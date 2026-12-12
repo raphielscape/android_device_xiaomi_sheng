@@ -17,5 +17,5 @@ android_app {
     resource_dirs: ["settings/res"],
     certificate: "platform",
     platform_apis: true,
-    product_specific: true,
+    system_ext_specific: true,
 }

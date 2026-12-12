@@ -3,7 +3,7 @@ java_library {
     name: "ShengPenChargeSupport",
     srcs: ["common/**/*.java"],
     installable: false,
-    product_specific: true,
+    system_ext_specific: true,
 }
 
 android_app {
@@ -14,7 +14,7 @@ android_app {
     platform_apis: true,
     min_sdk_version: "1",
     target_sdk_version: "37",
-    product_specific: true,
+    system_ext_specific: true,
     optimize: {
         // The API 1 entry deliberately reaches the modern class through reflection.
         proguard_flags_files: ["proguard.flags"],

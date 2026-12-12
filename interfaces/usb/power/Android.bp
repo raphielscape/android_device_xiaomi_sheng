@@ -15,14 +15,14 @@ android_app {
     resource_dirs: ["res"],
     platform_apis: true,
     certificate: "platform",
-    product_specific: true,
+    system_ext_specific: true,
     required: ["default-permissions-sheng-usb-power.xml"],
     optimize: { enabled: false },
 }
 
 prebuilt_etc {
     name: "default-permissions-sheng-usb-power.xml",
-    product_specific: true,
+    system_ext_specific: true,
     sub_dir: "default-permissions",
     src: "default-permissions-sheng-usb-power.xml",
 }

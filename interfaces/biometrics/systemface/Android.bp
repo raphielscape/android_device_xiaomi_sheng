@@ -40,7 +40,7 @@ android_app {
     certificate: "platform",
     platform_apis: true,
     privileged: true,
-    product_specific: true,
+    system_ext_specific: true,
     // Modern sheng variant. The separate legacy artifact has an API 1 entry
     // and no unsupported ARM64 runtime or privileged lock-screen service.
     min_sdk_version: "30",
@@ -71,7 +71,7 @@ prebuilt_etc {
     name: "privapp-permissions-org.lineageos.sheng.faceunlock.xml",
     src: "privapp-permissions.xml",
     sub_dir: "permissions",
-    product_specific: true,
+    system_ext_specific: true,
 }
 
 // Process residual OTA retirement markers through the normal VINTF rule.

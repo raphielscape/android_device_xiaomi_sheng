@@ -12,6 +12,7 @@
 #include <dlfcn.h>
 #include <map>
 #include <mutex>
+#include <utility>
 #include <vector>
 #include <algorithm>
 
@@ -234,6 +235,9 @@ struct CameraSessionAdapter {
     camera3_device_ops_t ops;
     int (*close)(hw_device_t*);
     bool qcfa = false;
+    std::unique_ptr<camera_metadata_t, decltype(&free_camera_metadata)> lastSettings{
+        nullptr, free_camera_metadata};
+    uint8_t lastRemosaic = 0;
 };
 std::mutex sessionMutex;
 std::map<const camera3_device_t*, std::shared_ptr<CameraSessionAdapter>> sessions;
@@ -275,39 +279,55 @@ int configureCamera(const camera3_device_t* device, camera3_stream_configuration
     config->operation_mode = savedMode;
     config->session_parameters = savedParameters;
     if (parameters) free_camera_metadata(parameters);
-    if (!result) state->qcfa = qcfa && actualMode == 0x80f3;
+    if (!result) {
+        state->qcfa = qcfa && actualMode == 0x80f3;
+        state->lastSettings.reset();
+    }
     ALOGI("QCFA session configured full=%d operation=0x%x result=%d", state->qcfa, actualMode, result);
     return result;
 }
 int captureCamera(const camera3_device_t* device, camera3_capture_request_t* request) {
     auto state = sessionFor(device);
     if (!state || !request) return -EINVAL;
-    if (!state->qcfa || !request->settings)
-        return state->originalOps->process_capture_request(device, request);
-    uint32_t tag = vendorTag("xiaomi.remosaic", "enabled");
-    if (!tag) return -EINVAL;
+    if (!state->qcfa) return state->originalOps->process_capture_request(device, request);
+
     uint8_t enabled = 0;
     for (uint32_t i = 0; i < request->num_output_buffers; ++i)
         enabled |= fullQcfaStream(request->output_buffers[i].stream);
-    camera_metadata_t* settings = allocate_camera_metadata(
-        get_camera_metadata_entry_count(request->settings) + 1,
-        get_camera_metadata_data_count(request->settings) + 8);
+
+    // A null settings buffer reuses metadata, but this request can target different outputs.
+    const camera_metadata_t* input = request->settings;
+    if (!input) {
+        input = state->lastSettings.get();
+        if (!input) return -EINVAL;
+        if (state->lastRemosaic == enabled)
+            return state->originalOps->process_capture_request(device, request);
+    }
+
+    uint32_t tag = vendorTag("xiaomi.remosaic", "enabled");
+    if (!tag) return -EINVAL;
+    decltype(state->lastSettings) settings(allocate_camera_metadata(
+        get_camera_metadata_entry_count(input) + 1,
+        get_camera_metadata_data_count(input) + 8), free_camera_metadata);
     if (!settings) return -ENOMEM;
-    int result = append_camera_metadata(settings, request->settings);
+    int result = append_camera_metadata(settings.get(), input);
     camera_metadata_entry_t entry{};
     if (!result) {
-        if (!find_camera_metadata_entry(settings, tag, &entry))
-            result = update_camera_metadata_entry(settings, entry.index, &enabled, 1, nullptr);
-        else result = add_camera_metadata_entry(settings, tag, &enabled, 1);
+        if (!find_camera_metadata_entry(settings.get(), tag, &entry))
+            result = update_camera_metadata_entry(settings.get(), entry.index, &enabled, 1, nullptr);
+        else result = add_camera_metadata_entry(settings.get(), tag, &enabled, 1);
     }
     if (!result) {
         // Preserve the complete incoming OEM request, including private tail fields.
         const camera_metadata_t* savedSettings = request->settings;
-        request->settings = settings;
+        request->settings = settings.get();
         result = state->originalOps->process_capture_request(device, request);
         request->settings = savedSettings;
+        if (!result) {
+            state->lastSettings = std::move(settings);
+            state->lastRemosaic = enabled;
+        }
     }
-    free_camera_metadata(settings);
     return result;
 }
 int closeCamera(hw_device_t* raw) {

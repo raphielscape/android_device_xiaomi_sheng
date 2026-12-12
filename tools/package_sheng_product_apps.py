@@ -27,6 +27,9 @@ def main():
     device = workspace/'device/xiaomi/sheng'
     qualification = audit(device)
     catalog = json.loads((device/'configs/product-apps.json').read_text())
+    if any(row.get('partition', catalog['partition']) != 'product'
+           for row in catalog['applications'] + catalog['companions']):
+        parser.error('The legacy product-only layout does not match this tree; use normal target-files')
     baseline_reference = args.installed_package.absolute().relative_to(workspace).as_posix()
     baseline_path = args.installed_package.resolve()
     baseline_hash = sha(baseline_path)

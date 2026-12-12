@@ -65,7 +65,7 @@ try:
          '--workspace', workspace, '--rom', rom, '--path', 'interfaces/input/stylus',
          '--path', 'configs/vintf/framework_stylus_matrix.xml', '--reject-extra',
          '--output', output/'source-mirror.json'], 'source-mirror.log')
-    apk = product/'product/priv-app/ShengStylus/ShengStylus.apk'
+    apk = product/'system_ext/priv-app/ShengStylus/ShengStylus.apk'
     badging = run([host/'aapt2', 'dump', 'badging', apk], 'badging.txt')
     assert "package: name='org.lineageos.sheng.stylus' versionCode='1' versionName='1.0'" in badging
     assert re.search(r"^(?:minSdkVersion|sdkVersion):'35'$", badging, re.MULTILINE)
@@ -118,7 +118,7 @@ try:
     assert 'name=org.lineageos.sheng.stylus' in app_contexts and 'domain=sheng_stylus_app' in app_contexts
     rc = product/'vendor/etc/init/vendor.lineage.sheng.stylus-service.rc'
     fragment = product/'vendor/etc/vintf/manifest/vendor.lineage.sheng.stylus-service.xml'
-    permission = product/'product/etc/permissions/privapp-permissions-org.lineageos.sheng.stylus.xml'
+    permission = product/'system_ext/etc/permissions/privapp-permissions-org.lineageos.sheng.stylus.xml'
     assert rc.read_bytes() == (rom/'device/xiaomi/sheng/interfaces/input/stylus/native'/rc.name).read_bytes()
     installed_manifest = ET.fromstring(fragment.read_bytes())
     assert installed_manifest.tag == 'manifest' and installed_manifest.get('type') == 'device'

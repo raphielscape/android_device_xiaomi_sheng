@@ -15,14 +15,14 @@ android_app {
     min_sdk_version: "33",
     certificate: "platform",
     privileged: true,
-    product_specific: true,
+    system_ext_specific: true,
     required: ["privapp-permissions-org.lineageos.sheng.displaydefaults.xml"],
     optimize: { enabled: false },
 }
 
 prebuilt_etc {
     name: "privapp-permissions-org.lineageos.sheng.displaydefaults.xml",
-    product_specific: true,
+    system_ext_specific: true,
     sub_dir: "permissions",
     src: "privapp-permissions-org.lineageos.sheng.displaydefaults.xml",
 }

@@ -30,7 +30,7 @@ def main():
     rom = args.rom.resolve(strict=True)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    apk = rom / 'out/target/product/sheng/product/priv-app/ShengDolby/ShengDolby.apk'
+    apk = rom / 'out/target/product/sheng/system_ext/priv-app/ShengDolby/ShengDolby.apk'
     assert '#### build completed successfully' in args.build_log.read_text()
     audit = json.loads(args.audit.read_text())
     assert audit['known_public_sources_passed'] and not audit['all_project_nonclean_status']

@@ -59,6 +59,84 @@ int32_t angle(const camera_metadata_t* metadata) {
     CHECK(!find_camera_metadata_ro_entry(metadata, ANDROID_SENSOR_ORIENTATION, &entry));
     return entry.data.i32[0];
 }
+
+// Use a built-in byte tag to test metadata reuse without registering vendor tags.
+constexpr uint32_t testRemosaic = ANDROID_CONTROL_AE_MODE;
+void fakeVendorTags(vendor_tag_ops_t* ops) {
+    ops->get_tag_count = [](const vendor_tag_ops_t*) { return 1; };
+    ops->get_all_tags = [](const vendor_tag_ops_t*, uint32_t* tags) { tags[0] = testRemosaic; };
+    ops->get_section_name = [](const vendor_tag_ops_t*, uint32_t) { return "xiaomi.remosaic"; };
+    ops->get_tag_name = [](const vendor_tag_ops_t*, uint32_t) { return "enabled"; };
+}
+
+int effectiveRemosaic = -1;
+int calls = 0;
+bool rejectRequest = false;
+bool submittedSettings = false;
+int fakeCapture(const camera3_device_t*, camera3_capture_request_t* request) {
+    ++calls;
+    submittedSettings = request->settings != nullptr;
+    if (rejectRequest) return -EINVAL;
+    if (request->settings) {
+        camera_metadata_ro_entry_t entry{};
+        CHECK(!find_camera_metadata_ro_entry(request->settings, testRemosaic, &entry));
+        effectiveRemosaic = entry.data.u8[0];
+        CHECK(angle(request->settings) == 90);
+    }
+    return 0;
+}
+int fakeConfigure(const camera3_device_t*, camera3_stream_configuration_t*) { return 0; }
+
+void qcfaRequests() {
+    camera3_device_t device{};
+    camera3_device_ops_t ops{};
+    ops.process_capture_request = fakeCapture;
+    ops.configure_streams = fakeConfigure;
+    auto state = std::make_shared<CameraSessionAdapter>();
+    state->originalOps = &ops;
+    sessions[&device] = state;
+
+    camera3_stream_t preview{}, jpeg{};
+    jpeg.stream_type = CAMERA3_STREAM_OUTPUT;
+    jpeg.format = 33;
+    jpeg.width = 8160;
+    jpeg.height = 6120;
+    camera3_stream_t* streams[] = {&preview, &jpeg};
+    camera3_stream_configuration_t config{};
+    config.num_streams = 2;
+    config.streams = streams;
+    config.operation_mode = 0x80f3;
+    CHECK(!configureCamera(&device, &config) && state->qcfa);
+
+    camera3_stream_buffer_t output{};
+    output.stream = &preview;
+    camera3_capture_request_t request{};
+    request.num_output_buffers = 1;
+    request.output_buffers = &output;
+    request.settings = fixture;
+    CHECK(!captureCamera(&device, &request) && effectiveRemosaic == 0 && submittedSettings);
+    CHECK(request.settings == fixture);
+    camera_metadata_ro_entry_t entry{};
+    CHECK(find_camera_metadata_ro_entry(fixture, testRemosaic, &entry) == -ENOENT);
+
+    request.settings = nullptr;
+    output.stream = &jpeg;
+    rejectRequest = true;
+    CHECK(captureCamera(&device, &request) == -EINVAL && effectiveRemosaic == 0);
+    CHECK(!request.settings);
+    rejectRequest = false;
+    CHECK(!captureCamera(&device, &request) && effectiveRemosaic == 1 && submittedSettings);
+    CHECK(!request.settings);
+    CHECK(!captureCamera(&device, &request) && effectiveRemosaic == 1 && !submittedSettings);
+    output.stream = &preview;
+    CHECK(!captureCamera(&device, &request) && effectiveRemosaic == 0 && submittedSettings);
+    CHECK(!request.settings);
+
+    CHECK(!configureCamera(&device, &config));
+    const int before = calls;
+    CHECK(captureCamera(&device, &request) == -EINVAL && calls == before);
+    sessions.erase(&device);
+}
 }
 
 int main() {
@@ -88,6 +166,7 @@ int main() {
     hw_module_methods_t fakeMethods{.open = fakeOpen};
     fake.common.methods = &fakeMethods;
     fake.get_camera_info = fakeInfo;
+    fake.get_vendor_tag_ops = fakeVendorTags;
     fake.get_physical_camera_info = fakePhysical;
     fake.open_legacy = fakeLegacy;
     fake.get_torch_strength_level = fakeStrength;
@@ -128,5 +207,6 @@ int main() {
     CHECK(angle(fixture) == 90);
     const camera_metadata_t* nullOutput = fixture;
     CHECK(!correctedMetadata(nullptr, &nullOutput) && !nullOutput);
-    std::puts("PASS: 12 orientation cases, immutable metadata, error/open forwarding, 1600 concurrent cache reads; no camera loaded/opened");
+    qcfaRequests();
+    std::puts("PASS: orientation, metadata cache, ABI forwarding, QCFA request reuse/reset");
 }
