@@ -105,6 +105,9 @@ class ThermalCore {
 
     void onTripEvent(int tzn, int tripId, const SensorNotifyFn& onThrottle);
     void onSampleEvent(int tzn, int tempMilli, const SensorNotifyFn& onThrottle);
+    // Raw kernel sample (netlink). Ignored for the skin zone while a virtual skin
+    // provider is set: the governor owns that value, and a raw sample would fight it.
+    void onRawSampleEvent(int tzn, int tempMilli, const SensorNotifyFn& onThrottle);
     void onCdevEvent(int cdevn, int64_t state, const CdevNotifyFn& onCdev);
 
     static int32_t estimateSeverity(const SensorState& s, float value);

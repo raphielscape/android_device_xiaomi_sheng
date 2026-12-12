@@ -416,6 +416,13 @@ DualTripTargets ThermalCore::computeDualTrips(const SensorState& s, int32_t seve
 
 void ThermalCore::armDualTrips(const SensorState& s) const {
     DualTripTargets targets = computeDualTrips(s, s.severity);
+    if (targets.trip0DownMc < kDisableTripTempMc) {
+        // The kernel reports a falling crossing only for a trip that is already
+        // reached (temp >= trip). Never arm the down trip above the current
+        // temperature, or a fast drop leaves the severity stuck.
+        targets.trip0DownMc = std::min<int64_t>(
+            targets.trip0DownMc, static_cast<int64_t>(std::llround(s.value * s.scale)));
+    }
     if (s.kind == SensorKind::SKIN && virtualSkinFn_) {
         float rawC = 0.0f;
         int64_t virtualMc = 0;
@@ -573,6 +580,20 @@ void ThermalCore::onSampleEvent(int tzn, int tempMilli, const SensorNotifyFn& on
     if (notify && onThrottle) {
         onThrottle(snapshot);
     }
+}
+
+void ThermalCore::onRawSampleEvent(int tzn, int tempMilli, const SensorNotifyFn& onThrottle) {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        auto it = tznToIndex_.find(tzn);
+        if (it == tznToIndex_.end()) {
+            return;
+        }
+        if (sensors_[it->second].kind == SensorKind::SKIN && virtualSkinFn_) {
+            return;
+        }
+    }
+    onSampleEvent(tzn, tempMilli, onThrottle);
 }
 
 void ThermalCore::onCdevEvent(int cdevn, int64_t state, const CdevNotifyFn& onCdev) {

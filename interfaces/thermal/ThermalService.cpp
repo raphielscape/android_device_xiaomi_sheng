@@ -60,10 +60,10 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
                                 });
           },
           [this](int tzn, int tempMilli) {
-              core_.onSampleEvent(tzn, tempMilli,
-                                  [this](const ::sheng::thermal::SensorState& s) {
-                                      notifyThermal(s);
-                                  });
+              core_.onRawSampleEvent(tzn, tempMilli,
+                                     [this](const ::sheng::thermal::SensorState& s) {
+                                         notifyThermal(s);
+                                     });
           },
           [this](int cdevn, int64_t state) {
               core_.onCdevEvent(cdevn, state,

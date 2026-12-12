@@ -213,6 +213,21 @@ void ThermalNetlink::stop() {
     }
 }
 
+namespace {
+// NLMSG_NEXT subtracts the 4-byte aligned length from the remaining count. For a
+// final message with an unaligned nlmsg_len that count underflows and the next
+// NLMSG_OK check reads past the buffer. Stop instead.
+bool advanceNlmsg(const nlmsghdr*& nlh, size_t& remaining) {
+    const size_t aligned = NLMSG_ALIGN(nlh->nlmsg_len);
+    if (aligned > remaining) {
+        return false;
+    }
+    remaining -= aligned;
+    nlh = reinterpret_cast<const nlmsghdr*>(reinterpret_cast<const uint8_t*>(nlh) + aligned);
+    return true;
+}
+}  // namespace
+
 void ThermalNetlink::handleNetlinkMessage(const void* data, size_t len) const {
     if (data == nullptr || len < NLMSG_HDRLEN + GENL_HDRLEN) {
         return;
@@ -223,12 +238,12 @@ void ThermalNetlink::handleNetlinkMessage(const void* data, size_t len) const {
     while (NLMSG_OK(nlh, msgRem)) {
         if (nlh->nlmsg_type == NLMSG_NOOP || nlh->nlmsg_type == NLMSG_ERROR ||
             nlh->nlmsg_type == NLMSG_DONE) {
-            nlh = NLMSG_NEXT(nlh, msgRem);
+            if (!advanceNlmsg(nlh, msgRem)) break;
             continue;
         }
         const size_t hdrOffset = NLMSG_HDRLEN + GENL_HDRLEN;
         if (nlh->nlmsg_len < hdrOffset) {
-            nlh = NLMSG_NEXT(nlh, msgRem);
+            if (!advanceNlmsg(nlh, msgRem)) break;
             continue;
         }
         const auto* genl =
@@ -299,7 +314,7 @@ void ThermalNetlink::handleNetlinkMessage(const void* data, size_t len) const {
             default:
                 break;
         }
-        nlh = NLMSG_NEXT(nlh, msgRem);
+        if (!advanceNlmsg(nlh, msgRem)) break;
     }
 }
 

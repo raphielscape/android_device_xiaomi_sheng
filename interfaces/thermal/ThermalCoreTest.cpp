@@ -372,10 +372,67 @@ void testThermalGovernor() {
 
 }  // namespace
 
+void testFastDropKeepsDownTripReachable() {
+    // USB port (zone 57) at SEVERE, then one fast drop. The kernel fires a
+    // falling event only for a trip at or below the current temperature.
+    const fs::path root = setupShengMockSysfs(36000);
+    ThermalCore core(root.string());
+    assert(core.init());
+    auto ignore = [](const SensorState&) {};
+    core.onSampleEvent(57, 56000, ignore);
+    core.onSampleEvent(57, 48500, ignore);
+    const int trip0 = std::stoi(readFile(root / "thermal_zone57/trip_point_0_temp"));
+    assert(trip0 <= 48500);
+    fs::remove_all(root);
+}
+
+void testNetlinkUnalignedLengthStaysInBounds() {
+    const fs::path root = setupShengMockSysfs(36000);
+    ThermalCore core(root.string());
+    assert(core.init());
+    int samples = 0;
+    ThermalNetlink nl([](int, int) {}, [&](int, int) { ++samples; }, [](int, int64_t) {});
+    auto msg = buildGenlMsg(THERMAL_GENL_SAMPLING_TEMP, THERMAL_GENL_ATTR_TZ_ID, 57,
+                            THERMAL_GENL_ATTR_TZ_TEMP, 40000);
+    // One trailing byte makes nlmsg_len unaligned. The vector is exactly that
+    // long, so a read past it is caught by ASan.
+    msg.push_back(0);
+    reinterpret_cast<nlmsghdr*>(msg.data())->nlmsg_len = static_cast<uint32_t>(msg.size());
+    nl.handleNetlinkMessage(msg.data(), msg.size());
+    assert(samples == 1);
+    fs::remove_all(root);
+}
+
+void testRawSkinSampleIgnoredWithVirtualSkin() {
+    const fs::path root = setupShengMockSysfs(36000);
+    ThermalCore core(root.string());
+    core.setVirtualSkinProvider([](int64_t& outMc) {
+        outMc = 47250;
+        return true;
+    });
+    assert(core.init());
+    core.refreshSkinInitial();
+    std::vector<SensorState> events;
+    auto onThrottle = [&](const SensorState& s) { events.push_back(s); };
+    // A raw sample far below the virtual value must not change the skin severity.
+    core.onRawSampleEvent(51, 40000, onThrottle);
+    assert(events.empty());
+    // Other zones still accept raw samples.
+    core.onRawSampleEvent(57, 56000, onThrottle);
+    assert(events.size() == 1 && events.back().severity == 3);
+    // The governor path (onSampleEvent) still feeds the skin zone.
+    core.onSampleEvent(51, 30000, onThrottle);
+    assert(events.size() == 2 && events.back().severity == 0);
+    fs::remove_all(root);
+}
+
 int main() {
     testBootInitAndThresholds();
     testDualTripHysteresisAndNetlink();
     testThermalGovernor();
+    testFastDropKeepsDownTripReachable();
+    testRawSkinSampleIgnoredWithVirtualSkin();
+    testNetlinkUnalignedLengthStaysInBounds();
     std::cout << "ThermalCoreTest passed.\n";
     return 0;
 }
