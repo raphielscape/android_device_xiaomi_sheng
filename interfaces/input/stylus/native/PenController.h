@@ -21,6 +21,7 @@ class PenHardware {
   public:
     virtual ~PenHardware() = default;
     virtual bool stableOn() = 0;
+    virtual void observeOff() {}
     virtual int modelMask() = 0;
     virtual bool notifyType(int value) = 0;
     virtual bool setMode(int mode, int value) = 0;

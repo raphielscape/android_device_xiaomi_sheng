@@ -96,6 +96,7 @@ class PosixPenHardware final : public PenHardware {
         if (observedOn_ < 0) observedOn_ = current;
         return current - observedOn_ >= 1;
     }
+    void observeOff() override { observedOn_ = -1; }
     bool notifyType(int value) override {
         if (value != 3 && value != 8 && value != 19 && value != 24) return false;
         Fd fd(connectThp());

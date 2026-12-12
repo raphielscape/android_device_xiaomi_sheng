@@ -144,8 +144,10 @@ public final class ShengStylusApplication extends Application {
             if (session != null) session.close("actor failure");
         } finally {
             actor.removeCallbacks(tickTask);
-            if (awake() || session != null) {
+            if (awake()) {
                 actor.postDelayed(tickTask, 500);
+            } else if (session != null) {
+                actor.postDelayed(tickTask, 5000);
             }
         }
     }

@@ -83,6 +83,16 @@ class Service final : public BnPenController {
         android::base::unique_fd waitFd;
         uint64_t waitGeneration = 0;
         while (!stopped_) {
+            if (!owner_.get() && !controller_.needsRelease()) {
+                controller_.observePanel(false);
+                hardware_->observeOff();
+                waitFd.reset();
+                waitGeneration = generation_;
+                changed_.wait(lock, [this] {
+                    return stopped_ || owner_.get() != nullptr || controller_.needsRelease();
+                });
+                continue;
+            }
             // Observe Off even with no pending packet so stable-On includes a
             // full second after every actual wake, not merely after startup.
             const bool on = hardware_->stableOn();
@@ -125,15 +135,17 @@ class Service final : public BnPenController {
             }
             if (waitFd.ok()) {
                 pollfd ready{waitFd.get(), POLLIN, 0};
+                const int pollMs = on ? 250 : 1000;
                 lock.unlock();
-                const int result = poll(&ready, 1, 20);
+                const int result = poll(&ready, 1, pollMs);
                 lock.lock();
                 // Fall back to timed reads for this generation on a poll error.
                 if (result < 0 || (ready.revents & (POLLERR | POLLHUP | POLLNVAL))) {
                     waitFd.reset();
                 }
             } else {
-                changed_.wait_for(lock, std::chrono::milliseconds(owner_.get() ? 20 : 200));
+                const int waitMs = on ? (owner_.get() ? 250 : 200) : 1000;
+                changed_.wait_for(lock, std::chrono::milliseconds(waitMs));
             }
         }
     }

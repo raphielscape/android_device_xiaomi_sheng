@@ -102,7 +102,10 @@ final class PenChargingMonitor {
             try { publish(value, name); }
             catch (RuntimeException error) { Log.e("ShengPenCharge", "Charging feedback unavailable", error); }
         });
-        worker.postDelayed(poll, power.isInteractive() ? 500 : 8000);
+        if (power.isInteractive()) {
+            final long delayMs = value.state == ChargeStatus.State.DETACHED ? 2000 : 500;
+            worker.postDelayed(poll, delayMs);
+        }
     }
 
     private String readModelName(ChargeStatus status) {
