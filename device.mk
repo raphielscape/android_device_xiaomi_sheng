@@ -325,6 +325,9 @@ PRODUCT_PACKAGES += \
 ifneq ($(wildcard hardware/lineage/interfaces/power-libperfmgr/Android.bp),)
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr
+else ifneq ($(wildcard hardware/google/pixel/power-libperfmgr/Android.bp),)
+PRODUCT_PACKAGES += \
+    android.hardware.power-service.pixel-libperfmgr
 endif
 
 PRODUCT_COPY_FILES += \
