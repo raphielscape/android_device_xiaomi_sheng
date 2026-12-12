@@ -104,9 +104,10 @@ fi
 echo 0 > /sys/devices/system/cpu/cpu0/core_ctl/enable
 
 # Setting b.L scheduler parameters
-# Write upmigrate before downmigrate so raising thresholds never hits -EINVAL.
+# Ordered 3-step write guarantees convergence under kernel down <= up regardless of prior state.
 echo 95 95 > /proc/sys/walt/sched_upmigrate
 echo 85 85 > /proc/sys/walt/sched_downmigrate
+echo 95 95 > /proc/sys/walt/sched_upmigrate
 echo 100 > /proc/sys/walt/sched_group_upmigrate
 echo 85 > /proc/sys/walt/sched_group_downmigrate
 echo 1 > /proc/sys/walt/sched_walt_rotate_big_tasks
@@ -124,18 +125,24 @@ echo 10 > /proc/sys/walt/sched_ed_boost
 #Set early upmigrate tunables
 freq_to_migrate=1228800
 silver_fmax=`cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq`
-silver_early_upmigrate="$((1024 * $silver_fmax / $freq_to_migrate))"
-silver_early_downmigrate="$((((1024 * $silver_fmax) / (((10*$freq_to_migrate) - $silver_fmax) / 10))))"
-sched_upmigrate=`cat /proc/sys/walt/sched_upmigrate`
-sched_downmigrate=`cat /proc/sys/walt/sched_downmigrate`
-set -- $sched_upmigrate
-sched_upmigrate=$1
-set -- $sched_downmigrate
-sched_downmigrate=$1
-gold_early_upmigrate="$((1024 * 100 / $sched_upmigrate))"
-gold_early_downmigrate="$((1024 * 100 / $sched_downmigrate))"
-echo $silver_early_downmigrate $gold_early_downmigrate > /proc/sys/walt/sched_early_downmigrate
-echo $silver_early_upmigrate $gold_early_upmigrate > /proc/sys/walt/sched_early_upmigrate
+if [ -n "$silver_fmax" ] && [ "$silver_fmax" -gt 0 ] && [ $((10 * freq_to_migrate)) -gt "$silver_fmax" ]; then
+    silver_early_upmigrate="$((1024 * $silver_fmax / $freq_to_migrate))"
+    silver_early_downmigrate="$((((1024 * $silver_fmax) / (((10*$freq_to_migrate) - $silver_fmax) / 10))))"
+    sched_upmigrate=`cat /proc/sys/walt/sched_upmigrate`
+    sched_downmigrate=`cat /proc/sys/walt/sched_downmigrate`
+    set -- $sched_upmigrate
+    sched_upmigrate=$1
+    set -- $sched_downmigrate
+    sched_downmigrate=$1
+    if [ -n "$sched_upmigrate" ] && [ "$sched_upmigrate" -gt 0 ] && [ -n "$sched_downmigrate" ] && [ "$sched_downmigrate" -gt 0 ]; then
+        gold_early_upmigrate="$((1024 * 100 / $sched_upmigrate))"
+        gold_early_downmigrate="$((1024 * 100 / $sched_downmigrate))"
+        # Ordered 3-step write converges under kernel early_up <= early_down even when lowering.
+        echo $silver_early_downmigrate $gold_early_downmigrate > /proc/sys/walt/sched_early_downmigrate
+        echo $silver_early_upmigrate $gold_early_upmigrate > /proc/sys/walt/sched_early_upmigrate
+        echo $silver_early_downmigrate $gold_early_downmigrate > /proc/sys/walt/sched_early_downmigrate
+    fi
+fi
 
 # set the threshold for low latency task boost feature which prioritize
 # binder activity tasks
