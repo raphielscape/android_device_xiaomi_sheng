@@ -35,7 +35,7 @@ public final class ShengStylusApplication extends Application {
     private BluetoothAdapter bluetooth;
     private DisplayManager displays;
     private PowerManager power;
-    private PenInputLease inputs;
+    private Boolean inputCutoverReady;
     private PenGattSession session;
     private int failures, lastDock = -1;
     private long retryAt;
@@ -125,7 +125,6 @@ public final class ShengStylusApplication extends Application {
     }
     private void reconcile() {
         try {
-            if (inputs == null) inputs = new PenInputLease(this);
             int currentDock = dock();
             boolean currentAwake = awake();
             if (pendingDockPairing != null) showDockPairingDialog(pendingDockPairing);
@@ -257,9 +256,6 @@ public final class ShengStylusApplication extends Application {
         // Only an authoritative poll can end the prior connection; repeated
         // broadcasts or GATT failures on a still-connected peer retain the cap.
         if (candidates.size() != 1) retryAddress = null;
-        // Keep observing connection edges while old input restoration is pending,
-        // but do not start a new GATT or native owner until it has completed.
-        if (session == null && !inputs.restore()) return;
         if (session != null) {
             if (candidates.size() != 1 || !session.address().equals(candidates.get(0).getAddress())) {
                 session.close("physical connection/identity changed"); return;
@@ -268,6 +264,11 @@ public final class ShengStylusApplication extends Application {
             return;
         }
         if (candidates.size() != 1 || !currentAwake || currentDock < 0) return;
+        if (inputCutoverReady == null) {
+            inputCutoverReady = PenInputCutover.ready(this);
+            if (!inputCutoverReady) Log.w(TAG, "Reboot required to replace the legacy pen input lease");
+        }
+        if (!inputCutoverReady) return;
         BluetoothDevice device = candidates.get(0);
         if (!device.getAddress().equals(retryAddress)) {
             retryAddress = device.getAddress(); failures = 0; retryAt = 0;
@@ -276,8 +277,7 @@ public final class ShengStylusApplication extends Application {
         IPenController controller = IPenController.Stub.asInterface(ServiceManager
                 .getService("vendor.lineage.sheng.stylus.IPenController/default"));
         if (controller == null) return;
-        session = new PenGattSession(this, actor, device, bluetooth, controller, inputs,
-                displays, () -> {
+        session = new PenGattSession(this, actor, device, bluetooth, controller, displays, () -> {
                     session = null;
                     failures++;
                     retryAt = SystemClock.uptimeMillis() + Math.min(60000, 5000L << failures);

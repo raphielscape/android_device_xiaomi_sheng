@@ -11,6 +11,12 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 import vendor.lineage.sheng.stylus.IPenController;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.ArrayDeque;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -25,12 +31,12 @@ final class PenGattSession extends BluetoothGattCallback {
     private static final UUID COMMAND = UUID.fromString("0000fe11-aa6c-462a-964a-7f2ed5b3e512");
     private static final UUID REPLY = UUID.fromString("0000fe12-aa6c-462a-964a-7f2ed5b3e512");
     private static final UUID CCCD = sig("2902"), PNP = sig("2a50");
+    private static final int COMPANION_INPUT_MODE = 0x10001;
     private final Context context;
     private final Handler actor;
     private final BluetoothDevice device;
     private final BluetoothAdapter adapter;
     private final IPenController controller;
-    private final PenInputLease inputs;
     private final DisplayManager displays;
     private final DisplayRateLease rate;
     private final Binder owner = new Binder();
@@ -50,6 +56,8 @@ final class PenGattSession extends BluetoothGattCallback {
     private boolean writeDone;
     private boolean ambiguousPressure, buttonSubscribed, ambiguousButtons, featurePending;
     private boolean pointerRequested;
+    private boolean inputSetup, companionReady;
+    private Boolean mixedMouseLayout;
     private Boolean pointerSent;
     private int attemptedSensitivity = -1, attemptedVibration = -1;
     private boolean controlPending;
@@ -65,18 +73,18 @@ final class PenGattSession extends BluetoothGattCallback {
     private final Runnable connectionTimeout = () -> close("GATT connection timeout");
 
     PenGattSession(Context context, Handler actor, BluetoothDevice device, BluetoothAdapter adapter,
-            IPenController controller, PenInputLease inputs, DisplayManager displays, Runnable finished) {
+            IPenController controller, DisplayManager displays, Runnable finished) {
         this.context = context; this.actor = actor; this.device = device; this.adapter = adapter;
-        this.controller = controller; this.inputs = inputs; this.displays = displays;
+        this.controller = controller; this.displays = displays;
         this.finished = finished; rate = new DisplayRateLease(context);
         buttons = new PenShortcutController(context, actor, this::requestHaptic, enabled -> actor.post(() -> {
             if (closed) return;
             if (enabled && pointerRequested) pointerSent = null;
             pointerRequested = enabled && initialized && ready && awake && currentDock == 1;
-            inputs.setPointerEnabled(pointerRequested);
             observe(awake, currentDock);
         }), pressed -> actor.post(() -> {
-            if (closed || !owned || (pressed && (!pointerRequested || !ready || !awake || currentDock != 1))) return;
+            if (closed || !owned || (pressed && (!companionReady || !pointerRequested
+                    || !ready || !awake || currentDock != 1))) return;
             try {
                 int result = controller.setMode(owner, 0x10000, pressed ? 1 : 0);
                 Log.i("ShengPenButtons", "Native mouse primary result=" + result + " pressed=" + pressed);
@@ -126,10 +134,7 @@ final class PenGattSession extends BluetoothGattCallback {
         if (closed) return;
         boolean wentOff = awake && !on;
         awake = on; currentDock = dock;
-        if (!on || dock != 1) {
-            pointerRequested = false;
-            inputs.setPointerEnabled(false);
-        }
+        if (!on || dock != 1) pointerRequested = false;
         // A docked pen must still observe screen On/Off. Releasing its 120 Hz
         // cap does not turn the screen off or restart the panel's wake interval.
         wakeGate.observe(on, SystemClock.uptimeMillis());
@@ -141,6 +146,9 @@ final class PenGattSession extends BluetoothGattCallback {
             if (wentOff || ready) { ready = false; needsResume = initialized; }
             if (wentOff) nativeReadyAfterWake = false;
             releaseDisplay();
+            try {
+                if (inputSetup) refreshCompanionInput();
+            } catch (Exception error) { fail("companion input", error); return; }
             maybeSendScreenOff();
             return;
         }
@@ -168,7 +176,12 @@ final class PenGattSession extends BluetoothGattCallback {
             if (owned && nativeReadyAfterWake && !displayEligible()) {
                 close("Active pen display constraints lost"); return;
             }
-            if (owned && !inputs.guard(model, product, address())) return;
+            if (inputSetup && !refreshCompanionInput()) {
+                if (!closed && dock == 0 && initialized && (ready || notifiedDock != 0)
+                        && pendingKind == null && !controlPending && !pausing && !resuming && canWrite())
+                    pauseDocked();
+                return;
+            }
             if (!initialized || dock == 1 || notifiedDock != dock || deferred != null
                     || pendingKind != null || pausing || restoreScreenOn) holdDisplay();
             if (!canWrite()) return;
@@ -198,7 +211,7 @@ final class PenGattSession extends BluetoothGattCallback {
         actor.removeCallbacks(timeout); actor.removeCallbacks(connectionTimeout);
         // Bluetooth/service teardown can throw before its own bookkeeping
         // finishes. Attempt each resource independently so a failed disconnect
-        // cannot strand the native owner, disabled input or application session.
+        // cannot strand the native owner or the application session.
         if (panel != null) {
             try { panel.close(); }
             catch (RuntimeException error) { Log.w(ShengStylusApplication.TAG, "Panel observer close failed", error); }
@@ -214,8 +227,6 @@ final class PenGattSession extends BluetoothGattCallback {
             catch (Exception error) { Log.w(ShengStylusApplication.TAG, "Native release deferred/dead", error); }
             owned = false;
         }
-        try { inputs.restore(); }
-        catch (Exception error) { Log.e(ShengStylusApplication.TAG, "Input journal retained", error); }
         releaseDisplay();
         Log.i(ShengStylusApplication.TAG, "Session closed: " + reason);
         finished.run();
@@ -466,7 +477,11 @@ final class PenGattSession extends BluetoothGattCallback {
                 if (result == IPenController.APPLIED) {
                     owned = true; controlPending = false;
                     panel = new PenPanelObserver(actor, this::frequencyRequest); panel.start();
-                    guard(0);
+                    mode(COMPANION_INPUT_MODE, 0, () -> {
+                        inputSetup = companionReady = true;
+                        if (model == PenModel.PRO) queryActiveState(() -> assign(false));
+                        else assign(false);
+                    });
                 } else if ((result == IPenController.DEFERRED || result == IPenController.INVALID
                         || result == IPenController.BUSY) && attempt < 20) {
                     actor.postDelayed(() -> { if (!closed) acquire(attempt + 1); }, 500);
@@ -474,19 +489,22 @@ final class PenGattSession extends BluetoothGattCallback {
             } catch (Exception error) { fail("acquire", error); }
         });
     }
-    private void guard(int attempt) {
-        // A delayed InputManager reconfiguration can finish after Off. Route
-        // the retry through the same awake/display gate as every continuation.
-        later(() -> {
-          try {
-            if (!inputs.guard(model, product, address())) {
-                if (attempt >= 10) { close("Pen input guard unavailable"); return; }
-                actor.postDelayed(() -> guard(attempt + 1), 500); return;
+    private boolean refreshCompanionInput() throws Exception {
+        int policy = 0;
+        if (pointerRequested && ready) {
+            if (mixedMouseLayout == null) {
+                String layout = String.format(Locale.ROOT, "/vendor/usr/keylayout/Vendor_0022_Product_%04x.kl", product);
+                try {
+                    mixedMouseLayout = Arrays.equals(Files.readAllBytes(Paths.get(layout)),
+                            "key 0 UNKNOWN\n".getBytes(StandardCharsets.UTF_8));
+                } catch (IOException error) { mixedMouseLayout = false; }
             }
-            if (model == PenModel.PRO) queryActiveState(() -> assign(false));
-            else assign(false);
-          } catch (Exception error) { fail("input guard", error); }
-        });
+            policy = mixedMouseLayout ? 2 : 1;
+        }
+        int result = controller.setMode(owner, COMPANION_INPUT_MODE, policy);
+        companionReady = result == IPenController.APPLIED;
+        if (!companionReady && result != IPenController.DEFERRED) close("Companion input result=" + result);
+        return companionReady;
     }
     private void mode(int mode, int value, Runnable next) {
         if (controlPending) { close("Overlapping controller operation"); return; }
@@ -625,7 +643,8 @@ final class PenGattSession extends BluetoothGattCallback {
         frequencies.add(value); drain();
     }
     private void drain() {
-        if (closed || !initialized || !ready || pendingKind != null || controlPending || deferred != null
+        if (closed || !initialized || !ready || !companionReady || pendingKind != null
+                || controlPending || deferred != null
                 || resuming || pausing || !canWrite()) return;
         if (active >= 0 && model == PenModel.PRO) {
             int state = active; active = -1;

@@ -15,6 +15,7 @@
 #include <memory>
 #include <string>
 #include <sys/ioctl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <time.h>
@@ -33,6 +34,8 @@ struct Handle {
     std::string kind;
     std::vector<uint8_t> request, reply;
     size_t received = 0;
+    bool grabbed = false;
+    bool gone = false;
 };
 std::map<int, std::shared_ptr<Handle>> handles;
 std::vector<uint8_t> descriptor;
@@ -50,6 +53,10 @@ char directoryToken;
 char inputDirectoryToken;
 unsigned inputDirectoryIndex = 0;
 bool mouseDuplicate = false, wrongMousePeer = false;
+bool keyboardAvailable = true;
+bool keyboardGrabBusy = false, keyboardUnreadable = false;
+bool mouseMixed = false, mouseDown = false, mouseGrabBusy = false;
+unsigned grabs = 0, ungrabs = 0;
 std::vector<input_event> mouseEvents;
 int allocate(const std::string& kind) {
     const int value = nextFd++;
@@ -77,22 +84,69 @@ void mouseBoundaries() {
         "0507194b296e154b256e750895018100c00957a101850515002600407510950409578106150025ff75089506"
         "09578106c0");
     auto endpoint = PenHidEndpoint::openVerified(product, identity);
-    require(endpoint && endpoint->setMouseButton(true), "verified Pro mouse primary press");
+    require(endpoint && !endpoint->setMouseButton(true), "mouse primary requires pointer policy");
+    keyboardAvailable = false;
+    require(endpoint->setInputPolicy(0) == Result::Deferred && grabs == 0,
+            "Pro mouse alone does not establish keyboard suppression");
+    keyboardAvailable = true;
+    keyboardUnreadable = true;
+    require(endpoint->setInputPolicy(0) == Result::Deferred && grabs == 0, "unreadable event node delays setup");
+    keyboardUnreadable = false; keyboardGrabBusy = true;
+    require(endpoint->setInputPolicy(0) == Result::Deferred && grabs == 1 && ungrabs == 1,
+            "keyboard contention rolls back the newly acquired mouse grab");
+    keyboardGrabBusy = false;
+    require(endpoint->setInputPolicy(0) == Result::Applied && grabs - ungrabs == 2,
+            "idle policy holds the verified mouse and keyboard");
+    const unsigned idleGrabs = grabs;
+    require(endpoint->setInputPolicy(0) == Result::Applied && grabs == idleGrabs, "refresh keeps the same grabs");
+    for (auto& entry : handles) if (entry.second->kind == "keyboard") entry.second->gone = true;
+    require(endpoint->setInputPolicy(0) == Result::Applied && grabs == idleGrabs + 1 && grabs - ungrabs == 2,
+            "refresh reacquires a replacement keyboard at the same event path");
+    require(endpoint->setInputPolicy(1) == Result::Applied && grabs - ungrabs == 1,
+            "pointer releases pure mouse without releasing keyboard");
+    require(endpoint->setMouseButton(true), "verified Pro mouse primary press");
     require(mouseEvents.size() == 2 && mouseEvents[0].code == BTN_LEFT && mouseEvents[0].value == 1
             && mouseEvents[1].type == EV_SYN, "native primary and sync share actual mouse node");
     require(endpoint->setMouseButton(true) && mouseEvents.size() == 2, "repeated press deduplicated");
+    require(endpoint->setInputPolicy(0) == Result::Applied && mouseEvents.size() == 4 && mouseEvents[2].value == 0,
+            "leaving pointer mode sends primary release before grabbing the mouse");
+    require(endpoint->setInputPolicy(1) == Result::Applied && endpoint->setMouseButton(true),
+            "pointer mode can send another primary press");
+    for (auto& entry : handles) if (entry.second->kind == "mouse") entry.second->gone = true;
+    require(endpoint->setInputPolicy(0) == Result::Applied && grabs - ungrabs == 2 && mouseEvents.size() == 6,
+            "a disconnected pressed mouse cannot block grabs on its replacement");
+    require(endpoint->setInputPolicy(1) == Result::Applied && endpoint->setMouseButton(true),
+            "replacement mouse supports pointer clicks");
     endpoint.reset();
-    require(mouseEvents.size() == 4 && mouseEvents[2].value == 0, "owner destruction releases held primary");
+    require(mouseEvents.size() == 10 && mouseEvents[8].value == 0, "owner destruction releases held primary");
     wrongMousePeer = true;
+    const unsigned beforeWrongPeer = grabs;
     endpoint = PenHidEndpoint::openVerified(product, identity);
     require(endpoint && !endpoint->setMouseButton(true), "different Bluetooth mouse rejected");
+    require(endpoint->setInputPolicy(0) == Result::Deferred && grabs == beforeWrongPeer, "wrong peer never becomes a grab");
     endpoint.reset(); wrongMousePeer = false; mouseDuplicate = true;
     endpoint = PenHidEndpoint::openVerified(product, identity);
-    require(endpoint && !endpoint->setMouseButton(true), "ambiguous mouse endpoints rejected");
+    require(endpoint && endpoint->setInputPolicy(1) == Result::Deferred && !endpoint->setMouseButton(true),
+            "ambiguous Pro mouse role blocks pointer policy");
     endpoint.reset(); mouseDuplicate = false;
+    keyboardAvailable = false; mouseMixed = true; mouseDown = true;
+    const unsigned beforeMixed = grabs;
+    endpoint = PenHidEndpoint::openVerified(product, identity);
+    require(endpoint && endpoint->setInputPolicy(1) == Result::Deferred && grabs == beforeMixed, "do not grab a held key");
+    mouseDown = false; mouseGrabBusy = true;
+    require(endpoint->setInputPolicy(1) == Result::Deferred && grabs == beforeMixed, "foreign grab is not stolen");
+    mouseGrabBusy = false;
+    require(endpoint->setInputPolicy(1) == Result::Applied && grabs - ungrabs == 1,
+            "pure-pointer policy keeps mixed node suppressed");
+    require(endpoint->setInputPolicy(2) == Result::Applied && grabs == ungrabs,
+            "layout-approved mixed node becomes available");
+    require(endpoint->setInputPolicy(0) == Result::Applied && grabs - ungrabs == 1, "exit pointer grabs mixed node again");
+    endpoint.reset(); mouseMixed = false; keyboardAvailable = true;
+    require(grabs == ungrabs, "owner destruction closes its last grab");
     descriptor = savedDescriptor; product = 0x4d80; penName = "Xiaomi Focus Pen";
     endpoint = PenHidEndpoint::openVerified(product, identity);
-    require(endpoint && !endpoint->setMouseButton(true), "ordinary third key does not become Pro mouse click");
+    require(endpoint && endpoint->setInputPolicy(1) == Result::Applied && !endpoint->setMouseButton(true),
+            "ordinary companion policy does not turn the third key into a Pro mouse click");
     endpoint.reset();
     require(handles.empty(), "mouse endpoint tests close all handles");
 }
@@ -233,7 +287,13 @@ struct dirent* __real_readdir(DIR*);
 int __real_closedir(DIR*);
 
 int __wrap_open(const char* path, int flags, ...) {
-    if (!strncmp(path, "/dev/input/event", 16)) return allocate("mouse");
+    if (!strncmp(path, "/dev/input/event", 16)) {
+        if (!strcmp(path + 16, "2")) {
+            if (keyboardUnreadable) { errno = EACCES; return -1; }
+            return allocate("keyboard");
+        }
+        return allocate(!strcmp(path + 16, "3") ? "direct" : "mouse");
+    }
     if (!strcmp(path, "/sys/class/drm/card0-DSI-1/dpms")) return allocate("panel");
     if (!strcmp(path, "/dev/xiaomi-touch")) return allocate("touch");
     if (!strncmp(path, "/dev/hidraw", 11)) {
@@ -261,7 +321,18 @@ ssize_t __wrap___read_chk(int fd, void* buffer, size_t size, size_t capacity) {
     require(size <= capacity, "fortified read stays within buffer");
     return __wrap_read(fd, buffer, size);
 }
-int __wrap_close(int fd) { return handles.erase(fd) ? 0 : __real_close(fd); }
+int __wrap_close(int fd) {
+    if (!handles.count(fd)) return __real_close(fd);
+    if (handles.at(fd)->grabbed) ++ungrabs;
+    handles.erase(fd);
+    return 0;
+}
+int __wrap_poll(pollfd* fds, nfds_t count, int timeout) {
+    require(count == 1 && timeout == 0 && handles.count(fds[0].fd), "poll checks an owned descriptor");
+    const bool gone = handles.at(fds[0].fd)->gone;
+    fds[0].revents = gone ? POLLHUP : 0;
+    return gone ? 1 : 0;
+}
 DIR* __wrap_opendir(const char* path) {
     if (!strcmp(path, "/dev/input")) {
         inputDirectoryIndex = 0; return reinterpret_cast<DIR*>(&inputDirectoryToken);
@@ -271,9 +342,14 @@ DIR* __wrap_opendir(const char* path) {
 }
 struct dirent* __wrap_readdir(DIR* directory) {
     if (directory == reinterpret_cast<DIR*>(&inputDirectoryToken)) {
-        if (inputDirectoryIndex >= (mouseDuplicate ? 2u : 1u)) return nullptr;
+        const unsigned mice = mouseDuplicate ? 2 : 1;
+        const unsigned ordinary = mice + keyboardAvailable;
+        if (inputDirectoryIndex > ordinary) return nullptr;
         static struct dirent inputEntry{};
-        snprintf(inputEntry.d_name, sizeof(inputEntry.d_name), "event%u", inputDirectoryIndex++);
+        const unsigned node = inputDirectoryIndex < mice ? inputDirectoryIndex
+                : inputDirectoryIndex < ordinary ? 2 : 3;
+        ++inputDirectoryIndex;
+        snprintf(inputEntry.d_name, sizeof(inputEntry.d_name), "event%u", node);
         return &inputEntry;
     }
     if (directory != reinterpret_cast<DIR*>(&directoryToken)) return __real_readdir(directory);
@@ -287,19 +363,40 @@ int __wrap_closedir(DIR* directory) {
 }
 int __wrap_ioctl(int fd, unsigned long request, ...) {
     require(handles.count(fd), "ioctl uses owned descriptor");
+    const bool keyboard = handles.at(fd)->kind == "keyboard";
+    if (request == EVIOCGRAB) {
+        va_list arguments; va_start(arguments, request);
+        const int acquire = va_arg(arguments, int); va_end(arguments);
+        require(acquire == 1 && (keyboard || handles.at(fd)->kind == "mouse"), "only grab a fixture companion");
+        if (keyboard ? keyboardGrabBusy : mouseGrabBusy) { errno = EBUSY; return -1; }
+        require(!handles.at(fd)->grabbed, "do not reacquire an active grab");
+        handles.at(fd)->grabbed = true; ++grabs;
+        return 0;
+    }
     va_list arguments; va_start(arguments, request); void* data = va_arg(arguments, void*); va_end(arguments);
-    if (handles.at(fd)->kind == "mouse") {
+    const bool direct = handles.at(fd)->kind == "direct";
+    if (keyboard || direct || handles.at(fd)->kind == "mouse") {
         if (request == EVIOCGID) {
             auto* value = static_cast<input_id*>(data);
             value->bustype = BUS_BLUETOOTH; value->vendor = 34; value->product = product;
         } else if (_IOC_NR(request) == 8 || _IOC_NR(request) == 6) {
-            const std::string value = _IOC_NR(request) == 6 ? "Xiaomi Focus Pen Pro Mouse"
+            const std::string value = _IOC_NR(request) == 6
+                    ? (keyboard ? "Xiaomi Focus Pen Pro Keyboard" : "Xiaomi Focus Pen Pro Mouse")
                     : wrongMousePeer ? "11:22:33:44:55:66" : identity;
             snprintf(static_cast<char*>(data), _IOC_SIZE(request), "%s", value.c_str());
         } else {
             auto* bits = static_cast<uint8_t*>(data);
-            if (_IOC_NR(request) == 0x21) bits[BTN_LEFT / 8] |= 1u << (BTN_LEFT % 8);
-            else if (_IOC_NR(request) == 0x22) bits[0] |= (1u << REL_X) | (1u << REL_Y);
+            if (_IOC_NR(request) == 0x20) bits[0] |= (1u << EV_KEY) | (keyboard ? 0 : 1u << EV_REL);
+            else if (_IOC_NR(request) == 0x09) {
+                if (direct) bits[0] |= 1u << INPUT_PROP_DIRECT;
+            } else if (_IOC_NR(request) == 0x18) {
+                if (mouseDown) bits[0] |= 1u << KEY_ESC;
+            } else if (_IOC_NR(request) == 0x21) {
+                if (!keyboard) bits[BTN_LEFT / 8] |= 1u << (BTN_LEFT % 8);
+                if (keyboard || mouseMixed) bits[KEY_ESC / 8] |= 1u << (KEY_ESC % 8);
+            } else if (_IOC_NR(request) == 0x22) {
+                if (!keyboard) bits[0] |= (1u << REL_X) | (1u << REL_Y);
+            }
             else require(false, "only validated evdev capabilities queried");
         }
     } else if (request == HIDIOCGRAWINFO) {
@@ -317,6 +414,10 @@ ssize_t __real_write(int, const void*, size_t);
 ssize_t __wrap_write(int fd, const void* buffer, size_t length) {
     if (!handles.count(fd)) return __real_write(fd, buffer, length);
     require(handles.at(fd)->kind == "mouse" && length == 2 * sizeof(input_event), "bounded native mouse write");
+    require(!handles.at(fd)->gone, "never write to a disconnected mouse");
+    for (const auto& entry : handles)
+        require(entry.second->kind != "mouse" || !entry.second->grabbed,
+                "primary events must reach Android before the mouse is grabbed");
     const auto* events = static_cast<const input_event*>(buffer);
     mouseEvents.insert(mouseEvents.end(), events, events + 2);
     return length;
@@ -380,6 +481,11 @@ ssize_t __wrap___recv_chk(int fd, void* buffer, size_t length, size_t capacity, 
 }
 
 int main(int argc, char** argv) {
+    if (argc == 1) {
+        mouseBoundaries();
+        printf("PASS pen_evdev_checks=%u hardware_tested=false\n", assertions);
+        return 0;
+    }
     require(argc == 3, "descriptor and captured report fixtures required");
     std::ifstream descriptorFile(argv[1], std::ios::binary);
     descriptor.assign(std::istreambuf_iterator<char>(descriptorFile), {});

@@ -3,9 +3,12 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <map>
 #include <string>
 
 namespace sheng::stylus {
+enum class Result;
+
 class PenHidEndpoint {
   public:
     enum class Read { Empty, Pressure, Other, Error };
@@ -16,6 +19,7 @@ class PenHidEndpoint {
     int type() const { return type_; }
     bool pressureSupported() const { return pressureSupported_; }
     bool setMouseButton(bool pressed);
+    Result setInputPolicy(int policy);
 
   private:
     PenHidEndpoint(int fd, int type, bool supported, int product, const std::string& address)
@@ -26,5 +30,7 @@ class PenHidEndpoint {
     const std::string address_;
     int mouseFd_ = -1;
     bool mousePressed_ = false;
+    int pointerPolicy_ = 0;
+    std::map<std::string, int> grabbed_;
 };
 }  // namespace sheng::stylus

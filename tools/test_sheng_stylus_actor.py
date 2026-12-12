@@ -216,12 +216,11 @@ import android.content.Context;
 public class DisplayRateLease{static android.view.Display display;private boolean held;
  public DisplayRateLease(Context c){}public void acquire(float rate){held=true;display.rate=rate;}public void close(){if(held){display.rate=144;held=false;}}}
 ''',
-'org/lineageos/sheng/stylus/PenInputLease.java': '''package org.lineageos.sheng.stylus;
-public class PenInputLease{int guards,proGuards,restores;long readyAt;boolean restoreReady=true;
- boolean pointerEnabled;void setPointerEnabled(boolean enabled){pointerEnabled=enabled;}
- PenInputLease(){}PenInputLease(android.content.Context context){}
- boolean guard(PenModel model,int product,String address){guards++;if(model==PenModel.PRO)proGuards++;return android.os.SystemClock.now>=readyAt;}
- boolean restore(){restores++;return restoreReady;}}
+'org/lineageos/sheng/stylus/PenInputCutover.java': '''package org.lineageos.sheng.stylus;
+final class PenInputCutover {
+ static boolean allowed=true;
+ static boolean ready(android.content.Context context){return allowed;}
+}
 ''',
 'org/lineageos/sheng/stylus/PenPanelObserver.java': '''package org.lineageos.sheng.stylus;
 import android.os.Handler;import java.util.function.IntConsumer;
@@ -247,16 +246,20 @@ public class PenActorTest {
  static class Native implements IPenController {
   int acquires,releases,releaseAttempts,ready,deferActive,activeState=-1;boolean owned,on=true,lost,suspended=true;
   final List<String> calls=new ArrayList<>();
+  long inputReadyAt; int inputPolicy=-1;
+  int offInputGrabs;
   public int acquire(Binder token,int product,String address){if(!on)return DEFERRED;if(owned)return BUSY;owned=true;acquires++;calls.add("acquire");return APPLIED;}
-  public int setMode(Binder token,int mode,int value){calls.add(mode+":"+value);if(!on)throw new AssertionError("Off controller write");if(mode==29&&deferActive-->0)return DEFERRED;if(mode==29)activeState=value;if(mode==37){ready=value;if(value==1)suspended=false;}return APPLIED;}
-  public int release(Binder token){releaseAttempts++;if(!owned)return BUSY;owned=false;releases++;calls.add("release");return on?APPLIED:DEFERRED;}
+  public int setMode(Binder token,int mode,int value){
+   if(mode==0x10001){if(!owned)return BUSY;if(SystemClock.now<inputReadyAt)return DEFERRED;inputPolicy=value;if(!on&&value==0)offInputGrabs++;return APPLIED;}
+   calls.add(mode+":"+value);if(!on)throw new AssertionError("Off controller write");if(mode==29&&deferActive-->0)return DEFERRED;if(mode==29)activeState=value;if(mode==37){ready=value;if(value==1)suspended=false;}return APPLIED;}
+  public int release(Binder token){releaseAttempts++;if(!owned)return BUSY;owned=false;inputPolicy=-1;releases++;calls.add("release");return on?APPLIED:DEFERRED;}
   public long getForwardedCount(Binder token){return lost||!owned?-1:ready==1&&suspended?-2:0;}
  }
  static class Run {
   Handler h=new Handler();DisplayManager displays=new DisplayManager();BluetoothDevice pen=new BluetoothDevice(h);BluetoothAdapter adapter=new BluetoothAdapter();
-  Native nativeControl=new Native();PenInputLease inputs=new PenInputLease();PenGattSession session;int finished,dock=1;
+  Native nativeControl=new Native();PenGattSession session;int finished,dock=1;
   Run(){SystemClock.now=0;DisplayRateLease.display=displays.display;}
-  void start(){session=new PenGattSession(new Context(),h,pen,adapter,nativeControl,inputs,displays,()->finished++);session.observe(true,dock);session.start();}
+  void start(){session=new PenGattSession(new Context(),h,pen,adapter,nativeControl,displays,()->finished++);session.observe(true,dock);session.start();}
   void run(long duration){for(long t=0;t<duration;t+=100){session.observe(displays.display.state==Display.STATE_ON,dock);h.advance(100);}}
   long count(int opcode){return pen.gatt.commands.stream().filter(b->(b[0]&255)==opcode).count();}
   void off(){nativeControl.on=false;nativeControl.suspended=true;displays.display.state=Display.STATE_OFF;session.observe(false,dock);}
@@ -278,13 +281,13 @@ public class PenActorTest {
   check(r.pen.gatt.assignments==2&&r.nativeControl.acquires==1,"wake does not allocate IDs or another connection");
   check(r.count(0x52)==3,"Pro undock and wake each read the actual active state without new notifications");
   r.session.onConnectionStateChange(r.pen.gatt,0,0);r.h.advance(100);
-  check(r.finished==1&&r.nativeControl.releases==1&&r.inputs.restores==1,"disconnect cleans owner and guarded input once");
+  check(r.finished==1&&r.nativeControl.releases==1&&r.nativeControl.inputPolicy<0,"disconnect cleans owner and guarded input once");
   check(r.displays.display.rate==144,"disconnect removes display request");
   r.session.close("duplicate");check(r.nativeControl.releaseAttempts==1&&r.finished==1,"duplicate close does not decrement");
   check(r.pen.gatt.subscriptions.stream().allMatch(v->v[0]==1),"shared HID CCCD never disabled by cleanup");
  }
  static void failures(){Run r=new Run();r.start();r.pen.gatt.pressureStatus=3;r.run(4000);
-  check(r.finished==1&&r.nativeControl.releases==1&&r.inputs.restores==1,"pressure CCCD rejection restores acquired lease");
+  check(r.finished==1&&r.nativeControl.releases==1&&r.nativeControl.inputPolicy<0,"pressure CCCD rejection restores acquired lease");
   check(r.displays.display.rate==144,"CCCD failure removes display vote");
   r=new Run();r.start();r.pen.gatt.pressureStatus=3;
   r.pen.gatt.pressure.getDescriptor(BluetoothGatt.sig("2902")).value[0]=1;r.run(4000);
@@ -293,7 +296,7 @@ public class PenActorTest {
   r.pen.gatt.pressure.getDescriptor(BluetoothGatt.sig("2902")).value[0]=2;r.run(4000);
   check(r.finished==1 && r.nativeControl.releases==1,"indications alone do not enable pressure notifications");
   r=new Run();r.pen.pnp[0]=2;r.start();r.run(3000);
-  check(r.finished==1&&r.nativeControl.acquires==0&&r.inputs.proGuards==0,"wrong vendor namespace cannot acquire hardware/input");
+  check(r.finished==1&&r.nativeControl.acquires==0&&r.nativeControl.inputPolicy<0,"wrong vendor namespace cannot acquire hardware/input");
   r=new Run();r.start();r.pen.gatt.omitWriteCallback=true;r.run(18000);
   check(r.finished==1&&r.nativeControl.acquires==0,"reply alone does not complete write transaction");
   r=new Run();r.start();r.run(4000);r.nativeControl.lost=true;r.nativeControl.owned=false;r.run(1000);
@@ -302,7 +305,7 @@ public class PenActorTest {
  static void ordinary(){Run r=new Run();r.pen.name="Xiaomi Focus Pen";r.pen.pnp=new byte[]{1,34,0,(byte)0x80,0x4d,1,0};r.start();r.run(4000);
   check(r.nativeControl.ready==1&&r.nativeControl.acquires==1,"ordinary connection initialization branch");
   check(r.count(0x52)==0&&r.count(0x61)==0,"ordinary does not receive Pro active/screen commands");
-  check(r.pen.gatt.trace.contains("pressure-ccc")&&r.inputs.guards>0&&r.inputs.proGuards==0,"ordinary subscribes measured report 5 and guards its own companion input");
+  check(r.pen.gatt.trace.contains("pressure-ccc")&&r.nativeControl.inputPolicy==0,"ordinary subscribes measured report 5 and suppresses its companion input");
  }
  static void pressureReferenceFallback(){for(boolean ordinary:new boolean[]{true,false}){
   for(boolean duplicate:new boolean[]{false,true}){
@@ -341,12 +344,12 @@ public class PenActorTest {
   check(r.pen.gatt.trace.contains("button-ccc")&&shortcuts.available,"report 2 subscribed and enabled after ready");
   check(r.pen.gatt.trace.indexOf("pressure-ccc")<r.pen.gatt.trace.indexOf("button-ccc"),"buttons follow pressure setup");
   shortcuts.pointer.accept(true);r.run(100);
-  check(r.inputs.pointerEnabled,"mouse selection reaches actor input policy");
+  check(r.nativeControl.inputPolicy>0,"mouse selection reaches native input policy");
   check(r.count(0x50)==(ordinary?0:2),"Pro synchronizes pointer off before enabling mouse; ordinary sends no mouse commands");
   shortcuts.pointer.accept(true);r.run(100);
-  check(r.inputs.pointerEnabled&&r.count(0x50)==(ordinary?0:3),"active Pro mode can be resynchronized after firmware slide exit");
+  check(r.nativeControl.inputPolicy>0&&r.count(0x50)==(ordinary?0:3),"active Pro mode can be resynchronized after firmware slide exit");
   shortcuts.pointer.accept(false);r.run(100);
-  check(!r.inputs.pointerEnabled&&r.count(0x50)==(ordinary?0:4),"mouse deselection restores input policy and Pro mode");
+  check(r.nativeControl.inputPolicy==0&&r.count(0x50)==(ordinary?0:4),"mouse deselection restores input policy and Pro mode");
   int reports=shortcuts.reports;
   r.session.onCharacteristicChanged(r.pen.gatt,r.pen.gatt.buttons,new byte[]{0x6e});r.h.advance(0);
   check(shortcuts.reports==reports+1,"real report 2 reaches shortcut boundary");
@@ -372,10 +375,18 @@ public class PenActorTest {
   r.run(1200);check(r.count(0x31)>=3,"queued frequency sent after deferred mode completes");
   check(r.finished==0,"no asynchronous controller/GATT overlap");
  }
- static void delayedGuardOff(){Run r=new Run();r.inputs.readyAt=3000;r.start();r.run(1500);r.off();
+ static void delayedGuardOff(){Run r=new Run();r.nativeControl.inputReadyAt=3000;r.start();r.run(1500);r.off();
   int count=r.pen.gatt.commands.size();r.run(4000);
   check(r.pen.gatt.commands.size()==count,"delayed input guard cannot start MIPP commands during Off");
   r.on();r.run(4000);check(r.nativeControl.ready==1&&r.pen.gatt.assignments==2,"delayed guard resumes after wake");
+ }
+ static void pointerOffRetry(){Run r=new Run();r.start();r.run(4000);
+  PenShortcutController.latest.pointer.accept(true);r.run(100);
+  check(r.nativeControl.inputPolicy>0,"Off fixture starts with the mouse exposed");
+  r.nativeControl.inputReadyAt=SystemClock.now+250;r.off();r.run(200);
+  check(r.nativeControl.offInputGrabs==0&&r.finished==0,"temporary contention does not drop the suspended owner");
+  r.run(200);
+  check(r.nativeControl.inputPolicy==0&&r.nativeControl.offInputGrabs>0,"Off polling retries companion grabs without a touch-controller write");
  }
  static void screenOffWake(){Run r=new Run();r.start();r.run(4000);
   long before=r.pen.gatt.commands.stream().filter(b->b.length==3 && b[0]==0x61 && b[2]==0).count();
@@ -426,7 +437,7 @@ public class PenActorTest {
  }
  static void screenWriteTimeout(){Run r=new Run();r.start();r.run(4000);r.pen.gatt.omitWriteCallback=true;
   r.off();r.run(100);r.on();r.run(18000);
-  check(r.finished==1 && r.nativeControl.releases==1 && r.inputs.restores==1,"screen reply without write ACK times out and releases one owner");
+  check(r.finished==1 && r.nativeControl.releases==1 && r.nativeControl.inputPolicy<0,"screen reply without write ACK times out and releases one owner");
   check(r.displays.display.rate==144,"screen-state transaction failure releases its display token");
  }
  static void cleanupFailures(){Run r=new Run();r.start();r.run(4000);
@@ -434,7 +445,7 @@ public class PenActorTest {
   boolean escaped=false;try{r.session.close("Bluetooth unavailable");}catch(RuntimeException error){escaped=true;}
   check(!escaped,"one resource cleanup failure cannot escape and strand the session");
   check(r.pen.gatt.disconnects==1 && r.pen.gatt.closes==1,"GATT disconnect and close are independently attempted after observer failure");
-  check(r.nativeControl.releases==1 && r.inputs.restores==1 && r.finished==1,"cleanup failures still release native ownership, restore input and finish the session");
+  check(r.nativeControl.releases==1 && r.nativeControl.inputPolicy<0 && r.finished==1,"cleanup failures still release native ownership, input and session");
   check(r.displays.display.rate==144,"cleanup failures still release the display request");
   r.session.close("duplicate");r.run(20000);
   check(r.nativeControl.releaseAttempts==1 && r.finished==1,"duplicate close and late callbacks cannot repeat ownership release");
@@ -457,7 +468,7 @@ public class PenActorTest {
  }
  static void unavailableDock(){Run r=new Run();r.start();r.run(4000);r.dock=-1;r.run(100);
   check(r.finished==1 && r.nativeControl.releases==1 && !r.nativeControl.owned,"unknown dock while On releases the active native pressure lease");
-  check(r.inputs.restores==1 && r.displays.display.rate==144,"unknown dock restores owned input and the display vote");
+  check(r.nativeControl.inputPolicy<0 && r.displays.display.rate==144,"unknown dock restores owned input and the display vote");
   r=new Run();r.start();r.run(4000);r.off();r.dock=-1;r.run(2000);
   check(r.finished==0 && r.nativeControl.releases==0,"unavailable dock during Off does not disturb the suspended connection");
   r.dock=1;r.on();r.run(4000);
@@ -466,11 +477,11 @@ public class PenActorTest {
  static void displayConstraintLoss(){
   for(float rate:new float[]{30,144}){Run r=new Run();r.start();r.run(4000);r.displays.display.rate=rate;r.run(100);
    check(r.finished==1 && !r.nativeControl.owned,"native forwarding is released when actual display rate leaves the supported range: "+rate);
-   check(r.inputs.restores==1 && r.nativeControl.releaseAttempts==1,"unsupported display cleanup restores input and releases the owner once");}
+   check(r.nativeControl.inputPolicy<0 && r.nativeControl.releaseAttempts==1,"unsupported display cleanup restores input and releases the owner once");}
   Run r=new Run();r.start();r.pen.gatt.pressureAckDelay=2500;r.run(2000);
   check(r.nativeControl.ready==1,"display-loss fixture reaches native ready before pressure CCCD ACK");
   r.displays.display.rate=144;r.run(3000);
-  check(r.finished==1 && r.nativeControl.releases==1 && r.inputs.restores==1,"native-ready setup also releases on unsupported display rate before late CCCD ACK");
+  check(r.finished==1 && r.nativeControl.releases==1 && r.nativeControl.inputPolicy<0,"native-ready setup also releases on unsupported display rate before late CCCD ACK");
   r=new Run();r.start();r.run(4000);r.displays.display.rate=60;r.run(2000);
   check(r.finished==0 && r.nativeControl.ready==1 && r.nativeControl.acquires==1,"supported 60 Hz transition retains the existing pen session");
  }
@@ -490,10 +501,10 @@ public class PenActorTest {
    check(r.finished==0 && r.nativeControl.ready==1 && !r.nativeControl.suspended,"settled writing resumes after interleaved delayed ACKs, seed="+seed);
    check(r.pen.gatt.assignments==2 && r.nativeControl.acquires==1 && r.nativeControl.releases==0,"rapid transitions keep two IDs and one owner, seed="+seed);
    r.session.close("stress complete");
-   check(r.finished==1 && r.nativeControl.releases==1 && r.inputs.restores==1,"stress cleanup releases one native/input lease, seed="+seed);
+   check(r.finished==1 && r.nativeControl.releases==1 && r.nativeControl.inputPolicy<0,"stress cleanup releases one native/input lease, seed="+seed);
   }
  }
-public static void main(String[] args)throws Exception{dockWake();failures();ordinary();pressureReferenceFallback();nativePauseRecovery();deferredActive();delayedGuardOff();if(args.length>0){screenOffWake();setupOffWake();initialScreenAckOff();dockedScreenWake();statusAckReordered();ordinaryWake();screenWriteTimeout();}cleanupFailures();activeStateOrder();unavailableDock();displayConstraintLoss();transitionStress();PenApplicationTest.run();System.out.println("PASS actor_checks="+checks+" hardware_tested=false input_journal_tested=false");}
+public static void main(String[] args)throws Exception{dockWake();failures();ordinary();pressureReferenceFallback();nativePauseRecovery();deferredActive();delayedGuardOff();pointerOffRetry();if(args.length>0){screenOffWake();setupOffWake();initialScreenAckOff();dockedScreenWake();statusAckReordered();ordinaryWake();screenWriteTimeout();}cleanupFailures();activeStateOrder();unavailableDock();displayConstraintLoss();transitionStress();PenApplicationTest.run();System.out.println("PASS actor_checks="+checks+" hardware_tested=false");}
 }
 ''',
 'org/lineageos/sheng/stylus/PenApplicationTest.java': '''package org.lineageos.sheng.stylus;
@@ -503,10 +514,10 @@ public class PenApplicationTest {
  static class Run {
   ShengStylusApplication app=new ShengStylusApplication();Handler actor=new Handler();
   DisplayManager displays=new DisplayManager();BluetoothAdapter adapter=new BluetoothAdapter();
-  BluetoothDevice pen=new BluetoothDevice(actor);PenInputLease inputs=new PenInputLease();
+  BluetoothDevice pen=new BluetoothDevice(actor);
   PenActorTest.Native nativeControl=new PenActorTest.Native();
-  Run()throws Exception{SystemClock.now=0;DisplayRateLease.display=displays.display;ServiceManager.controller=nativeControl;
-   for(Object[] entry:new Object[][]{{"actor",actor},{"bluetooth",adapter},{"displays",displays},{"inputs",inputs}}){
+  Run()throws Exception{SystemClock.now=0;DisplayRateLease.display=displays.display;ServiceManager.controller=nativeControl;PenInputCutover.allowed=true;
+   for(Object[] entry:new Object[][]{{"actor",actor},{"bluetooth",adapter},{"displays",displays}}){
     Field field=ShengStylusApplication.class.getDeclaredField((String)entry[0]);field.setAccessible(true);field.set(app,entry[1]);}}
   void poll(List<BluetoothDevice> devices,long duration)throws Exception{
    for(long elapsed=0;elapsed<duration;elapsed+=100){app.reconcileConnection(devices,true,1);actor.advance(100);}}
@@ -543,16 +554,13 @@ public class PenApplicationTest {
   r.poll(List.of(other),4000);
   check(other.connections==1 && r.nativeControl.acquires==3,"a different observed peer receives a separate retry budget");
  }
- static void restoreBeforeAcquire()throws Exception{
-  Run r=new Run();r.inputs.restoreReady=false;r.connected(4000);
-  check(r.pen.connections==0 && r.nativeControl.acquires==0,"pending input restoration blocks a new GATT/native session");
-  r.inputs.restoreReady=true;r.connected(4000);check(r.nativeControl.acquires==1,"completed input restoration permits a session");
-  r.inputs.restoreReady=false;r.disconnected();r.connected(4000);
-  check(r.pen.connections==1,"reconnected peer still waits for its prior input restoration");
-  r.inputs.restoreReady=true;r.connected(4000);
-  check(r.nativeControl.acquires==2,"disconnect observation survives pending input restoration");
+ static void cleanBootBeforeAcquire()throws Exception{
+  Run oldBoot=new Run();PenInputCutover.allowed=false;oldBoot.connected(4000);
+  check(oldBoot.pen.connections==0 && oldBoot.nativeControl.acquires==0,"same-boot legacy journal blocks both GATT and native acquisition");
+  Run newBoot=new Run();newBoot.connected(4000);
+  check(newBoot.pen.connections==1 && newBoot.nativeControl.acquires==1,"clean boot permits native grab session");
  }
- static void run()throws Exception{physicalReconnect();failedSameLink();ambiguousAndReplacement();restoreBeforeAcquire();}
+ static void run()throws Exception{physicalReconnect();failedSameLink();ambiguousAndReplacement();cleanBootBeforeAcquire();}
 }
 '''
 }

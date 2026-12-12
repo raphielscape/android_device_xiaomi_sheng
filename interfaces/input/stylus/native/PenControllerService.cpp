@@ -220,6 +220,12 @@ class Service final : public BnPenController {
                          int32_t value, int32_t* result) override {
         if (!systemCaller()) return ScopedAStatus::fromExceptionCode(EX_SECURITY);
         std::lock_guard<std::mutex> lock(mutex_);
+        if (mode == 0x10001) {
+            const Result applied = matches(owner) && hid_ && !quiescing_
+                    ? hid_->setInputPolicy(value) : Result::Busy;
+            *result = static_cast<int32_t>(applied);
+            return ScopedAStatus::ok();
+        }
         if (mode == 0x10000) {
             const bool allowed = matches(owner) && hid_ && !quiescing_ && (value == 0 || value == 1)
                     && (value == 0 || (controller_.ownsConnection() && !controller_.needsResume() && hardware_->stableOn()));
