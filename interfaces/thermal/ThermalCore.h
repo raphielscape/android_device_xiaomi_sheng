@@ -88,6 +88,7 @@ class ThermalCore {
 
     void setVirtualSkinProvider(VirtualSkinFn provider);
     bool init();
+    void refreshSkinInitial();
 
     bool isInitialized() const;
     int skinZoneId() const;
@@ -111,6 +112,7 @@ class ThermalCore {
     static const std::vector<SensorSpec>& defaultShengSpecs();
 
   private:
+    bool readRawZoneTemp(int tzn, float scale, float& outValue) const;
     bool readZoneTemp(const SensorState& s, float& outValue) const;
     bool readCdevValue(int cdevn, int64_t& outValue) const;
     void armDualTrips(const SensorState& s) const;

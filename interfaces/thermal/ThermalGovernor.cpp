@@ -9,6 +9,7 @@
 #include <poll.h>
 #include <sstream>
 #include <sys/eventfd.h>
+#include <sys/inotify.h>
 #include <unistd.h>
 
 namespace sheng::thermal {
@@ -117,6 +118,14 @@ const std::vector<StepRule>& gpuStepRules() {
     return kRules;
 }
 
+const std::vector<StepRule>& displayFpsRules() {
+    static const std::vector<StepRule> kRules = {
+        {49000, 47000, 3},  // 120 Hz cap at CRITICAL
+        {53000, 51000, 8},  // 60 Hz cap at EMERGENCY
+    };
+    return kRules;
+}
+
 const std::vector<StepRule>& backlightRules() {
     static const std::vector<StepRule> kRules = {
         {51000, 49000, 160},
@@ -215,6 +224,7 @@ void ThermalGovernor::init(const std::unordered_map<std::string, int>& zoneByTyp
     resolveCdev(cdevByType, "cpu3", "cpufreq-cpu3", cdevCpu3_);
     resolveCdev(cdevByType, "cpu7", "cpufreq-cpu7", cdevCpu7_);
     resolveCdev(cdevByType, "gpu", "kgsl", cdevGpu_);
+    resolveCdev(cdevByType, "display-fps", nullptr, cdevDisplayFps_);
 
     freqs0_ = readAvailableFreqs("policy0");
     freqs3_ = readAvailableFreqs("policy3");
@@ -324,15 +334,17 @@ GovernorOutputs ThermalGovernor::stepOnce() {
 
     int64_t usbMc = 0;
     int64_t battMc = 0;
+    int64_t chg0Mc = 0;
     (void)readZoneMc(tzConn_, usbMc);
     (void)readZoneMc(tzBattery_, battMc);
+    (void)readZoneMc(tzCharger0_, chg0Mc);
 
-    // 1. Battery charging throttling + USB/Battery overheat ceiling
+    // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling
     state_.batteryLevel = evalSteps(batteryStepRules(), state_.batteryLevel, skinMc);
     out.batteryCdev = (state_.batteryLevel > 0)
                           ? batteryStepRules()[state_.batteryLevel - 1].target
                           : 0;
-    if (usbMc >= 60000 || battMc >= 48000 || skinMc >= 46500) {
+    if (usbMc >= 60000 || battMc >= 48000 || chg0Mc >= 58000 || skinMc >= 46500) {
         out.batteryCdev = (cdevBattery_.maxState > 0) ? cdevBattery_.maxState : 16;
     }
     writeCdevIfChanged(cdevBattery_, out.batteryCdev);
@@ -379,10 +391,15 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     }
     writeCdevIfChanged(cdevCpu7_, out.cpu7Cdev);
 
-    // 4. GPU thermal level
+    // 4. GPU & display-fps thermal levels
     state_.gpuLevel = evalSteps(gpuStepRules(), state_.gpuLevel, skinMc);
     out.gpuCdev = (state_.gpuLevel > 0) ? gpuStepRules()[state_.gpuLevel - 1].target : 0;
     writeCdevIfChanged(cdevGpu_, out.gpuCdev);
+
+    state_.displayFpsLevel = evalSteps(displayFpsRules(), state_.displayFpsLevel, skinMc);
+    out.displayFpsCdev =
+        (state_.displayFpsLevel > 0) ? displayFpsRules()[state_.displayFpsLevel - 1].target : 0;
+    writeCdevIfChanged(cdevDisplayFps_, out.displayFpsCdev);
 
     // 5. Backlight, Wi-Fi, Camera flash/temp_state
     state_.backlightLevel = evalSteps(backlightRules(), state_.backlightLevel, skinMc);
@@ -412,7 +429,16 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     out.tempState = std::max(skinTs, flashTs);
     writeMessageIfChanged("temp_state", lastTempState_, out.tempState);
 
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        lastOutputs_ = out;
+    }
     return out;
+}
+
+GovernorOutputs ThermalGovernor::lastOutputs() const {
+    std::lock_guard<std::mutex> lock(stateMutex_);
+    return lastOutputs_;
 }
 
 bool ThermalGovernor::start(SkinUpdateCb onSkinUpdate) {
@@ -424,6 +450,13 @@ bool ThermalGovernor::start(SkinUpdateCb onSkinUpdate) {
     wakeFd_ = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
     if (wakeFd_ < 0) {
         return false;
+    }
+    inotifyFd_ = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if (inotifyFd_ >= 0) {
+        const std::string screenPath = sysfsRoot_ + "/thermal_message/screen_state";
+        const std::string usbPath = sysfsRoot_ + "/thermal_message/usb_online";
+        (void)inotify_add_watch(inotifyFd_, screenPath.c_str(), IN_MODIFY | IN_CLOSE_WRITE);
+        (void)inotify_add_watch(inotifyFd_, usbPath.c_str(), IN_MODIFY | IN_CLOSE_WRITE);
     }
     worker_ = std::thread(&ThermalGovernor::runLoop, this);
     return true;
@@ -437,6 +470,10 @@ void ThermalGovernor::stop() {
     }
     if (worker_.joinable()) {
         worker_.join();
+    }
+    if (inotifyFd_ >= 0) {
+        close(inotifyFd_);
+        inotifyFd_ = -1;
     }
     if (wakeFd_ >= 0) {
         close(wakeFd_);
@@ -458,14 +495,25 @@ void ThermalGovernor::runLoop() {
 
         const bool activeThrottling = out.batteryCdev > 0 || out.cpu0Cdev > 0 || out.cpu3Cdev > 0 ||
                                       out.cpu7Cdev > 0 || out.gpuCdev > 0 ||
-                                      out.maxBrightness > 0 || out.wifiLimit > 0 ||
-                                      out.tempState > 0;
+                                      out.displayFpsCdev > 0 || out.maxBrightness > 0 ||
+                                      out.wifiLimit > 0 || out.tempState > 0;
         const int timeoutMs = (screenOn != 0 || usbOn != 0 || activeThrottling) ? 2000 : 30000;
 
-        pollfd pfd{wakeFd_, POLLIN, 0};
-        const int rc = poll(&pfd, 1, timeoutMs);
-        if (rc > 0 && (pfd.revents & POLLIN)) {
+        pollfd pfds[2]{};
+        nfds_t count = 0;
+        pfds[count++] = {wakeFd_, POLLIN, 0};
+        const int inotifyIdx = (inotifyFd_ >= 0) ? static_cast<int>(count) : -1;
+        if (inotifyFd_ >= 0) {
+            pfds[count++] = {inotifyFd_, POLLIN, 0};
+        }
+        const int rc = poll(pfds, count, timeoutMs);
+        if (rc > 0 && (pfds[0].revents & POLLIN)) {
             break;
+        }
+        if (inotifyIdx >= 0 && rc > 0 && (pfds[inotifyIdx].revents & POLLIN)) {
+            char drain[256];
+            while (read(inotifyFd_, drain, sizeof(drain)) > 0) {
+            }
         }
     }
 }

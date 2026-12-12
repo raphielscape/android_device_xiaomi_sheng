@@ -2,7 +2,9 @@
 
 #include "ThermalService.h"
 
+#include <android-base/file.h>
 #include <android-base/logging.h>
+#include <sstream>
 
 namespace aidl::android::hardware::thermal::implementation {
 
@@ -77,6 +79,7 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
         return;
     }
     governor_.init(core_.discoveredZones(), core_.discoveredCdevs());
+    core_.refreshSkinInitial();
     (void)governor_.start([this](int64_t skinMc) {
         const int skinTzn = core_.skinZoneId();
         if (skinTzn >= 0) {
@@ -308,6 +311,50 @@ ndk::ScopedAStatus ThermalService::forecastSkinTemperature(int32_t in_forecastSe
     (void)_aidl_return;
     return ndk::ScopedAStatus::fromExceptionCodeWithMessage(
         EX_UNSUPPORTED_OPERATION, "Skin temperature forecast uses framework regression");
+}
+
+binder_status_t ThermalService::dump(int fd, const char** args, uint32_t numArgs) {
+    (void)args;
+    (void)numArgs;
+    std::ostringstream oss;
+    oss << "=== sheng ThermalHAL (AIDL V3) ===\n";
+    oss << "initialized: " << (core_.isInitialized() ? "true" : "false") << "\n";
+
+    std::vector<::sheng::thermal::SensorState> temps;
+    if (core_.readTemperatures(temps, false, ::sheng::thermal::SensorKind::CPU)) {
+        oss << "Sensors (" << temps.size() << "):\n";
+        for (const auto& s : temps) {
+            oss << "  " << s.label << " (" << s.zoneName << ", tz" << s.tzn << "): "
+                << s.value << " sev=" << s.severity << "\n";
+        }
+    }
+
+    const auto gov = governor_.lastOutputs();
+    oss << "Governor:\n"
+        << "  virtual_skin_mC=" << gov.skinMc
+        << " battery_cdev=" << gov.batteryCdev
+        << " cpu0_cdev=" << gov.cpu0Cdev
+        << " cpu3_cdev=" << gov.cpu3Cdev
+        << " cpu7_cdev=" << gov.cpu7Cdev
+        << " gpu_cdev=" << gov.gpuCdev
+        << " fps_cdev=" << gov.displayFpsCdev
+        << " max_brightness=" << gov.maxBrightness
+        << " wifi_limit=" << gov.wifiLimit
+        << " temp_state=" << gov.tempState << "\n";
+
+    std::vector<::sheng::thermal::CoolingDeviceState> cdevs;
+    if (core_.readCoolingDevices(cdevs, false, ::sheng::thermal::CdevKind::CPU)) {
+        oss << "CoolingDevices (" << cdevs.size() << "):\n";
+        for (const auto& c : cdevs) {
+            oss << "  cooling_device" << c.cdevn << " (" << c.name << "): " << c.value << "\n";
+        }
+    }
+
+    const std::string text = oss.str();
+    if (!::android::base::WriteStringToFd(text, fd)) {
+        return STATUS_FAILED_TRANSACTION;
+    }
+    return STATUS_OK;
 }
 
 void ThermalService::notifyThermal(const ::sheng::thermal::SensorState& s) {

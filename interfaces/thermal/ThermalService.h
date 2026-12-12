@@ -59,6 +59,8 @@ class ThermalService final : public BnThermal {
     ndk::ScopedAStatus forecastSkinTemperature(int32_t in_forecastSeconds,
                                                float* _aidl_return) override;
 
+    binder_status_t dump(int fd, const char** args, uint32_t numArgs) override;
+
   private:
     void notifyThermal(const ::sheng::thermal::SensorState& s);
     void notifyCooling(const ::sheng::thermal::CoolingDeviceState& c);

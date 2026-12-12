@@ -307,16 +307,36 @@ void testThermalGovernor() {
     assert(o3.batteryCdev == 16);
     writeFile(root / "thermal_zone57/temp", "34100");
 
-    // Heat further to 52 C -> skin > 51 C: backlight capped (160), cpu0 capped, temp_state=112300001
+    // Heat further to 52 C -> skin > 51 C: backlight capped (160), cpu0 capped, display-fps=3 (120 Hz)
     writeFile(root / "thermal_zone51/temp", "52000");
     GovernorOutputs o4 = gov.stepOnce();
-    assert(o4.cpu0Cdev > 0 && o4.maxBrightness == 160 && o4.tempState == 112300001);
+    assert(o4.cpu0Cdev > 0 && o4.displayFpsCdev == 3 && o4.maxBrightness == 160 &&
+           o4.tempState == 112300001);
+
+    // Extreme heat 55 C -> skin > 53 C: display-fps=8 (60 Hz)
+    writeFile(root / "thermal_zone51/temp", "55000");
+    GovernorOutputs o4b = gov.stepOnce();
+    assert(o4b.displayFpsCdev == 8 && o4b.tempState == 112520001);
+
+    // Charger thermistor spike (charger_therm0 >= 58 C) forces max battery cdev 16
+    writeFile(root / "thermal_zone51/temp", "34000");
+    writeFile(root / "thermal_zone56/temp", "58500");
+    GovernorOutputs o4c = gov.stepOnce();
+    assert(o4c.batteryCdev == 16);
+    writeFile(root / "thermal_zone56/temp", "37078");
 
     // Cool down to 28 C -> all cooling levels release cleanly to 0
     writeFile(root / "thermal_zone51/temp", "28000");
     GovernorOutputs o5 = gov.stepOnce();
     assert(o5.batteryCdev == 0 && o5.cpu0Cdev == 0 && o5.cpu3Cdev == 0 && o5.cpu7Cdev == 0 &&
-           o5.gpuCdev == 0 && o5.maxBrightness == 0 && o5.wifiLimit == 0 && o5.tempState == 0);
+           o5.gpuCdev == 0 && o5.displayFpsCdev == 0 && o5.maxBrightness == 0 &&
+           o5.wifiLimit == 0 && o5.tempState == 0);
+
+    // Offset-compensated dual-trip anti-storm: raw=38300 while virtual=37520 -> trip1 > raw (38800+)
+    writeFile(root / "thermal_zone51/temp", "38300");
+    core.refreshSkinInitial();
+    core.onTripEvent(51, 1, [&](const SensorState&) {});
+    assert(std::stoll(readFile(root / "thermal_zone51/trip_point_1_temp")) > 38300);
 
     // Low battery BCL (SOC <= 5%) caps CPU3 & CPU7, clears at >= 6%
     writeFile(root / "battery_capacity", "5");

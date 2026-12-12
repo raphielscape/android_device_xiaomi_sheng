@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -24,6 +25,7 @@ struct GovernorStepState {
     size_t cpu3Level = 0;
     size_t cpu7Level = 0;
     size_t gpuLevel = 0;
+    size_t displayFpsLevel = 0;
     size_t backlightLevel = 0;
     size_t wifiLevel = 0;
     size_t tempStateSkinLevel = 0;
@@ -38,6 +40,7 @@ struct GovernorOutputs {
     int64_t cpu3Cdev = 0;
     int64_t cpu7Cdev = 0;
     int64_t gpuCdev = 0;
+    int64_t displayFpsCdev = 0;
     int64_t maxBrightness = 0;  // 0 = uncapped
     int64_t wifiLimit = 0;
     int64_t tempState = 0;
@@ -60,6 +63,7 @@ class ThermalGovernor {
 
     bool computeVirtualSkinMc(int64_t& outSkinMc) const;
     GovernorOutputs stepOnce();
+    GovernorOutputs lastOutputs() const;
 
     bool start(SkinUpdateCb onSkinUpdate = nullptr);
     void stop();
@@ -102,6 +106,7 @@ class ThermalGovernor {
     CdevHandle cdevCpu3_;
     CdevHandle cdevCpu7_;
     CdevHandle cdevGpu_;
+    CdevHandle cdevDisplayFps_;
 
     // Dynamic OPP tables for policy0 / policy3 / policy7
     std::vector<int64_t> freqs0_;
@@ -115,6 +120,9 @@ class ThermalGovernor {
     int64_t lastBoardTemp_ = INT64_MIN;
 
     int wakeFd_ = -1;
+    int inotifyFd_ = -1;
+    mutable std::mutex stateMutex_;
+    GovernorOutputs lastOutputs_;
     std::atomic<bool> stopping_{false};
     std::thread worker_;
     SkinUpdateCb onSkinUpdate_;

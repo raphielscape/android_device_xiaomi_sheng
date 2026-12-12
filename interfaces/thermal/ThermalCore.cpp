@@ -325,6 +325,21 @@ bool ThermalCore::hasCoolingKind(CdevKind kind) const {
     return false;
 }
 
+bool ThermalCore::readRawZoneTemp(int tzn, float scale, float& outValue) const {
+    std::string line;
+    const std::string path =
+        sysfsRoot_ + "/thermal_zone" + std::to_string(tzn) + "/temp";
+    if (!readTrimmedLine(path, line)) {
+        return false;
+    }
+    int64_t raw = 0;
+    if (!parseInt64(line, raw)) {
+        return false;
+    }
+    outValue = static_cast<float>(raw) / scale;
+    return true;
+}
+
 bool ThermalCore::readZoneTemp(const SensorState& s, float& outValue) const {
     if (s.kind == SensorKind::SKIN && virtualSkinFn_) {
         int64_t virtualMc = 0;
@@ -333,18 +348,27 @@ bool ThermalCore::readZoneTemp(const SensorState& s, float& outValue) const {
             return true;
         }
     }
-    std::string line;
-    const std::string path =
-        sysfsRoot_ + "/thermal_zone" + std::to_string(s.tzn) + "/temp";
-    if (!readTrimmedLine(path, line)) {
-        return false;
+    return readRawZoneTemp(s.tzn, s.scale, outValue);
+}
+
+void ThermalCore::refreshSkinInitial() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!initialized_ || skinTzn_ < 0) {
+        return;
     }
-    int64_t raw = 0;
-    if (!parseInt64(line, raw)) {
-        return false;
+    auto it = tznToIndex_.find(skinTzn_);
+    if (it == tznToIndex_.end()) {
+        return;
     }
-    outValue = static_cast<float>(raw) / s.scale;
-    return true;
+    SensorState& s = sensors_[it->second];
+    float val = 0.0f;
+    if (readZoneTemp(s, val)) {
+        s.value = val;
+        s.severity = estimateSeverity(s, val);
+    }
+    if (!s.noTripSet) {
+        armDualTrips(s);
+    }
 }
 
 bool ThermalCore::readCdevValue(int cdevn, int64_t& outValue) const {
@@ -392,7 +416,29 @@ DualTripTargets ThermalCore::computeDualTrips(const SensorState& s, int32_t seve
 }
 
 void ThermalCore::armDualTrips(const SensorState& s) const {
-    const DualTripTargets targets = computeDualTrips(s, s.severity);
+    DualTripTargets targets = computeDualTrips(s, s.severity);
+    if (s.kind == SensorKind::SKIN && virtualSkinFn_) {
+        float rawC = 0.0f;
+        int64_t virtualMc = 0;
+        if (readRawZoneTemp(s.tzn, s.scale, rawC) && virtualSkinFn_(virtualMc)) {
+            const int64_t rawMc = static_cast<int64_t>(std::llround(rawC * s.scale));
+            const int64_t offsetMc = rawMc - virtualMc;
+            if (targets.trip1UpMc < kDisableTripTempMc) {
+                int64_t adjUp = targets.trip1UpMc + offsetMc;
+                if (adjUp <= rawMc) {
+                    adjUp = rawMc + 500;
+                }
+                targets.trip1UpMc = std::clamp<int64_t>(adjUp, -40000, kDisableTripTempMc);
+            }
+            if (targets.trip0DownMc < kDisableTripTempMc) {
+                int64_t adjDown = targets.trip0DownMc + offsetMc;
+                if (adjDown - kKernelTripHystMc >= rawMc) {
+                    adjDown = rawMc - 500;
+                }
+                targets.trip0DownMc = std::clamp<int64_t>(adjDown, -40000, kDisableTripTempMc);
+            }
+        }
+    }
     const std::string base = sysfsRoot_ + "/thermal_zone" + std::to_string(s.tzn);
     (void)writeStringToFile(base + "/trip_point_0_temp", std::to_string(targets.trip0DownMc));
     (void)writeStringToFile(base + "/trip_point_1_temp", std::to_string(targets.trip1UpMc));
@@ -499,6 +545,9 @@ void ThermalCore::onTripEvent(int tzn, int tripId, const SensorNotifyFn& onThrot
         if (applyTempAndUpdateSeverity(s, val, nullptr)) {
             snapshot = s;
             notify = true;
+        } else if (!s.noTripSet) {
+            // Re-arm offset-compensated trips if raw zone crossed while virtual skin did not.
+            armDualTrips(s);
         }
     }
     if (notify && onThrottle) {
