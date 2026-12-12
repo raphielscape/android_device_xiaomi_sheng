@@ -48,7 +48,7 @@ final class PenGattSession extends BluetoothGattCallback {
     private byte[] localAddress, response;
     private boolean closed, owned, awake, rateHeld, initialized, ready, resuming, pausing, needsResume;
     private boolean writeDone;
-    private boolean buttonSubscribed, ambiguousButtons, featurePending;
+    private boolean ambiguousPressure, buttonSubscribed, ambiguousButtons, featurePending;
     private boolean pointerRequested;
     private Boolean pointerSent;
     private int attemptedSensitivity = -1, attemptedVibration = -1;
@@ -550,15 +550,32 @@ final class PenGattSession extends BluetoothGattCallback {
     }
     private void nextReference() {
         if (references.isEmpty()) {
-            if (pressure == null) { close("Exact pressure input report missing"); return; }
-            subscribe(pressure, this::subscribeButtons); return;
+            if (pressure != null && !ambiguousPressure) {
+                subscribe(pressure, this::subscribeButtons);
+            } else if (model == PenModel.FOCUS) {
+                // Keep the NVT session and any verified button report. The
+                // native service independently verifies pressure via hidraw.
+                pressure = null;
+                Log.w(ShengStylusApplication.TAG, "Skipping pressure subscription: "
+                        + (ambiguousPressure ? "ambiguous" : "missing") + " report 5");
+                subscribeButtons();
+            } else {
+                close("Exact pressure input report missing");
+            }
+            return;
         }
         BluetoothGattDescriptor reference = references.remove();
         begin("descriptor-read", reference, value -> {
             if (value.length != 2) { close("Invalid report reference"); return; }
             if (value[0] == 5 && value[1] == 1) {
-                if (pressure != null) { close("Ambiguous report 5"); return; }
-                pressure = reference.getCharacteristic();
+                if (pressure == null) {
+                    pressure = reference.getCharacteristic();
+                } else if (model == PenModel.FOCUS) {
+                    ambiguousPressure = true;
+                } else {
+                    close("Ambiguous report 5");
+                    return;
+                }
             } else if (value[0] == 2 && value[1] == 1) {
                 if (buttonReport != null) ambiguousButtons = true;
                 buttonReport = reference.getCharacteristic();

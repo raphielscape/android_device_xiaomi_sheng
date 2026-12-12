@@ -5,12 +5,10 @@
 This tests asynchronous ownership/ordering, not Android framework behavior,
 SELinux, radio transport, input journal persistence, or physical handwriting.
 """
-from datetime import datetime, timezone
 import argparse
-import hashlib
-import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 
@@ -20,10 +18,13 @@ parser.add_argument('--power-lifecycle', action='store_true', default=True,
 args = parser.parse_args()
 
 SOURCE = Path(__file__).resolve().parents[1]/'interfaces/input/stylus'
-ROM = Path(os.environ.get('SHENG_ROM_ROOT', '/root/sheng-lineage/lineage-24.0'))
-ROOT = SOURCE.parents[5]/'reports/device/20261114-stylus-service'
-ROOT.mkdir(parents=True, exist_ok=True)
-WORK = Path(tempfile.mkdtemp(prefix='actor-test-', dir=ROOT))
+rom = os.environ.get('SHENG_ROM_ROOT')
+jdk_bin = Path(rom)/'prebuilts/jdk/jdk21/linux-x86/bin' if rom else None
+jdk_path = str(jdk_bin) if jdk_bin else None
+javac = shutil.which('javac', path=jdk_path)
+java = shutil.which('java', path=jdk_path)
+if not javac or not java:
+    parser.error(f'java and javac are required in {jdk_bin or "PATH"}')
 os.environ.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
 fixtures = {
 'org/lineageos/sheng/stylus/PenChargingMonitor.java': '''package org.lineageos.sheng.stylus;
@@ -301,6 +302,37 @@ public class PenActorTest {
   check(r.count(0x52)==0&&r.count(0x61)==0,"ordinary does not receive Pro active/screen commands");
   check(r.pen.gatt.trace.contains("pressure-ccc")&&r.inputs.guards>0&&r.inputs.proGuards==0,"ordinary subscribes measured report 5 and guards its own companion input");
  }
+ static void pressureReferenceFallback(){for(boolean ordinary:new boolean[]{true,false}){
+  for(boolean duplicate:new boolean[]{false,true}){
+   Run r=new Run();
+   if(ordinary){r.pen.name="Xiaomi Focus Pen";r.pen.pnp=new byte[]{1,34,0,(byte)0x80,0x4d,1,0};}
+   r.start();BluetoothGatt g=r.pen.gatt;BluetoothGattService hid=g.getService(BluetoothGatt.sig("1812"));
+   if(duplicate){
+    for(int i=0;i<2;i++){
+     BluetoothGattCharacteristic extra=new BluetoothGattCharacteristic(BluetoothGatt.sig("2a4d"),new byte[14]);
+     new BluetoothGattDescriptor(BluetoothGatt.sig("2908"),extra,new byte[]{5,1});
+     new BluetoothGattDescriptor(BluetoothGatt.sig("2902"),extra,new byte[]{0,0});
+     hid.add(extra);
+    }
+   }else{hid.all.remove(g.pressure);}
+   r.run(4000);
+   String label=(ordinary?"standard":"Pro")+(duplicate?" with ambiguous report 5":" with missing report 5");
+   if(ordinary){
+    PenShortcutController shortcuts=PenShortcutController.latest;
+    check(r.finished==0&&r.nativeControl.owned&&r.nativeControl.ready==1,label+" keeps the NVT session ready");
+    check(g.trace.contains("button-ccc")&&shortcuts.available,label+" still subscribes to report 2");
+    check(g.subscriptions.size()==2&&!g.trace.contains("pressure-ccc"),label+" writes only the reply and button CCCDs");
+    int reports=shortcuts.reports;
+    r.session.onCharacteristicChanged(g,g.buttons,new byte[]{0x6e});r.h.advance(0);
+    check(shortcuts.reports==reports+1,label+" still dispatches shortcuts");
+    r.session.close("test finished");
+    check(r.finished==1&&r.nativeControl.releases==1&&r.displays.display.rate==144,label+" releases its leases on close");
+   }else{
+    check(r.finished==1&&!r.nativeControl.owned&&r.nativeControl.releases==1,label+" closes and releases the controller");
+    check(g.subscriptions.size()==1,label+" subscribes only to the MIPP reply");
+   }
+  }
+ }}
  static void nativePauseRecovery(){for(boolean ordinary:new boolean[]{true,false}){
   Run r=new Run();if(ordinary){r.pen.name="Xiaomi Focus Pen";r.pen.pnp=new byte[]{1,34,0,(byte)0x80,0x4d,1,0};}r.start();r.run(4000);
   PenShortcutController shortcuts=PenShortcutController.latest;
@@ -459,7 +491,7 @@ public class PenActorTest {
    check(r.finished==1 && r.nativeControl.releases==1 && r.inputs.restores==1,"stress cleanup releases one native/input lease, seed="+seed);
   }
  }
-public static void main(String[] args)throws Exception{dockWake();failures();ordinary();nativePauseRecovery();deferredActive();delayedGuardOff();if(args.length>0){screenOffWake();setupOffWake();initialScreenAckOff();dockedScreenWake();statusAckReordered();ordinaryWake();screenWriteTimeout();}cleanupFailures();activeStateOrder();unavailableDock();displayConstraintLoss();transitionStress();PenApplicationTest.run();System.out.println("PASS actor_checks="+checks+" hardware_tested=false input_journal_tested=false");}
+public static void main(String[] args)throws Exception{dockWake();failures();ordinary();pressureReferenceFallback();nativePauseRecovery();deferredActive();delayedGuardOff();if(args.length>0){screenOffWake();setupOffWake();initialScreenAckOff();dockedScreenWake();statusAckReordered();ordinaryWake();screenWriteTimeout();}cleanupFailures();activeStateOrder();unavailableDock();displayConstraintLoss();transitionStress();PenApplicationTest.run();System.out.println("PASS actor_checks="+checks+" hardware_tested=false input_journal_tested=false");}
 }
 ''',
 'org/lineageos/sheng/stylus/PenApplicationTest.java': '''package org.lineageos.sheng.stylus;
@@ -522,12 +554,6 @@ public class PenApplicationTest {
 }
 '''
 }
-sources = []
-for relative, body in fixtures.items():
-    path = WORK/'fixtures'/relative
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(body, encoding='utf-8')
-    sources.append(path)
 actual = [SOURCE/'app/org/lineageos/sheng/stylus/PenGattSession.java',
           SOURCE/'app/org/lineageos/sheng/stylus/ShengStylusApplication.java',
           SOURCE/'src/org/lineageos/sheng/stylus/PenModel.java',
@@ -536,29 +562,18 @@ actual = [SOURCE/'app/org/lineageos/sheng/stylus/PenGattSession.java',
           SOURCE/'src/org/lineageos/sheng/stylus/PenFeatureCommands.java',
           SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java',
           SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/PenDockPeer.java']
-jdk = ROM/'prebuilts/jdk/jdk21/linux-x86/bin'
-compile_result = subprocess.run([jdk/'javac', '-encoding', 'UTF-8', '-d', WORK/'classes', *sources, *actual],
-                                text=True, capture_output=True)
-receipt = dict(date_utc=datetime.now(timezone.utc).isoformat(), kind='actual-actor-deterministic-host-harness',
-               power_lifecycle_suite=args.power_lifecycle,
-               application_reconnect_suite=True,
-               cleanup_failure_suite=True,
-               active_state_order_suite=True,
-               dock_display_loss_suite=True,
-               transition_stress_seeds=12,
-               transition_stress_ticks_per_seed=500,
-               actual_source_sha256={str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in actual},
-               compiled=compile_result.returncode==0, compile_stdout=compile_result.stdout,
-               compile_stderr=compile_result.stderr, hardware_tested=False,
-               android_framework_tested=False, input_journal_tested=False, policy_tested=False)
-if compile_result.returncode == 0:
-    result = subprocess.run([jdk/'java', '-cp', WORK/'classes', 'org.lineageos.sheng.stylus.PenActorTest',
-                             *(['--power-lifecycle'] if args.power_lifecycle else [])],
-                            text=True, capture_output=True)
-    receipt.update(passed=result.returncode==0, stdout=result.stdout, stderr=result.stderr, exit_code=result.returncode)
-else:
-    receipt.update(passed=False, exit_code=compile_result.returncode)
-(WORK/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
-print(str(WORK))
-print(json.dumps(receipt, indent=2))
-raise SystemExit(0 if receipt['passed'] else 1)
+with tempfile.TemporaryDirectory(prefix='sheng-actor-') as workdir:
+    work = Path(workdir)
+    sources = []
+    for relative, body in fixtures.items():
+        path = work/'fixtures'/relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding='utf-8')
+        sources.append(path)
+    classes = work/'classes'
+    compiled = subprocess.run([javac, '-encoding', 'UTF-8', '-d', classes, *sources, *actual])
+    if compiled.returncode:
+        raise SystemExit(compiled.returncode)
+    result = subprocess.run([java, '-cp', classes, 'org.lineageos.sheng.stylus.PenActorTest',
+                             *(['--power-lifecycle'] if args.power_lifecycle else [])])
+    raise SystemExit(result.returncode)

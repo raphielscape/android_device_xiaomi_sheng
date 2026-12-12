@@ -7,6 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 workspace = Path(__file__).resolve().parents[4]
 parser = argparse.ArgumentParser()
@@ -38,10 +40,11 @@ def latest_verified(pattern, hash_key):
     _, path, value = max(candidates, key=lambda item: item[0])
     return str(path.relative_to(workspace)), value
 
-actor_path, actor = latest_verified('actor-test-*', 'actual_source_sha256')
 input_path, inputs = latest_verified('input-lease-test-*', 'actual_source_sha256')
 java_path, java = latest_verified('java-compilation-*', 'source_sha256')
-actor_checks = int(re.search(r'actor_checks=(\d+)', actor['stdout'])[1])
+actor = subprocess.run([sys.executable, Path(__file__).with_name('test_sheng_stylus_actor.py'), '--power-lifecycle'],
+                       check=True, text=True, stdout=subprocess.PIPE)
+actor_checks = int(re.search(r'^PASS actor_checks=(\d+)\b', actor.stdout, re.M)[1])
 input_checks = int(re.search(r'input_lease_checks=(\d+)', inputs['stdout'])[1])
 sync = json.loads((guard_path.parent/'stylus-source-sync.json').read_text())
 pending_sync = [name for name, value in sync['files'].items()
@@ -101,6 +104,7 @@ progress = (f'Actor {actor_checks} and input journal {input_checks} checks match
             f'normal {phase} phase '+('passed' if phase_passed else 'ended without qualification' if terminal else 'active')+
             '; '+('source resync required' if pending_sync else 'stylus source-sync hashes match')+
             '; '+('APK/ELF/VINTF/policy artifacts verified' if artifacts else 'frozen artifacts still require qualification'))
+state.pop('pen_service_actor_test', None)
 state.update(date_utc=datetime.now(timezone.utc).isoformat(), goal_complete=False,
     session_id=None if args.terminal_collected else args.session_id,
     ninja_pid=None,
@@ -136,9 +140,8 @@ state.update(date_utc=datetime.now(timezone.utc).isoformat(), goal_complete=Fals
     pen_service_artifact_verifier_prepared='device/xiaomi/sheng/tools/verify_sheng_stylus_modules.py',
     pen_service_live_driver_review='reports/device/20261114-stylus-service/live-driver-read-review/receipt.json',
     pen_service_init_gentle_kill_wait_ms=200,
-    pen_service_actor_test=actor_path,
     pen_service_actor_checks=actor_checks, pen_service_actor_host_test_passed=True,
-    pen_service_power_lifecycle_host_test_passed=actor.get('power_lifecycle_suite', False),
+    pen_service_power_lifecycle_host_test_passed=True,
     pen_service_power_lifecycle_device_tested=False,
     pen_service_input_lease_test=input_path,
     pen_service_input_lease_checks=input_checks, pen_service_input_lease_host_test_passed=True,
