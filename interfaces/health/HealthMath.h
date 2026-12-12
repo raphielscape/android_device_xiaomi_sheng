@@ -24,9 +24,12 @@ inline int32_t effectiveFullChargeUah(int32_t fullChargeUah, int32_t designFullC
     return std::max(fullChargeUah, designFullChargeUah);
 }
 
-// Stateless, idempotent normalizer for Xiaomi dual-gauge qti_battery_charger
+// Stateless normalizer for Xiaomi dual-gauge qti_battery_charger
 // charge_counter readings (reported in mAh while charge_full is in uAh).
 // Both UpdateHealthInfo() and getChargeCounterUah() must call this identically.
+// Apply it exactly once to each raw reading. It is NOT idempotent when
+// capacityPct >= 1: normalize(1, 1000000, 100) == 1000, but a second pass
+// returns 1000000. Only the 0% SOC branch below is idempotent.
 inline int32_t normalizeChargeCounterUah(int32_t raw,
                                          int32_t fullChargeUah,
                                          int32_t capacityPct) {

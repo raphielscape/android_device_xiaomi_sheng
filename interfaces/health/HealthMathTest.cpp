@@ -112,6 +112,19 @@ int main() {
         assert(normalizeCurrentMicroamps(minInt, BatteryStatusCode::CHARGING) == maxInt);
     }
 
+    {
+        // Non-idempotence for capacityPct >= 1 (documented in HealthMath.h):
+        // each raw reading must be normalized exactly once.
+        const int32_t once = normalizeChargeCounterUah(1, 1000000, 100);
+        assert(once == 1000);
+        assert(normalizeChargeCounterUah(once, 1000000, 100) == 1000000);
+        // The 0% SOC branch is idempotent.
+        const int32_t zero = normalizeChargeCounterUah(1, 1000000, 0);
+        assert(normalizeChargeCounterUah(zero, 1000000, 0) == zero);
+        // Real-device reading: 2837 mAh at 35% of an ~8 Ah pack.
+        assert(normalizeChargeCounterUah(2837, 8000000, 35) == 2837000);
+    }
+
     std::cout << "HealthMathTest passed.\n";
     return 0;
 }
