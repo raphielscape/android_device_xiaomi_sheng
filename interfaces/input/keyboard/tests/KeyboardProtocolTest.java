@@ -72,6 +72,18 @@ public final class KeyboardProtocolTest {
         info[5] = 5;
         info[11] = KeyboardProtocol.sum(info,0,11);
         check(KeyboardProtocol.keyboardType(info) == -1);
+        // MCU hello payload (26 bytes): [1, 0, uid16, metadata4, metadata4]. The MCU answers a challenge
+        // only when the selected metadata equals one of its two advertised values.
+        byte[] helloReply = new byte[33];
+        helloReply[5] = 26;
+        for (int i = 24; i < 28; ++i) helloReply[i] = (byte) (0x10 + i);
+        for (int i = 28; i < 32; ++i) helloReply[i] = (byte) (0x40 + i);
+        check(KeyboardProtocol.metadataAdvertised(helloReply, Arrays.copyOfRange(helloReply, 24, 28)));
+        check(KeyboardProtocol.metadataAdvertised(helloReply, Arrays.copyOfRange(helloReply, 28, 32)));
+        check(!KeyboardProtocol.metadataAdvertised(helloReply, new byte[4]));
+        check(!KeyboardProtocol.metadataAdvertised(helloReply, new byte[3]));
+        check(!KeyboardProtocol.metadataAdvertised(helloReply, null));
+        check(!KeyboardProtocol.metadataAdvertised(new byte[31], new byte[4]));
         System.out.println("PASS " + checks + " keyboard wire checks");
     }
 }

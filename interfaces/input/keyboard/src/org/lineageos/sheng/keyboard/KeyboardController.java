@@ -308,6 +308,7 @@ final class KeyboardController implements KeyboardHal.Listener {
             byte[] selected = auth.choose(uid, Arrays.copyOfRange(hello, 24, 28), Arrays.copyOfRange(hello, 28, 32));
             if (!current(epoch)) return;
             if (selected == null || selected.length != 4) throw new Exception("Original key selection failed");
+            if (!KeyboardProtocol.metadataAdvertised(hello, selected)) throw new Exception("Selected key was not advertised");
             stage = "challenge-generation";
             byte[] challenge = auth.challenge();
             if (challenge == null || challenge.length != 16) throw new Exception("Original challenge unavailable");

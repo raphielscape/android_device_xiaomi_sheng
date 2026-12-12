@@ -78,6 +78,17 @@ final class KeyboardProtocol {
         return packet(0x4f, 0x31, KEYBOARD, AUTH_TOKEN, token);
     }
 
+    /**
+     * The MCU hello reply carries two 4-byte key metadata values at frame offsets 24 and 28. The
+     * MCU answers a challenge only when the selected metadata equals one of them, and stays silent
+     * otherwise, so the caller would wait out the whole request timeout.
+     */
+    static boolean metadataAdvertised(byte[] hello, byte[] selected) {
+        if (hello == null || selected == null || hello.length < 32 || selected.length != 4) return false;
+        return Arrays.equals(selected, Arrays.copyOfRange(hello, 24, 28))
+                || Arrays.equals(selected, Arrays.copyOfRange(hello, 28, 32));
+    }
+
     static boolean validReply(byte[] reply) {
         if (reply.length < 7) return false;
         int report = reply[0] & 0xff, protocol = reply[1] & 0xff;
