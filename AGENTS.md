@@ -1,4 +1,4 @@
-# Sheng workflow
+# Project workflow
 
 - Development builds only. Leave the current AVB signing configuration unchanged; do not propose alternate bootloader keys for this Xiaomi device.
 
