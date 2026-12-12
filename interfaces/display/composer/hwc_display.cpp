@@ -1448,6 +1448,14 @@ HWC2::Error HWCDisplay::SetActiveConfig(hwc2_config_t config) {
   hwc2_config_t current_config = 0;
   GetActiveConfig(&current_config);
   if (current_config == config) {
+    if (pending_first_commit_config_) {
+      // The latest request names the config that is already active. Cancel the
+      // deferred request, or the first commit would apply the stale one.
+      pending_first_commit_config_ = false;
+      DisplayConfigVariableInfo current_info = {};
+      GetDisplayAttributesForConfig(INT(config), &current_info);
+      active_refresh_rate_ = current_info.fps;
+    }
     return HWC2::Error::None;
   }
 
