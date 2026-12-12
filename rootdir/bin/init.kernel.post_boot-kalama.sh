@@ -104,10 +104,11 @@ fi
 echo 0 > /sys/devices/system/cpu/cpu0/core_ctl/enable
 
 # Setting b.L scheduler parameters
-echo 55 75 > /proc/sys/walt/sched_downmigrate
-echo 65 85 > /proc/sys/walt/sched_upmigrate
-echo 65 > /proc/sys/walt/sched_group_downmigrate
-echo 80 > /proc/sys/walt/sched_group_upmigrate
+# Write upmigrate before downmigrate so raising thresholds never hits -EINVAL.
+echo 95 95 > /proc/sys/walt/sched_upmigrate
+echo 85 85 > /proc/sys/walt/sched_downmigrate
+echo 100 > /proc/sys/walt/sched_group_upmigrate
+echo 85 > /proc/sys/walt/sched_group_downmigrate
 echo 1 > /proc/sys/walt/sched_walt_rotate_big_tasks
 echo 400000000 > /proc/sys/walt/sched_coloc_downmigrate_ns
 echo 16000000 16000000 16000000 16000000 16000000 16000000 16000000 5000000 > /proc/sys/walt/sched_coloc_busy_hyst_cpu_ns
@@ -127,8 +128,10 @@ silver_early_upmigrate="$((1024 * $silver_fmax / $freq_to_migrate))"
 silver_early_downmigrate="$((((1024 * $silver_fmax) / (((10*$freq_to_migrate) - $silver_fmax) / 10))))"
 sched_upmigrate=`cat /proc/sys/walt/sched_upmigrate`
 sched_downmigrate=`cat /proc/sys/walt/sched_downmigrate`
-sched_upmigrate=${sched_upmigrate:0:2}
-sched_downmigrate=${sched_downmigrate:0:2}
+set -- $sched_upmigrate
+sched_upmigrate=$1
+set -- $sched_downmigrate
+sched_downmigrate=$1
 gold_early_upmigrate="$((1024 * 100 / $sched_upmigrate))"
 gold_early_downmigrate="$((1024 * 100 / $sched_downmigrate))"
 echo $silver_early_downmigrate $gold_early_downmigrate > /proc/sys/walt/sched_early_downmigrate
@@ -157,7 +160,7 @@ if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
 else
 	echo 1267200 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_freq
 fi
-echo 556800 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+echo 307200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
 echo 1 > /sys/devices/system/cpu/cpufreq/policy0/walt/pl
 
 # configure input boost settings
@@ -177,7 +180,7 @@ if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
 else
 	echo 1555200 > /sys/devices/system/cpu/cpufreq/policy3/walt/hispeed_freq
 fi
-echo 537600 > /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq
+echo 499200 > /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq
 echo 1 > /sys/devices/system/cpu/cpufreq/policy3/walt/pl
 
 # configure governor settings for gold+ cluster
@@ -189,7 +192,7 @@ if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
 else
 	echo 1728000 > /sys/devices/system/cpu/cpufreq/policy7/walt/hispeed_freq
 fi
-echo 748800 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
+echo 595200 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
 echo 1 > /sys/devices/system/cpu/cpufreq/policy7/walt/pl
 
 # configure bus-dcvs
