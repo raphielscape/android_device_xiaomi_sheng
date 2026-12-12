@@ -97,7 +97,7 @@ final class PenChargingMonitor {
     private void sample() {
         worker.removeCallbacks(poll);
         ChargeStatus value = PenChargingState.read();
-        String name = readModelName(value);
+        String name = value.docked() ? readModelName(value) : displayedName;
         main.post(() -> {
             try { publish(value, name); }
             catch (RuntimeException error) { Log.e("ShengPenCharge", "Charging feedback unavailable", error); }
