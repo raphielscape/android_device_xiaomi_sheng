@@ -9,13 +9,3 @@ cc_binary {
     shared_libs: ["libbase", "liblog", "libhardware", "libbinder_ndk", "android.hardware.light-V2-ndk"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
-
-android_app {
-    name: "ShengIndicatorSettings",
-    srcs: ["settings/src/**/*.java"],
-    manifest: "settings/AndroidManifest.xml",
-    resource_dirs: ["settings/res"],
-    certificate: "platform",
-    platform_apis: true,
-    system_ext_specific: true,
-}

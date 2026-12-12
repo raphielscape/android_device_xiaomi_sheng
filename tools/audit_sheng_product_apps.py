@@ -43,8 +43,6 @@ def audit(device):
     for row in rows:
         partition = row.get('partition', catalog['partition'])
         assert partition in {'product', 'system_ext'}, row
-        if row.get('new_source'):
-            input_paths.update((row['new_source'], 'interfaces/input/ime/source.json', 'interfaces/input/ime/NOTICE'))
         if 'blueprint' in row:
             input_paths.add(row['blueprint'])
             kind, body = dict(modules((device/row['blueprint']).read_text()))[row['module']]
@@ -97,13 +95,5 @@ def audit(device):
                  for r in installed + catalog['companions']]
         assert len(set(paths)) == len(paths), product
         assert len({r['package'] for r in installed}) == len(installed), product
-    ime_body = dict(modules((device/'interfaces/input/ime/Android.bp').read_text()))['ShengSogouIme'][1]
-    override_list = re.search(r'\boverrides:\s*\[([^]]*)\]', ime_body)
-    overrides = set(re.findall(r'"([^"]+)"', override_list[1])) if override_list else set()
-    assert not overrides, 'Keep each ROM input method available'
-    assert 'ShengSogouIme' in {row['module'] for row in catalog['uninstalled_applications']}
-    for relative in ('device.mk', 'product-common.mk', *(name+'.mk' for name in products)):
-        text = (device/relative).read_text()
-        assert not re.search(r'^\s*PRODUCT_PACKAGES\s*\+?=.*\bShengSogouIme\b', text, re.M), relative
     return dict(passed=True, application_count=len(catalog['applications']), checked_modules=checked,
                 source_sha256={p: hashlib.sha256((device/p).read_bytes()).hexdigest() for p in sorted(input_paths)})

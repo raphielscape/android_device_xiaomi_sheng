@@ -23,7 +23,6 @@ ro.vendor.audio.soundtrigger=sva
 
 # Camera
 ro.vendor.camera.interpolation.mialgo.support=true
-ro.camerax.extensions.enabled=true
 
 # Display
 # Stock sheng sensor and camera coordinates use the panel mounted at 270 degrees.
@@ -63,7 +62,6 @@ ro.vendor.whitepoint_calibration_enable=false
 ro.vendor.xiaomi.bl.poll=true
 sys.displayfeature.entry.enable=true
 sys.displayfeature_hidl=true
-vendor.display.disable_stc_dimming=1
 vendor.display.enable_fb_scaling=1
 vendor.display.disable_cwb_idle_fallback=1
 vendor.display.force_tonemapping=1

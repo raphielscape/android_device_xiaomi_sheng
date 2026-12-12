@@ -1,7 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
-# Installed only in userdebug/eng bring-up builds. Keep normal RSA authorization.
-# usbd starts adbd at boot only for the exact persistent value "adb".
-# AdbService.systemReady() mirrors it into ADB_ENABLED; UsbDeviceManager owns
-# runtime function selection (including MTP). Do not race it through sys.usb.config.
-on property:ro.persistent_properties.ready=true
+# Installed only in userdebug/eng builds. Preserves RSA authorization and
+# existing user USB choices while allowing persistent ADB-over-TCP opt-in.
+on property:ro.persistent_properties.ready=true && property:persist.sys.usb.config=""
     setprop persist.sys.usb.config adb
+
+on property:ro.persistent_properties.ready=true && property:persist.sys.usb.config=none
+    setprop persist.sys.usb.config adb
+
+on property:ro.persistent_properties.ready=true && property:persist.debug.sheng.adb_tcp=1
+    setprop service.adb.tcp.port 5555
+
+on property:persist.debug.sheng.adb_tcp=1
+    setprop service.adb.tcp.port 5555
+    restart adbd
+
+on property:persist.debug.sheng.adb_tcp=0
+    setprop service.adb.tcp.port -1
+    restart adbd

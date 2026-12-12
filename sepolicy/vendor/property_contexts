@@ -17,6 +17,6 @@ persist.vendor.sys.pay.fido u:object_r:vendor_payment_security_prop:s0
 persist.vendor.sys.pay.fido2 u:object_r:vendor_payment_security_prop:s0
 persist.vendor.sys.pay.ifaa u:object_r:vendor_payment_security_prop:s0
 
-# NFC
+# Dolby and Touch
 ro.vendor.dolby.dax.version u:object_r:vendor_sheng_dolby_prop:s0 exact string
 persist.vendor.sheng.touch.report_high u:object_r:vendor_sheng_touch_report_high_prop:s0 exact bool

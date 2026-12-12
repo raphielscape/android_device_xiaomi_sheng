@@ -39,7 +39,7 @@ TARGET_2ND_CPU_VARIANT := generic
 
 # Audio
 # The custom product installs the calibrated Harman files through device ETC modules.
-ifeq ($(TARGET_PRODUCT),custom_sheng)
+ifneq ($(filter custom_sheng aospa_sheng,$(TARGET_PRODUCT)),)
 PRODUCT_COPY_FILES := $(filter-out \
     %:$(TARGET_COPY_OUT_ODM)/etc/acdbdata/Forte/Forte_acdb_cal.acdb \
     %:$(TARGET_COPY_OUT_ODM)/etc/audio/misound_res_headphone.bin \
@@ -142,7 +142,9 @@ $(foreach p, $(call to-upper, $(BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST)), \
 
 BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := false
 # PixelOS inherits the Lineage partition sizing policy as well.
+ifneq ($(wildcard vendor/lineage/config/BoardConfigReservedSize.mk),)
 include vendor/lineage/config/BoardConfigReservedSize.mk
+endif
 
 # Platform
 TARGET_BOARD_PLATFORM := kalama
@@ -162,7 +164,11 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # SEPolicy
 include device/qcom/sepolicy_vndr/SEPolicy.mk
+ifneq ($(wildcard device/lineage/sepolicy/libperfmgr/sepolicy.mk),)
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
+else ifneq ($(wildcard hardware/google/pixel-sepolicy/power/libperfmgr/sepolicy.mk),)
+include hardware/google/pixel-sepolicy/power/libperfmgr/sepolicy.mk
+endif
 
 # System properties
 
@@ -249,7 +255,6 @@ ENABLE_VENDOR_RIL_SERVICE := false
 VENDOR_SECURITY_PATCH := 2026-02-01
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
-SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/interfaces/compat/overlay-remounter/sepolicy/system_ext/private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/interfaces/input/touch/sepolicy/system_ext/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/interfaces/input/touch/sepolicy/system_ext/private
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/interfaces/input/touch/sepolicy/vendor

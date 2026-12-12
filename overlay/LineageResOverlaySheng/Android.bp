@@ -6,5 +6,9 @@
 
 runtime_resource_overlay {
     name: "LineageResOverlaySheng",
+    enabled: select(soong_config_variable("sheng", "rom"), {
+        "lineage": true,
+        default: false,
+    }),
     device_specific: true,
 }

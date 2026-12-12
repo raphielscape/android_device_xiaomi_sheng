@@ -28,6 +28,11 @@ cc_library_shared {
 
 cc_binary {
     name: "vendor.lineage.touch-service.sheng",
+    enabled: select(soong_config_variable("sheng", "rom"), {
+        "lineage": true,
+        "pixelos": true,
+        default: false,
+    }),
     vendor: true,
     relative_install_path: "hw",
     srcs: ["hal/HighReportService.cpp"],

@@ -12,7 +12,6 @@ Device apps that call private platform APIs install on `system_ext`. Apps that u
 | Display defaults | `system_ext/priv-app/ShengDisplayDefaults` |
 | Face unlock | `system_ext/priv-app/ShengFaceUnlock` |
 | USB power | `system_ext/app/ShengUsbPower` |
-| Network location | `product/priv-app/ShengMetokNLP` |
 | Screen attention | `product/app/MiAONService` |
 
 Add apps to `configs/product-apps.json`. Use `system_ext_specific: true` for private platform API clients and `product_specific: true` for SDK clients on `product`. Install privilege allowlists under `etc/permissions` and default grants under `etc/default-permissions` on the app's partition. Each ROM keeps its default keyboard and the user's selection.

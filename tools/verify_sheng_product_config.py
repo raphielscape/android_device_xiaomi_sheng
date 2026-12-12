@@ -107,9 +107,6 @@ def main():
             assert expected_modules <= installed
             assert not other_modules & installed
             assert not {app['module'] for app in catalog['uninstalled_applications']} & installed
-            copy = ('device/xiaomi/sheng/interfaces/location/permissions/default-permissions-sheng-location.xml'
-                    ':product/etc/default-permissions/default-permissions-sheng-location.xml')
-            assert copy in values['PRODUCT_COPY_FILES'].split()
             assert before == graph_state(rom), 'A generated build graph changed during configuration inspection'
             assert audit(source) == checked and audit(device) == checked
             receipt['build_source_sha256'] = {relative: sha(rom/relative) for relative in (

@@ -4,6 +4,11 @@ runtime_resource_overlay {
     resource_libs: ["ParanoidSense"],
     resource_dirs: ["res"],
     certificate: "platform",
+    enabled: select(soong_config_variable("sheng", "rom"), {
+        "pixelos": true,
+        "aospa": true,
+        default: false,
+    }),
     // Layout references retain the target package's IDs.
     aaptflags: ["--package-id", "0x80"],
     device_specific: true,

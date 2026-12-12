@@ -282,26 +282,17 @@ PRODUCT_PACKAGES += \
     IPACM_cfg.xml
 
 # Lineage Health
+ifneq ($(wildcard hardware/lineage/interfaces/health/Android.bp),)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
 
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
+endif
 
 # Network
 PRODUCT_PACKAGES += \
     libnetfilter_conntrack \
     libnfnetlink
-
-# Stock Wi-Fi network location provider and device-owned configuration.
-# Keep the standard fused provider and runtime provider discovery unchanged.
-PRODUCT_PACKAGES += \
-    ShengMetokNLP \
-    privapp-permissions-sheng-location \
-    ShengLocationOverlay
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/interfaces/location/sysconfig/sheng-location.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/sheng-location.xml \
-    $(LOCAL_PATH)/interfaces/location/permissions/default-permissions-sheng-location.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions-sheng-location.xml
 
 # Large-screen window compatibility (upstream DeviceConfig bootstrap).
 PRODUCT_COPY_FILES += \
@@ -331,8 +322,10 @@ PRODUCT_PACKAGES += \
     vendor_firmware_mnt_mountpoint
 
 # Power
+ifneq ($(wildcard hardware/lineage/interfaces/power-libperfmgr/Android.bp),)
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr
+endif
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
@@ -416,8 +409,10 @@ PRODUCT_PACKAGES += \
     android.hardware.thermal-service.qti
 
 # Touchscreen
+ifneq ($(wildcard hardware/lineage/interfaces/touch/Android.bp),)
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.sheng
+endif
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
@@ -531,10 +526,6 @@ PRODUCT_COPY_FILES += \
 # Device-specific HALs, input, audio and overlays are populated from the
 # read-only stock extraction during bring-up; see docs/BRINGUP.md.
 
-# Preserve real child mounts when debug overlayfs is recreated by init.
-$(call inherit-product, $(LOCAL_PATH)/interfaces/compat/overlay-remounter/product.mk)
-$(call inherit-product, $(LOCAL_PATH)/interfaces/compat/first-stage-init/product.mk)
-
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/idc/NVTCapacitivePenM80p.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/NVTCapacitivePenM80p.idc \
     $(LOCAL_PATH)/configs/idc/NVTCapacitivePenP81c.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/NVTCapacitivePenP81c.idc \
@@ -545,13 +536,6 @@ PRODUCT_PACKAGES += sheng-touch-report
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/sku_kalama/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml
-
-# Xiaomi apps can require the vendor tablet class as well as Android tablet
-# configuration. Keep this compatibility surface and classpath adapter local.
-PRODUCT_PACKAGES += \
-    sheng-tablet-compat \
-    sheng-tablet-compat-init \
-    sheng-derive-classpath
 
 # Populate missing per-user min/peak refresh settings without replacing choices.
 PRODUCT_PACKAGES += ShengDisplayDefaults

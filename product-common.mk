@@ -5,7 +5,8 @@ PRODUCT_ENFORCE_PRODUCT_PARTITION_INTERFACE := true
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := true
 PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG := false
 
-# Enable USB debugging for the requested tablet bring-up, with RSA authorization.
+# Enable USB debugging (and optional persist.debug.sheng.adb_tcp=1) in
+# userdebug/eng builds while keeping RSA authorization and user USB choices.
 ifneq ($(filter userdebug eng,$(TARGET_BUILD_VARIANT)),)
 PRODUCT_COPY_FILES += \
     device/xiaomi/sheng/rootdir/etc/init.sheng.debug-adb.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.sheng.debug-adb.rc
