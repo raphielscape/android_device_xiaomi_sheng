@@ -14,4 +14,6 @@
          Adaptive sleep remains the framework's default OFF until the user enables it. -->
     <bool name="config_adaptive_sleep_available">true</bool>
     <string name="config_defaultAttentionService" translatable="false">com.xiaomi.aon/com.xiaomi.aon.AonAttentionService</string>
+    <!-- sheng integrates the FPC fingerprint sensor into the side power button. -->
+    <bool name="config_is_powerbutton_fps">true</bool>
 </resources>

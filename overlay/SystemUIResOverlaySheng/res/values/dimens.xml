@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Physical power button / side fingerprint sensor on sheng sits on the
+         upper-left edge in natural 3048x2032 landscape orientation (~201px down
+         from the top active display edge, clear of the 66px rounded corner). -->
+    <dimen name="physical_power_button_center_screen_location_y">201px</dimen>
+    <dimen name="physical_fingerprint_sensor_center_screen_location_x">0px</dimen>
+    <dimen name="physical_fingerprint_sensor_center_screen_location_y">201px</dimen>
+</resources>

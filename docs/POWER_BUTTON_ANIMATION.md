@@ -32,12 +32,15 @@ WakefulnessLifecycle.getPowerButtonOrigin chooses only portrait/landscape and
 hardcodes the right/bottom edge. A single dimension does not correct both paths
 for this hardware in all rotations.
 
-The current device tree does not override that power-button dimension.
-No substitute resource or system property has been applied. Changing global
-display orientation would affect the complete display/input geometry and is
-not an isolated animation repair. No implementation is proposed from that
-unverified possibility. Disabling the animation or relabeling the wake reason
-would not meet the requested origin behavior.
+`SystemUIResOverlaySheng` (`res/values/dimens.xml`) overrides
+`physical_power_button_center_screen_location_y` (`201px`) and sets
+`physical_fingerprint_sensor_center_screen_location_x` (`0px`) and
+`physical_fingerprint_sensor_center_screen_location_y` (`201px`) so
+`AuthRippleController` (`CircleReveal`) anchors fingerprint unlock ripples to
+the left-edge power button across all four rotations without modifying
+`SystemUI.apk`. Changing global display orientation is out of scope because it
+would affect the complete display/input geometry, and disabling the animation
+or relabeling the wake reason would not meet the requested origin behavior.
 
 The user subsequently stated that this animation does not count as a bug and
 requested work on other issues. It is removed from the active repair list.
