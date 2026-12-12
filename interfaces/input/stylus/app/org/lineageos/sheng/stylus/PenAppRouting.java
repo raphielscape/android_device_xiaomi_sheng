@@ -104,7 +104,10 @@ final class PenAppRouting {
     boolean intercept(byte[] report) {
         if (closed) return false;
         Target expected = resolve();
-        if (expected == null && !blocked) return false;
+        if (expected == null) {
+            if (blocked) main.post(this::refresh);
+            return false;
+        }
         byte[] snapshot = report == null ? null : report.clone();
         main.post(() -> {
             if (closed) return;

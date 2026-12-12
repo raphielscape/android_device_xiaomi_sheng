@@ -1023,10 +1023,12 @@ void AidlComposerClient::CommandEngine::executePresentOrValidateDisplay(
   auto status = mClient.hwc_session_->CommitOrPrepare(
       static_cast<hwc2_display_t>(display), validateOnly, &presentFence, &typesCount, &reqsCount,
       &needsCommit);
+  if (status != ::HWC2::Error::None && status != ::HWC2::Error::HasChanges) {
+    ALOGE("%s: CommitOrPrepare failed %d", __FUNCTION__, INT32(status));
+    writeError(__FUNCTION__, INT32(status));
+    return;
+  }
   if (needsCommit) {
-    if (status != ::HWC2::Error::None && status != ::HWC2::Error::HasChanges) {
-      ALOGE("%s: CommitOrPrepare failed %d", __FUNCTION__, INT32(status));
-    }
     postValidateDisplay(display, typesCount, reqsCount);
     mWriter->setPresentOrValidateResult(display, PresentOrValidate::Result::Validated);
   } else {

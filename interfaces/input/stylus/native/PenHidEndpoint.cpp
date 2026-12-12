@@ -105,9 +105,11 @@ bool PenHidEndpoint::setMouseButton(bool pressed) {
     input_event events[2]{};
     events[0].type = EV_KEY; events[0].code = BTN_LEFT; events[0].value = pressed ? 1 : 0;
     events[1].type = EV_SYN; events[1].code = SYN_REPORT;
-    mousePressed_ = true;
     const ssize_t count = write(mouseFd_, events, sizeof(events));
-    if (count != static_cast<ssize_t>(sizeof(events))) return false;
+    if (count != static_cast<ssize_t>(sizeof(events))) {
+        if (pressed && count > 0) mousePressed_ = true;
+        return false;
+    }
     mousePressed_ = pressed;
     return true;
 }

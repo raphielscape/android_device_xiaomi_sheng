@@ -55,6 +55,7 @@ void ComposerHandleImporter::initialize() {
 }
 
 void ComposerHandleImporter::cleanup() {
+  Mutex::Autolock lock(mLock);
   mMapper.clear();
   mInitialized = false;
 }

@@ -92,18 +92,20 @@ static int write_str_to_file(const char *path, char const *str) {
     fd = open(path, O_WRONLY);
     if (fd >= 0) {
         ssize_t amt = write(fd, str, strlen(str));
+        int err = (amt == -1) ? errno : 0;
         close(fd);
 
         if (amt == -1) {
-            ALOGE("Write to %s failed: %d", path, -errno);
-            return -errno;
+            ALOGE("Write to %s failed: %d", path, -err);
+            return -err;
         }
 
         return 0;
     }
 
-    ALOGE("Could not open %s: %d", path, -errno);
-    return -errno;
+    int err = errno;
+    ALOGE("Could not open %s: %d", path, -err);
+    return -err;
 }
 
 static int write_int_to_file(const char *path, int value) {
@@ -114,18 +116,20 @@ static int write_int_to_file(const char *path, int value) {
         char buf[16];
         size_t bytes = snprintf(buf, sizeof(buf), "%d\n", value);
         ssize_t amt = write(fd, buf, bytes);
+        int err = (amt == -1) ? errno : 0;
         close(fd);
 
         if (amt == -1) {
-            ALOGE("Write to %s failed: %d", path, -errno);
-            return -errno;
+            ALOGE("Write to %s failed: %d", path, -err);
+            return -err;
         }
 
         return 0;
     }
 
-    ALOGE("Could not open %s: %d", path, -errno);
-    return -errno;
+    int err = errno;
+    ALOGE("Could not open %s: %d", path, -err);
+    return -err;
 }
 
 static int setLedBreathParam(enum rgb_led led, int breath) {
