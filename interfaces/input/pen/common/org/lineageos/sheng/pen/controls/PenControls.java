@@ -26,7 +26,7 @@ public final class PenControls {
     }
 
     public enum Gesture {
-        SQUEEZE("握压笔身", "Squeeze", Action.MENU, 1),
+        SQUEEZE("握压笔身", "Squeeze", Action.MENU, 0),
         DOUBLE_TAP("双击笔身", "Double tap", Action.NONE, 3),
         SLIDE_UP("向上滑动", "Slide up", Action.NONE, 4),
         SLIDE_DOWN("向下滑动", "Slide down", Action.NONE, 4),

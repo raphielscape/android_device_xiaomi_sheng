@@ -143,9 +143,13 @@ public final class PenShortcutControllerTest {
     }
     private static void proMouseClickAndDrag() {
         Run run = new Run(PenModel.PRO);
+        run.key(0x58); run.key(0);
+        check(run.haptics.equals(Arrays.asList(3)), "double tap sends firmware double haptic");
+        run.key(0x61); run.key(0);
+        check(run.haptics.equals(Arrays.asList(3, 4)), "slide sends firmware slide haptic");
         run.key(0x6e); run.key(0); run.select(Action.LASER);
         int hapticsBeforeMouse = run.haptics.size();
-        check(hapticsBeforeMouse > 0, "normal Pro squeeze feedback remains enabled outside mouse mode");
+        check(hapticsBeforeMouse == 2, "squeeze relies on firmware-native press/release haptics");
         run.mouse(300, 200); run.key(0x6e); run.key(0x6e);
         check(run.buttons.equals(Arrays.asList(true)), "squeeze requests native primary down once despite repeats");
         run.mouse(450, 260);
@@ -186,9 +190,10 @@ public final class PenShortcutControllerTest {
                 "twenty squeezes neither send vibration commands nor exit mouse mode");
         run.key(0x58); run.key(0);
         check(run.pointer.equals(Arrays.asList(true, false)), "double tap still exits after repeated squeezes");
+        run.key(0x58); run.key(0);
+        check(run.haptics.equals(Arrays.asList(3)), "double tap haptic resumes after pointer exit");
         run.key(0x6e); run.key(0);
-        check(run.haptics.size() > hapticsBeforeMouse && PenShortcutMenu.latest.visible,
-                "normal menu and squeeze feedback return after pointer exit");
+        check(PenShortcutMenu.latest.visible, "normal menu returns after pointer exit");
         run.close();
     }
     private static void lifecycle() {

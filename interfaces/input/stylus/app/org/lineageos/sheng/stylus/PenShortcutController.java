@@ -101,7 +101,6 @@ final class PenShortcutController {
                 if (!ordinary && gesture == Gesture.SQUEEZE)
                     main.post(() -> releaseMouse(false));
                 if (ordinary && gesture == Gesture.SQUEEZE) main.post(PenShortcutController.this::hideLaser);
-                if (gesture == Gesture.SQUEEZE && eligible()) vibrate(2);
             }
         });
         held = () -> { if (eligible()) state.held(SystemClock.uptimeMillis()); };

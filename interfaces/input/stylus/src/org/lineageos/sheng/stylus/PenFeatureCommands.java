@@ -22,13 +22,15 @@ public final class PenFeatureCommands {
             {0x5c, 4, (byte) (down >>> 8), (byte) down, 1, 44},
             {0x5a, 1, (byte) vibration},
             {0x63, 1, 1},
+            {0x64, 1, 1},
         };
     }
     public static byte[] haptic(int kind, int sensitivity) {
-        if (kind < 1 || kind > 4) throw new IllegalArgumentException("Unknown gesture feedback");
+        // P81C firmware triggers squeeze press/release haptics locally and acts
+        // on 0x5e only for double-tap (3), slide (4), and shake/write (5).
+        if (kind < 3 || kind > 5) throw new IllegalArgumentException("Unknown gesture feedback");
         check(sensitivity, 4);
-        int amplitude = kind <= 2 ? 96 + 38 * sensitivity : 128;
-        return new byte[] {0x5e, 2, (byte) kind, (byte) amplitude};
+        return new byte[] {0x5e, 2, (byte) kind, (byte) 128};
     }
     private static void check(int value, int maximum) {
         if (value < 0 || value > maximum) throw new IllegalArgumentException("Pen control out of range");

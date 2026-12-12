@@ -75,18 +75,21 @@ public final class PenButtonsTest {
         check(PenControls.level("4", 2, 4) == 4);
         check(PenControls.level(null, 3, 5) == 3);
         byte[][] commands = PenFeatureCommands.configure(2, 3);
+        check(commands.length == 5);
         check(Arrays.equals(commands[0], new byte[]{0x5f, 1, 1}));
         check(Arrays.equals(commands[1], new byte[]{0x5c, 4, 2, 88, 1, 44}));
         check(Arrays.equals(commands[2], new byte[]{0x5a, 1, 3}));
         check(Arrays.equals(commands[3], new byte[]{0x63, 1, 1}));
-        check(Arrays.equals(PenFeatureCommands.haptic(1, 2), new byte[]{0x5e, 2, 1, (byte) 172}));
-        check(Arrays.equals(PenFeatureCommands.haptic(2, 4), new byte[]{0x5e, 2, 2, (byte) 248}));
+        check(Arrays.equals(commands[4], new byte[]{0x64, 1, 1}));
         check(Arrays.equals(PenFeatureCommands.haptic(3, 0), new byte[]{0x5e, 2, 3, (byte) 128}));
+        check(Arrays.equals(PenFeatureCommands.haptic(4, 2), new byte[]{0x5e, 2, 4, (byte) 128}));
+        check(Arrays.equals(PenFeatureCommands.haptic(5, 4), new byte[]{0x5e, 2, 5, (byte) 128}));
         for (int invalid : new int[]{-1, 5, 255}) rejects(() -> PenFeatureCommands.configure(invalid, 3));
         rejects(() -> PenFeatureCommands.configure(2, 6));
-        rejects(() -> PenFeatureCommands.haptic(0, 2)); rejects(() -> PenFeatureCommands.haptic(5, 2));
+        rejects(() -> PenFeatureCommands.haptic(1, 2)); rejects(() -> PenFeatureCommands.haptic(2, 2));
+        rejects(() -> PenFeatureCommands.haptic(6, 2));
         // A real haptic ACK carries no status byte; an absent ACK is still failure.
-        byte[] haptic = PenFeatureCommands.haptic(1,2);
+        byte[] haptic = PenFeatureCommands.haptic(3,2);
         check(PenFeatureCommands.accepted(haptic,new byte[]{(byte)0xde,0}));
         check(!PenFeatureCommands.accepted(haptic,new byte[0]));
         check(!PenFeatureCommands.accepted(haptic,new byte[]{(byte)0xde,1,1}));

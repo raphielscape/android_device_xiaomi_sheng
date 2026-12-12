@@ -189,9 +189,10 @@ public class BluetoothGatt {
  public boolean readDescriptor(BluetoothGattDescriptor d){handler.postDelayed(()->callback.onDescriptorRead(this,d,0,d.value),10);return true;}
  public int writeCharacteristic(BluetoothGattCharacteristic c,byte[] value,int type){
   commands.add(value.clone());trace.add(String.format("command-%02x",value[0]&255));int op=value[0]&255;
-  int length=op<4?new int[]{1,2,2,3}[op]:op==4||op==0x52?1:0;
+  int length=op<4?new int[]{1,2,2,3}[op]:op==4||op==0x52||op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64?1:0;
   byte[] response=new byte[length+2];response[0]=(byte)(op|128);response[1]=(byte)length;
   if(op==4)response[2]=(byte)assignments++;if(op==0x52)response[2]=(byte)activeReply;
+  if(op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64)response[2]=1;
   if(op==0x52 && activeBeforeReply>=0){byte state=(byte)activeBeforeReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),2);}
   if(op==0x52 && activeAfterReply>=0){byte state=(byte)activeAfterReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),8);}
   // Deliberately deliver the notification before write completion.
@@ -266,6 +267,7 @@ public class PenActorTest {
   check(r.pen.gatt.assignments==2,"two IDs allocated exactly once");
   check(r.pen.gatt.trace.contains("pressure-ccc"),"real actor subscribes report 5");
   check(r.pen.gatt.trace.lastIndexOf("command-30")<r.pen.gatt.trace.indexOf("pressure-ccc"),"pressure subscription follows ready timing");
+  check(r.count(0x5f)==1 && r.count(0x5c)==1 && r.count(0x5a)==1 && r.count(0x63)==1 && r.count(0x64)==1,"Pro sends complete feature config including squeeze gate 0x64");
   r.dock=0;r.run(3000);check(r.nativeControl.ready==0&&r.displays.display.rate==144,"dock clears ready and releases display vote");
   check(r.nativeControl.acquires==1&&r.nativeControl.releases==0,"dock retains one connection owner");
   r.dock=1;r.run(3000);check(r.nativeControl.ready==1&&r.displays.display.rate==120,"undock restores writing request");
