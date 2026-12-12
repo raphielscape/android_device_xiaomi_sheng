@@ -42,7 +42,6 @@
       "Path": "/sys/devices/system/cpu/cpufreq/policy3/scaling_max_freq",
       "Values": [
         "2803200",
-        "2707200",
         "1651200",
         "1920000"
       ],
@@ -68,7 +67,6 @@
       "Path": "/sys/devices/system/cpu/cpufreq/policy7/scaling_max_freq",
       "Values": [
         "3187200",
-        "2956800",
         "1708800",
         "2092800"
       ],

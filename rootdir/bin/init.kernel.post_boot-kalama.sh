@@ -122,9 +122,12 @@ echo 40 > /proc/sys/walt/sched_cluster_util_thres_pct
 echo 30 > /proc/sys/walt/sched_idle_enough
 echo 10 > /proc/sys/walt/sched_ed_boost
 
-#Set early upmigrate tunables
+#Set early upmigrate tunables against fixed hardware max freq (not mutable scaling_max_freq)
 freq_to_migrate=1228800
-silver_fmax=`cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq`
+silver_fmax=`cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq 2>/dev/null`
+if [ -z "$silver_fmax" ] || [ "$silver_fmax" -le 0 ]; then
+    silver_fmax=`cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq`
+fi
 if [ -n "$silver_fmax" ] && [ "$silver_fmax" -gt 0 ] && [ $((10 * freq_to_migrate)) -gt "$silver_fmax" ]; then
     silver_early_upmigrate="$((1024 * $silver_fmax / $freq_to_migrate))"
     silver_early_downmigrate="$((((1024 * $silver_fmax) / (((10*$freq_to_migrate) - $silver_fmax) / 10))))"
@@ -151,6 +154,7 @@ echo 325 > /proc/sys/walt/walt_low_latency_task_threshold
 # cpuset parameters
 echo 0-2 > /dev/cpuset/background/cpus
 echo 0-2 > /dev/cpuset/system-background/cpus
+echo 0-2 > /dev/cpuset/restricted/cpus
 
 # Turn off scheduler boost at the end
 echo 0 > /proc/sys/walt/sched_boost
@@ -158,21 +162,28 @@ echo 0 > /proc/sys/walt/sched_boost
 # Reset the RT boost, which is 1024 (max) by default.
 echo 0 > /proc/sys/kernel/sched_util_clamp_min_rt_default
 
+powerhal_running=0
+if [ "$(getprop init.svc.vendor.power-hal-aidl)" = "running" ]; then
+	powerhal_running=1
+fi
+
 # configure governor settings for silver cluster
 echo "walt" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
-echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
-echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us
-if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
-	echo 1324800 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_freq
-else
-	echo 1267200 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_freq
+if [ "$powerhal_running" -eq 0 ]; then
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/down_rate_limit_us
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy0/walt/up_rate_limit_us
+	echo 307200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
 fi
-echo 307200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
+	echo 1344000 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_freq
+else
+	echo 1228800 > /sys/devices/system/cpu/cpufreq/policy0/walt/hispeed_freq
+fi
 echo 1 > /sys/devices/system/cpu/cpufreq/policy0/walt/pl
 
 # configure input boost settings
 if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
-	echo 1382800 0 0 0 0 0 0 0 > /proc/sys/walt/input_boost/input_boost_freq
+	echo 1344000 0 0 0 0 0 0 0 > /proc/sys/walt/input_boost/input_boost_freq
 else
 	echo 1228800 0 0 0 0 0 0 0 > /proc/sys/walt/input_boost/input_boost_freq
 fi
@@ -180,26 +191,26 @@ echo 100 > /proc/sys/walt/input_boost/input_boost_ms
 
 # configure governor settings for gold cluster
 echo "walt" > /sys/devices/system/cpu/cpufreq/policy3/scaling_governor
-echo 0 > /sys/devices/system/cpu/cpufreq/policy3/walt/down_rate_limit_us
-echo 0 > /sys/devices/system/cpu/cpufreq/policy3/walt/up_rate_limit_us
-if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
-	echo 1555200 > /sys/devices/system/cpu/cpufreq/policy3/walt/hispeed_freq
-else
-	echo 1555200 > /sys/devices/system/cpu/cpufreq/policy3/walt/hispeed_freq
+if [ "$powerhal_running" -eq 0 ]; then
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy3/walt/down_rate_limit_us
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy3/walt/up_rate_limit_us
+	echo 499200 > /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq
 fi
-echo 499200 > /sys/devices/system/cpu/cpufreq/policy3/scaling_min_freq
+echo 1536000 > /sys/devices/system/cpu/cpufreq/policy3/walt/hispeed_freq
 echo 1 > /sys/devices/system/cpu/cpufreq/policy3/walt/pl
 
 # configure governor settings for gold+ cluster
 echo "walt" > /sys/devices/system/cpu/cpufreq/policy7/scaling_governor
-echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
-echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us
+if [ "$powerhal_running" -eq 0 ]; then
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/down_rate_limit_us
+	echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/up_rate_limit_us
+	echo 595200 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
+fi
 if [ $rev == "1.0" ] || [ $rev == "1.1" ]; then
 	echo 1593600 > /sys/devices/system/cpu/cpufreq/policy7/walt/hispeed_freq
 else
-	echo 1728000 > /sys/devices/system/cpu/cpufreq/policy7/walt/hispeed_freq
+	echo 1708800 > /sys/devices/system/cpu/cpufreq/policy7/walt/hispeed_freq
 fi
-echo 595200 > /sys/devices/system/cpu/cpufreq/policy7/scaling_min_freq
 echo 1 > /sys/devices/system/cpu/cpufreq/policy7/walt/pl
 
 # configure bus-dcvs

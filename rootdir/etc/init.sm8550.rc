@@ -126,14 +126,6 @@ on charger
 
 on init
     chmod 0666 /dev/uhid
-    mkdir /dev/cpuctl/misc
-    chown system system /dev/cpuctl/misc
-    chown system system /dev/cpuctl/misc/tasks
-    chown system system /dev/cpuctl/misc/cgroup.procs
-    chmod 0664 /dev/cpuctl/misc/cgroup.procs
-    chmod 0664 /dev/cpuctl/misc/tasks
-    mkdir /dev/cpuset/small-window
-    mkdir /dev/cpuctl/small-window
 
 on fs
     mkdir /dev/logfs 0771 system system
