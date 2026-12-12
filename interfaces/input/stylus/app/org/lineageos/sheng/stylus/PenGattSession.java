@@ -528,9 +528,11 @@ final class PenGattSession extends BluetoothGattCallback {
     private void assign(boolean second) {
         exchange(new byte[] {4, 0}, 1, value -> {
             int id = value[2] & 255;
+            if (id == 0xff) {
+                close("Pen could not allocate a MIPP ID");
+                return;
+            }
             if (second) secondId = id; else firstId = id;
-            // Stock accepts the byte ABI, including 255. IDs are allocated
-            // only once per logical connection, never repeatedly on wake.
             mode(22, (id << 8) | (second ? 3 : 1), () ->
                 exchange(MippProfile.parameters(localAddress, id, second), 0, ignored ->
                     exchange(MippProfile.frequency(id, 0), 0, ignored2 ->

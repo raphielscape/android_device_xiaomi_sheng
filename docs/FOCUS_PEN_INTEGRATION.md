@@ -11,6 +11,8 @@
 
 Standard Focus Pen skips the pressure subscription when input report `0x05` is missing or ambiguous. The NVT session and an available `0x02` button report stay active. Native pressure forwarding still requires a matching `hidraw` descriptor. Pro requires both an unambiguous GATT pressure report and an exact native descriptor match.
 
+If the pen refuses a MIPP ID allocation, the app ends the session and releases the controller without sending timing commands for that ID.
+
 Dock pairing reads the hall sensors and charger `pen_mac`, then uses Android LE bonding and the standard confirmation dialog. Handwriting recognition comes from the selected input method.
 
 See [controller lifecycle](STYLUS_SERVICE.md), [protocol and model IDs](ORDINARY_FOCUS_PEN_OFFLINE.md), [controls](../PEN_CONTROLS.md), and [settings](PEN_SETTINGS.md).

@@ -169,6 +169,7 @@ public class BluetoothGatt {
  public final List<String> trace=new ArrayList<>(); public final BluetoothGattCharacteristic command,reply,pressure,buttons;
  public static final int GATT_WRITE_NOT_PERMITTED=3; public int assignments,pressureStatus,disconnects,closes,pressureAckDelay=10,screenAckDelay=10;public boolean omitWriteCallback,omitReply;
  public int activeReply=1,activeBeforeReply=-1,activeAfterReply=-1;
+ public int rejectAssignment=-1;
  public int commandAckDelay=10;
  public boolean failDisconnect,failClose;
  public static UUID sig(String id){return UUID.fromString("0000"+id+"-0000-1000-8000-00805f9b34fb");}
@@ -191,7 +192,8 @@ public class BluetoothGatt {
   commands.add(value.clone());trace.add(String.format("command-%02x",value[0]&255));int op=value[0]&255;
   int length=op<4?new int[]{1,2,2,3}[op]:op==4||op==0x52||op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64?1:0;
   byte[] response=new byte[length+2];response[0]=(byte)(op|128);response[1]=(byte)length;
-  if(op==4)response[2]=(byte)assignments++;if(op==0x52)response[2]=(byte)activeReply;
+  if(op==4){response[2]=(byte)(assignments==rejectAssignment?0xff:assignments);assignments++;}
+  if(op==0x52)response[2]=(byte)activeReply;
   if(op==0x5a||op==0x5c||op==0x5f||op==0x63||op==0x64)response[2]=1;
   if(op==0x52 && activeBeforeReply>=0){byte state=(byte)activeBeforeReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),2);}
   if(op==0x52 && activeAfterReply>=0){byte state=(byte)activeAfterReply;handler.postDelayed(()->callback.onCharacteristicChanged(this,reply,new byte[]{0x53,1,state}),8);}
@@ -265,7 +267,21 @@ public class PenActorTest {
   void off(){nativeControl.on=false;nativeControl.suspended=true;displays.display.state=Display.STATE_OFF;session.observe(false,dock);}
   void on(){nativeControl.on=true;displays.display.state=Display.STATE_ON;session.observe(true,dock);}
  }
- static void dockWake(){Run r=new Run();r.start();r.run(4000);
+ static void allocationFailure(){
+  for(int product:new int[]{0x4d80,0x5081}) for(int rejected:new int[]{0,1}){
+   Run r=new Run();r.pen.pnp[3]=(byte)product;r.pen.pnp[4]=(byte)(product>>8);
+   if(product==0x4d80)r.pen.name="Xiaomi Focus Pen";
+   r.start();r.pen.gatt.rejectAssignment=rejected;r.run(4000);
+   check(r.count(4)==rejected+1,"stop at the refused allocation");
+   check(r.count(0x30)==rejected && r.count(0x31)==rejected && r.count(0x32)==rejected,
+         "do not submit timing commands for the refused allocation");
+   check(!r.nativeControl.calls.contains("22:"+((0xff<<8)|(rejected==0?1:3))),
+         "do not install the failure byte in the controller");
+   check(r.nativeControl.ready==0 && r.nativeControl.releases==1 && r.finished==1,
+         "refused allocation closes the session and releases native ownership");
+  }
+ }
+ static void dockWake(){allocationFailure();Run r=new Run();r.start();r.run(4000);
   check(r.nativeControl.acquires==1&&r.nativeControl.ready==1,"initial native owner/ready");
   check(r.pen.gatt.assignments==2,"two IDs allocated exactly once");
   check(r.pen.gatt.trace.contains("pressure-ccc"),"real actor subscribes report 5");
