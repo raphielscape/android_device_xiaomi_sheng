@@ -79,6 +79,9 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
         return;
     }
     governor_.init(core_.discoveredZones(), core_.discoveredCdevs());
+    for (const std::string& m : governor_.missingInputs()) {
+        LOG(WARNING) << "Thermal governor input missing, that cooling path is a no-op: " << m;
+    }
     core_.refreshSkinInitial();
     (void)governor_.start([this](int64_t skinMc) {
         const int skinTzn = core_.skinZoneId();
@@ -313,6 +316,13 @@ ndk::ScopedAStatus ThermalService::forecastSkinTemperature(int32_t in_forecastSe
         EX_UNSUPPORTED_OPERATION, "Skin temperature forecast uses framework regression");
 }
 
+ThermalService::~ThermalService() {
+    // Threads call back into this object. Members declared after netlink_ (the
+    // callback lists and their mutexes) are destroyed before it, so stop first.
+    netlink_.stop();
+    governor_.stop();
+}
+
 binder_status_t ThermalService::dump(int fd, const char** args, uint32_t numArgs) {
     (void)args;
     (void)numArgs;
@@ -329,6 +339,9 @@ binder_status_t ThermalService::dump(int fd, const char** args, uint32_t numArgs
         }
     }
 
+    for (const std::string& m : governor_.missingInputs()) {
+        oss << "missing governor input: " << m << "\n";
+    }
     const auto gov = governor_.lastOutputs();
     oss << "Governor:\n"
         << "  virtual_skin_mC=" << gov.skinMc

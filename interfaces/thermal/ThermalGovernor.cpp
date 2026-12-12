@@ -235,6 +235,8 @@ void ThermalGovernor::init(const std::unordered_map<std::string, int>& zoneByTyp
     lastWifiLimit_ = -1;
     lastTempState_ = -1;
     lastBoardTemp_ = INT64_MIN;
+    haveSkinOffset_.store(false);
+    lastSkinOffsetMc_.store(0);
 }
 
 bool ThermalGovernor::readZoneMc(int tzn, int64_t& outMc) const {
@@ -259,10 +261,43 @@ bool ThermalGovernor::computeVirtualSkinMc(int64_t& outSkinMc) const {
             (373 * batt + 1000 * quiet + 66 * chg - 716 * wifi + 248 * cpu) / 1000 + 865;
         // Sanity-clamp against implausible thermistor drift
         outSkinMc = std::clamp<int64_t>(weighted, -40000, 125000);
+        lastSkinOffsetMc_.store(outSkinMc - quiet, std::memory_order_relaxed);
+        haveSkinOffset_.store(true, std::memory_order_relaxed);
         return true;
     }
-    outSkinMc = quiet;
+    // An extra zone failed. Falling back to raw quiet_therm would step the skin
+    // value by the whole formula offset, so keep the last known offset instead.
+    outSkinMc = haveSkinOffset_.load(std::memory_order_relaxed)
+                    ? std::clamp<int64_t>(quiet + lastSkinOffsetMc_.load(std::memory_order_relaxed),
+                                          -40000, 125000)
+                    : quiet;
     return true;
+}
+
+std::vector<std::string> ThermalGovernor::missingInputs() const {
+    std::vector<std::string> missing;
+    const std::pair<const char*, int> zones[] = {
+        {"quiet_therm", tzQuiet_}, {"battery", tzBattery_}, {"charger_therm0", tzCharger0_},
+        {"wifi_therm", tzWifi_},   {"cpu_therm", tzCpu_},   {"conn_therm", tzConn_}};
+    for (const auto& z : zones) {
+        if (z.second < 0) missing.push_back(std::string("zone ") + z.first);
+    }
+    const std::pair<const char*, const CdevHandle*> cdevs[] = {
+        {"battery", &cdevBattery_}, {"cpu0", &cdevCpu0_}, {"cpu3", &cdevCpu3_},
+        {"cpu7", &cdevCpu7_},       {"gpu", &cdevGpu_},   {"display-fps", &cdevDisplayFps_}};
+    for (const auto& c : cdevs) {
+        if (c.second->cdevn < 0) {
+            missing.push_back(std::string("cooling device ") + c.first);
+        } else if (c.second->maxState <= 0) {
+            missing.push_back(std::string("max_state of ") + c.first);
+        }
+    }
+    const std::pair<const char*, const std::vector<int64_t>*> tables[] = {
+        {"policy0", &freqs0_}, {"policy3", &freqs3_}, {"policy7", &freqs7_}};
+    for (const auto& t : tables) {
+        if (t.second->empty()) missing.push_back(std::string("OPP table ") + t.first);
+    }
+    return missing;
 }
 
 size_t ThermalGovernor::evalSteps(const std::vector<StepRule>& rules, size_t prevLevel,

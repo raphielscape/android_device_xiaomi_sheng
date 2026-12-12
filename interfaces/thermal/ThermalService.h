@@ -27,7 +27,7 @@ struct CoolingCallbackEntry {
 class ThermalService final : public BnThermal {
   public:
     explicit ThermalService(std::string thermalSysfsRoot = "/sys/class/thermal");
-    ~ThermalService() override = default;
+    ~ThermalService() override;
 
     ndk::ScopedAStatus getCoolingDevices(std::vector<CoolingDevice>* _aidl_return) override;
     ndk::ScopedAStatus getCoolingDevicesWithType(

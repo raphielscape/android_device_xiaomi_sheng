@@ -4,7 +4,9 @@
 #include "ThermalGovernor.h"
 #include "ThermalNetlink.h"
 
+#include <algorithm>
 #include <cassert>
+#include <limits>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -403,6 +405,55 @@ void testNetlinkUnalignedLengthStaysInBounds() {
     fs::remove_all(root);
 }
 
+void testHysteresisBelowThresholdGap() {
+    // A hysteresis at or above the gap to the next threshold makes a level sticky:
+    // leaving it needs a value below the previous level's own entry bound.
+    for (const SensorSpec& spec : ThermalCore::defaultShengSpecs()) {
+        float prev = std::numeric_limits<float>::quiet_NaN();
+        for (float t : spec.hotThresholdsC) {
+            if (std::isnan(t)) continue;
+            if (!std::isnan(prev)) assert(t - prev > spec.hysteresisC);
+            prev = t;
+        }
+    }
+}
+
+void testVirtualSkinKeepsOffsetWhenExtraZoneFails() {
+    const fs::path root = setupShengMockSysfs(36046);
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    int64_t skinMc = 0;
+    assert(gov.computeVirtualSkinMc(skinMc) && skinMc == 35266);
+    // wifi_therm becomes unreadable. The skin value must not jump by the formula
+    // offset (-780 mC here) back to raw quiet_therm.
+    fs::remove(root / "thermal_zone55/temp");
+    assert(gov.computeVirtualSkinMc(skinMc));
+    assert(skinMc == 35266);
+    fs::remove_all(root);
+}
+
+void testGovernorReportsMissingInputs() {
+    const fs::path root = setupShengMockSysfs(36046);
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    assert(gov.missingInputs().empty());
+    fs::remove(root / "cpufreq/policy3/scaling_available_frequencies");
+    fs::remove(root / "cooling_device39/max_state");
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    const auto missing = gov.missingInputs();
+    auto has = [&](const std::string& m) {
+        return std::find(missing.begin(), missing.end(), m) != missing.end();
+    };
+    assert(has("OPP table policy3") && has("max_state of battery") && missing.size() == 2);
+    fs::remove_all(root);
+}
+
 void testRawSkinSampleIgnoredWithVirtualSkin() {
     const fs::path root = setupShengMockSysfs(36000);
     ThermalCore core(root.string());
@@ -432,6 +483,9 @@ int main() {
     testThermalGovernor();
     testFastDropKeepsDownTripReachable();
     testRawSkinSampleIgnoredWithVirtualSkin();
+    testHysteresisBelowThresholdGap();
+    testVirtualSkinKeepsOffsetWhenExtraZoneFails();
+    testGovernorReportsMissingInputs();
     testNetlinkUnalignedLengthStaysInBounds();
     std::cout << "ThermalCoreTest passed.\n";
     return 0;

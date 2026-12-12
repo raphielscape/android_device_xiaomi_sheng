@@ -159,7 +159,7 @@ const std::vector<SensorSpec>& ThermalCore::defaultShengSpecs() {
          false},
         {SensorKind::BATTERY, "battery", "battery", kBatThresh, kDefaultHysteresisC, 1000.0f,
          true},
-        {SensorKind::BCL_CURRENT, "pm8550b-ibat-lvl0", "ibat", kIbatThresh, kDefaultOtherHysteresisC,
+        {SensorKind::BCL_CURRENT, "pm8550b-ibat-lvl0", "ibat", kIbatThresh, kIbatHysteresisC,
          1000.0f, true},
     };
     return kSpecs;

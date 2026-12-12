@@ -63,6 +63,9 @@ class ThermalGovernor {
               const std::unordered_map<std::string, int>& cdevByType);
 
     bool computeVirtualSkinMc(int64_t& outSkinMc) const;
+    // Inputs that init() could not resolve. A missing cooling device, max_state or
+    // OPP table makes that cooling path a silent no-op, so callers should report it.
+    std::vector<std::string> missingInputs() const;
     GovernorOutputs stepOnce();
     GovernorOutputs lastOutputs() const;
 
@@ -122,6 +125,9 @@ class ThermalGovernor {
 
     int wakeFd_ = -1;
     int inotifyFd_ = -1;
+    // Last (virtual - quiet_therm) offset, used when an extra zone cannot be read.
+    mutable std::atomic<int64_t> lastSkinOffsetMc_{0};
+    mutable std::atomic<bool> haveSkinOffset_{false};
     mutable std::mutex stateMutex_;
     GovernorOutputs lastOutputs_;
     std::atomic<bool> stopping_{false};

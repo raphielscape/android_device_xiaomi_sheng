@@ -39,6 +39,8 @@ constexpr size_t kSeverityCount = 7;  // NONE..SHUTDOWN
 constexpr float kUnknownThreshold = std::numeric_limits<float>::quiet_NaN();
 constexpr float kDefaultHysteresisC = 2.0f;
 constexpr float kDefaultOtherHysteresisC = 5.0f;
+// ibat thresholds are 1 apart (9 and 10), so the hysteresis must stay below 1.
+constexpr float kIbatHysteresisC = 0.5f;
 constexpr int64_t kDisableTripTempMc = 125000;
 constexpr int64_t kKernelTripHystMc = 1000;
 
