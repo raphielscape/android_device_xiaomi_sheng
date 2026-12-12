@@ -370,11 +370,12 @@ ndk::ScopedAStatus Lights::setLightState(int id, const HwLightState& state) {
     mEnabled = ::android::base::GetBoolProperty("persist.sys.sheng.indicator", false);
     int ret = setRgbLedsParams(mEnabled ? state : HwLightState{});
     mApplied = ret == 0;
-    if (ret != 0)
-            return ndk::ScopedAStatus::fromServiceSpecificError(ret);
-
+    // Track the framework's request even when the write fails. Otherwise a failed
+    // clear leaves the gate set and every other light is ignored.
     if (light.type == LightType::BATTERY)
         mBatteryNotification = (state.color & 0x00FFFFFF);
+    if (ret != 0)
+            return ndk::ScopedAStatus::fromServiceSpecificError(ret);
 
     return ndk::ScopedAStatus::ok();
 }
