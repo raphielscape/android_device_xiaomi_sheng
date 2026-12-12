@@ -38,9 +38,10 @@ timing, and returning to 120 Hz retained that timing after an off/on cycle.
 The connector advertises 120/144/90/60/50/48/30 Hz. A device-owned diagnostic
 switch, `vendor.display.sheng.native_modes`, exposes only native-resolution
 60/90/120/144 configs and derives the HWC maximum from that advertised set.
-Its default is false, preserving the verified boot/60 pair. It retains the
-preferred first-commit handoff and raw config IDs. Enabling it requires a
-composer restart. Native 90/144 Hz operation and sleep/wake remain unverified.
+Its default is true, advertising native 60/90/120/144 Hz while preserving the
+preferred first-commit handoff and raw config IDs (setting it to false restricts
+the built-in display to the boot/60 Hz pair). Native 90/144 Hz sleep/wake
+remains to be validated on-device.
 
 `scripts/package_sheng_startup_followup.py` produces startup revisions from the verified r2
 vendor and vbmeta bases. It packages only the compiled composer and both sensor

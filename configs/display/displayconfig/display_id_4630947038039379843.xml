@@ -5,6 +5,10 @@
         <brighteningLightDebounceMillis>4000</brighteningLightDebounceMillis>
         <darkeningLightDebounceMillis>8000</darkeningLightDebounceMillis>
     </autoBrightness>
+    <refreshRate>
+        <defaultRefreshRate>60</defaultRefreshRate>
+        <defaultPeakRefreshRate>144</defaultPeakRefreshRate>
+    </refreshRate>
     <lightSensor>
         <type>android.sensor.light</type>
         <name>stk_stk3bcx Ambient Light Sensor Non-wakeup</name>

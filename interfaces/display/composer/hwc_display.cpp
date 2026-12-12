@@ -2045,7 +2045,7 @@ HWC2::Error HWCDisplay::PostCommitLayerStack(shared_ptr<Fence> *out_retire_fence
 
   // Handle pending config changes.
   if (pending_first_commit_config_) {
-    DLOGI("Changing active config to %d", UINT32(pending_first_commit_config_));
+    DLOGI("Changing active config to %d", UINT32(pending_first_commit_config_index_));
     pending_first_commit_config_ = false;
     SetActiveConfig(pending_first_commit_config_index_);
   }
@@ -2968,6 +2968,10 @@ HWC2::Error HWCDisplay::SetActiveConfigWithConstraints(
   DTRACE_SCOPED();
 
 
+  if (!vsync_period_change_constraints || !out_timeline) {
+    return HWC2::Error::BadParameter;
+  }
+
   if (variable_config_map_.find(config) == variable_config_map_.end()) {
     DLOGE("Invalid config: %d", config);
     return HWC2::Error::BadConfig;
@@ -2977,12 +2981,32 @@ HWC2::Error HWCDisplay::SetActiveConfigWithConstraints(
     return HWC2::Error::BadConfig;
   }
 
+  if (vsync_period_change_constraints->seamlessRequired && !AllowSeamless(config)) {
+    DLOGE("Seamless switch to the config: %d, is not allowed!", config);
+    return HWC2::Error::SeamlessNotAllowed;
+  }
+
+  DisplayConfigVariableInfo info = {};
+  GetDisplayAttributesForConfig(INT(config), &info);
+
+  VsyncPeriodNanos vsync_period;
+  if (GetDisplayVsyncPeriod(&vsync_period) != HWC2::Error::None) {
+    return HWC2::Error::BadConfig;
+  }
+
   // DRM driver expects DRM_PREFERRED_MODE to be set as part of first commit
   if (!IsFirstCommitDone()) {
     // Store client's config.
     // Set this as part of post commit.
+    hwc2_config_t current_config = 0;
+    GetActiveConfig(&current_config);
     pending_first_commit_config_ = true;
     pending_first_commit_config_index_ = config;
+    active_refresh_rate_ = info.fps;
+    std::tie(out_timeline->refreshTimeNanos, out_timeline->newVsyncAppliedTimeNanos) =
+        EstimateVsyncPeriodChangeTimeline(vsync_period,
+                                          vsync_period_change_constraints->desiredTimeNanos);
+    out_timeline->refreshRequired = (config != current_config);
     DLOGI("Defer config change to %d until first commit", UINT32(config));
     return HWC2::Error::None;
   } else if (pending_first_commit_config_) {
@@ -2991,20 +3015,8 @@ HWC2::Error HWCDisplay::SetActiveConfigWithConstraints(
     pending_first_commit_config_ = false;
   }
 
-  // Cache refresh rate set by client.
-  DisplayConfigVariableInfo info = {};
-  GetDisplayAttributesForConfig(INT(config), &info);
+  // Cache refresh rate set by client only after validation succeeds.
   active_refresh_rate_ = info.fps;
-
-  if (vsync_period_change_constraints->seamlessRequired && !AllowSeamless(config)) {
-    DLOGE("Seamless switch to the config: %d, is not allowed!", config);
-    return HWC2::Error::SeamlessNotAllowed;
-  }
-
-  VsyncPeriodNanos vsync_period;
-  if (GetDisplayVsyncPeriod(&vsync_period) != HWC2::Error::None) {
-    return HWC2::Error::BadConfig;
-  }
 
   std::tie(out_timeline->refreshTimeNanos, out_timeline->newVsyncAppliedTimeNanos) =
       RequestActiveConfigChange(config, vsync_period,

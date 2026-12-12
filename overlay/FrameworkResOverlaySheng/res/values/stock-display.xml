@@ -65,6 +65,6 @@
   <integer name="config_screenBrightnessSettingMaximum">255</integer>
   <integer name="config_screenBrightnessSettingDefault">67</integer>
   <integer name="config_screenBrightnessDim">5</integer>
-    <!-- User-selected factory default; later per-user min/peak settings win. -->
-    <integer name="config_defaultRefreshRate">144</integer>
+    <!-- Smooth Display floor at 60 Hz; peak remains 144 Hz. -->
+    <integer name="config_defaultRefreshRate">60</integer>
 </resources>

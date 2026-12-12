@@ -18,6 +18,7 @@ public final class DefaultRefreshReceiver extends BroadcastReceiver {
     // These platform setting names are stable, but their constants are hidden
     // from the public SDK. Use the public Settings provider API directly.
     private static final String PEAK = "peak_refresh_rate", MIN = "min_refresh_rate";
+    private static final float DEFAULT_PEAK_HZ = 144f, DEFAULT_MIN_HZ = 60f;
     private static final String INITIALIZED = "refresh_defaults_initialized";
 
     @Override public void onReceive(Context context, Intent intent) {
@@ -40,8 +41,8 @@ public final class DefaultRefreshReceiver extends BroadcastReceiver {
             // mistake the absence of this new marker for a fresh installation.
             boolean firstSetup = !state.getBoolean(INITIALIZED, false)
                     && Settings.Secure.getInt(resolver, "user_setup_complete", 0) == 0;
-            initialize(resolver, PEAK, firstSetup);
-            initialize(resolver, MIN, firstSetup);
+            initialize(resolver, PEAK, DEFAULT_PEAK_HZ, firstSetup);
+            initialize(resolver, MIN, DEFAULT_MIN_HZ, firstSetup);
             if (!state.getBoolean(INITIALIZED, false) && !state.edit()
                     .putBoolean(INITIALIZED, true).commit())
                 throw new IllegalStateException("Could not persist initialization marker");
@@ -50,12 +51,12 @@ public final class DefaultRefreshReceiver extends BroadcastReceiver {
         }
     }
 
-    private static void initialize(ContentResolver resolver, String key, boolean firstSetup) {
-        // Setup/restored provider rows can already contain 60 Hz. Only this
+    private static void initialize(ContentResolver resolver, String key, float value, boolean firstSetup) {
+        // Setup/restored provider rows can already contain 60/60 Hz. Only this
         // user's first setup initialization may replace an existing value.
         if (!firstSetup && Settings.System.getString(resolver,key) != null) return;
-        if (!Settings.System.putFloat(resolver,key,144f))
+        if (!Settings.System.putFloat(resolver,key,value))
             throw new IllegalStateException("Settings write failed: " + key);
-        Log.i(TAG,"Initialized " + key + " to 144 Hz");
+        Log.i(TAG,"Initialized " + key + " to " + value + " Hz");
     }
 }
