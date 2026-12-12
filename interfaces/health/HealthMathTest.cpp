@@ -6,8 +6,11 @@
 #include <iostream>
 #include <limits>
 
+using sheng::health::BatteryStatusCode;
 using sheng::health::effectiveFullChargeUah;
+using sheng::health::normalizeBatteryStatus;
 using sheng::health::normalizeChargeCounterUah;
+using sheng::health::normalizeCurrentMicroamps;
 
 int main() {
     // 1. Live tablet counterexample: 2514 mAh at 31% of 8,455,000 uAh
@@ -66,6 +69,47 @@ int main() {
         const int32_t maxInt = std::numeric_limits<int32_t>::max();
         assert(normalizeChargeCounterUah(maxInt, 8455000, 100) == maxInt);
         assert(normalizeChargeCounterUah(maxInt, 8455000, 0) == maxInt);
+    }
+
+    // 9. BatteryStatus vs connection (VTS IsBatteryStatusCorrect)
+    {
+        assert(normalizeBatteryStatus(BatteryStatusCode::NOT_CHARGING, false) ==
+               BatteryStatusCode::DISCHARGING);
+        assert(normalizeBatteryStatus(BatteryStatusCode::CHARGING, false) ==
+               BatteryStatusCode::DISCHARGING);
+        assert(normalizeBatteryStatus(BatteryStatusCode::UNKNOWN, false) ==
+               BatteryStatusCode::UNKNOWN);
+        assert(normalizeBatteryStatus(BatteryStatusCode::DISCHARGING, true) ==
+               BatteryStatusCode::NOT_CHARGING);
+        assert(normalizeBatteryStatus(BatteryStatusCode::NOT_CHARGING, true) ==
+               BatteryStatusCode::NOT_CHARGING);
+        assert(normalizeBatteryStatus(BatteryStatusCode::CHARGING, true) ==
+               BatteryStatusCode::CHARGING);
+    }
+
+    // 10. Current sign & INT32_MIN safety (VTS IsBatteryCurrentSignCorrect)
+    {
+        // Live tablet unplugged: +520000 uA -> -520000 uA (idempotent)
+        const int32_t cDis = normalizeCurrentMicroamps(520000, BatteryStatusCode::DISCHARGING);
+        assert(cDis == -520000);
+        assert(normalizeCurrentMicroamps(cDis, BatteryStatusCode::DISCHARGING) == -520000);
+
+        // QTI charging current (-1500000 uA -> +1500000 uA, idempotent)
+        const int32_t cChg = normalizeCurrentMicroamps(-1500000, BatteryStatusCode::CHARGING);
+        assert(cChg == 1500000);
+        assert(normalizeCurrentMicroamps(cChg, BatteryStatusCode::CHARGING) == 1500000);
+
+        // NOT_CHARGING (plugged with input_suspend=1) keeps <= 0
+        assert(normalizeCurrentMicroamps(120000, BatteryStatusCode::NOT_CHARGING) == -120000);
+        assert(normalizeCurrentMicroamps(0, BatteryStatusCode::NOT_CHARGING) == 0);
+
+        // UNKNOWN forces 0 per VTS
+        assert(normalizeCurrentMicroamps(520000, BatteryStatusCode::UNKNOWN) == 0);
+
+        // INT32_MIN safe negation (no UB)
+        const int32_t minInt = std::numeric_limits<int32_t>::min();
+        const int32_t maxInt = std::numeric_limits<int32_t>::max();
+        assert(normalizeCurrentMicroamps(minInt, BatteryStatusCode::CHARGING) == maxInt);
     }
 
     std::cout << "HealthMathTest passed.\n";

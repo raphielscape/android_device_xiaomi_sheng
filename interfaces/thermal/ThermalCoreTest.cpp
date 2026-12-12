@@ -184,6 +184,16 @@ void testBootInitAndThresholds() {
     // step_wise CPU zone must NOT have its trips overwritten
     assert(readFile(root / "thermal_zone14/trip_point_1_temp") == "125000");
 
+    // BATTERY thresholds must align with ThermalGovernor (48 C) & platform shutdown (58 C)
+    std::vector<SensorState> bat;
+    assert(core.getThresholds(bat, true, SensorKind::BATTERY) && bat.size() == 1);
+    for (size_t i = 2; i < kSeverityCount; ++i) {
+        assert(!std::isnan(bat[0].hotThresholdsC[i]));
+        assert(bat[0].hotThresholdsC[i] > bat[0].hotThresholdsC[i - 1]);
+    }
+    assert(bat[0].hotThresholdsC[1] == 42.0f && bat[0].hotThresholdsC[3] == 48.0f &&
+           bat[0].hotThresholdsC[6] == 58.0f && bat[0].hysteresisC == kDefaultHysteresisC);
+
     // Verify deterministic sorted cooling devices (0, 1, 2, 30, 31, 32, 33, 35, 36, 39)
     std::vector<CoolingDeviceState> cdevs;
     assert(core.readCoolingDevices(cdevs, false, CdevKind::CPU));

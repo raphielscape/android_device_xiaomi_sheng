@@ -126,8 +126,7 @@ const std::vector<SensorSpec>& ThermalCore::defaultShengSpecs() {
                                                   kUnknownThreshold, kUnknownThreshold, 115.0f);
     static const auto kSkinThresh = makeThresholds(38.0f, 41.0f, 45.0f, 49.0f, 53.0f, 65.0f);
     static const auto kUsbThresh = makeThresholds(45.0f, 50.0f, 55.0f, 60.0f, 65.0f, 75.0f);
-    static const auto kBatThresh = makeThresholds(kUnknownThreshold, kUnknownThreshold, 80.0f,
-                                                  kUnknownThreshold, kUnknownThreshold, 90.0f);
+    static const auto kBatThresh = makeThresholds(42.0f, 45.0f, 48.0f, 52.0f, 55.0f, 58.0f);
     static const auto kIbatThresh = makeThresholds(kUnknownThreshold, kUnknownThreshold, 9.0f,
                                                    kUnknownThreshold, kUnknownThreshold, 10.0f);
 
@@ -158,7 +157,7 @@ const std::vector<SensorSpec>& ThermalCore::defaultShengSpecs() {
         {SensorKind::SKIN, "quiet_therm", "skin", kSkinThresh, kDefaultHysteresisC, 1000.0f, false},
         {SensorKind::USB_PORT, "conn_therm", "usb_port", kUsbThresh, kDefaultHysteresisC, 1000.0f,
          false},
-        {SensorKind::BATTERY, "battery", "battery", kBatThresh, kDefaultOtherHysteresisC, 1000.0f,
+        {SensorKind::BATTERY, "battery", "battery", kBatThresh, kDefaultHysteresisC, 1000.0f,
          true},
         {SensorKind::BCL_CURRENT, "pm8550b-ibat-lvl0", "ibat", kIbatThresh, kDefaultOtherHysteresisC,
          1000.0f, true},

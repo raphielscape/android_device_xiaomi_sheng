@@ -15,16 +15,29 @@
 #include <health/utils.h>
 #include <unistd.h>
 
-#include <atomic>
 #include <array>
+#include <atomic>
 #include <memory>
 #include <string_view>
 
 #include "HealthMath.h"
 
+using aidl::android::hardware::health::BatteryStatus;
 using aidl::android::hardware::health::HalHealthLoop;
 using aidl::android::hardware::health::Health;
 using aidl::android::hardware::health::HealthInfo;
+using sheng::health::BatteryStatusCode;
+
+static_assert(static_cast<int32_t>(BatteryStatus::UNKNOWN) ==
+              static_cast<int32_t>(BatteryStatusCode::UNKNOWN));
+static_assert(static_cast<int32_t>(BatteryStatus::CHARGING) ==
+              static_cast<int32_t>(BatteryStatusCode::CHARGING));
+static_assert(static_cast<int32_t>(BatteryStatus::DISCHARGING) ==
+              static_cast<int32_t>(BatteryStatusCode::DISCHARGING));
+static_assert(static_cast<int32_t>(BatteryStatus::NOT_CHARGING) ==
+              static_cast<int32_t>(BatteryStatusCode::NOT_CHARGING));
+static_assert(static_cast<int32_t>(BatteryStatus::FULL) ==
+              static_cast<int32_t>(BatteryStatusCode::FULL));
 
 #if !CHARGER_FORCE_NO_UI
 using aidl::android::hardware::health::charger::ChargerCallback;
@@ -49,6 +62,10 @@ constexpr std::array<std::string_view, 3> kUcsiPsyNames = {
     "ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi2",
     "ucsi-source-psy-soc:pmic-glink:ucsi-glink1",
 };
+
+inline bool isPowerConnected(const HealthInfo& info) {
+    return info.chargerAcOnline || info.chargerUsbOnline || info.chargerWirelessOnline;
+}
 
 class ShengHealth final : public Health {
   public:
@@ -81,11 +98,79 @@ class ShengHealth final : public Health {
         return status;
     }
 
+    ndk::ScopedAStatus getChargeStatus(BatteryStatus* out) override {
+        auto status = Health::getChargeStatus(out);
+        if (!status.isOk() || out == nullptr) {
+            return status;
+        }
+
+        bool connected = lastPowerConnected_.load(std::memory_order_relaxed);
+        HealthInfo info{};
+        if (getHealthInfo(&info).isOk()) {
+            connected = isPowerConnected(info);
+        }
+
+        const auto normalized = sheng::health::normalizeBatteryStatus(
+            static_cast<BatteryStatusCode>(*out), connected);
+        lastNormalizedStatus_.store(static_cast<int32_t>(normalized), std::memory_order_relaxed);
+        *out = static_cast<BatteryStatus>(normalized);
+        return status;
+    }
+
+    ndk::ScopedAStatus getCurrentNowMicroamps(int32_t* out) override {
+        auto status = Health::getCurrentNowMicroamps(out);
+        if (!status.isOk() || out == nullptr) {
+            return status;
+        }
+
+        BatteryStatus curStatus =
+            static_cast<BatteryStatus>(lastNormalizedStatus_.load(std::memory_order_relaxed));
+        if (!getChargeStatus(&curStatus).isOk()) {
+            curStatus =
+                static_cast<BatteryStatus>(lastNormalizedStatus_.load(std::memory_order_relaxed));
+        }
+        *out = sheng::health::normalizeCurrentMicroamps(
+            *out, static_cast<BatteryStatusCode>(curStatus));
+        return status;
+    }
+
+    ndk::ScopedAStatus getCurrentAverageMicroamps(int32_t* out) override {
+        auto status = Health::getCurrentAverageMicroamps(out);
+        if (!status.isOk() || out == nullptr) {
+            return status;
+        }
+
+        BatteryStatus curStatus =
+            static_cast<BatteryStatus>(lastNormalizedStatus_.load(std::memory_order_relaxed));
+        if (!getChargeStatus(&curStatus).isOk()) {
+            curStatus =
+                static_cast<BatteryStatus>(lastNormalizedStatus_.load(std::memory_order_relaxed));
+        }
+        *out = sheng::health::normalizeCurrentMicroamps(
+            *out, static_cast<BatteryStatusCode>(curStatus));
+        return status;
+    }
+
   protected:
     void UpdateHealthInfo(HealthInfo* health_info) override {
         if (health_info == nullptr) {
             return;
         }
+        // Order matters: normalize status first so current sign matches VTS.
+        const bool connected = isPowerConnected(*health_info);
+        lastPowerConnected_.store(connected, std::memory_order_relaxed);
+
+        const auto normalizedStatus = sheng::health::normalizeBatteryStatus(
+            static_cast<BatteryStatusCode>(health_info->batteryStatus), connected);
+        lastNormalizedStatus_.store(static_cast<int32_t>(normalizedStatus),
+                                    std::memory_order_relaxed);
+        health_info->batteryStatus = static_cast<BatteryStatus>(normalizedStatus);
+
+        health_info->batteryCurrentMicroamps = sheng::health::normalizeCurrentMicroamps(
+            health_info->batteryCurrentMicroamps, normalizedStatus);
+        health_info->batteryCurrentAverageMicroamps = sheng::health::normalizeCurrentMicroamps(
+            health_info->batteryCurrentAverageMicroamps, normalizedStatus);
+
         const int32_t effectiveFull = sheng::health::effectiveFullChargeUah(
             health_info->batteryFullChargeUah,
             health_info->batteryFullChargeDesignCapacityUah);
@@ -99,6 +184,8 @@ class ShengHealth final : public Health {
   private:
     std::atomic<int32_t> lastFullChargeUah_{0};
     std::atomic<int32_t> lastCapacityPct_{0};
+    std::atomic<int32_t> lastNormalizedStatus_{static_cast<int32_t>(BatteryStatus::UNKNOWN)};
+    std::atomic<bool> lastPowerConnected_{false};
 };
 
 void waitForBatteryCapacity(struct healthd_config* hc) {
