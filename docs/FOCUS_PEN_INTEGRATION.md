@@ -4,10 +4,10 @@
 
 ## Input path
 
-1. Verify the Bluetooth PnP source, vendor, model, and address. Use the model's own MIPP setup: assign two controller IDs, send parameters and timing, and mark the controller ready.
-2. Locate the HID Report Reference (`0x2908`) for input report `0x05` and subscribe. Use input report `0x02` for buttons when available.
-3. The vendor service opens the matching `hidraw` node. On a descriptor match, it relays each 15-byte `0x05` report to `@thp_socket`, operation `7`, mode `1088`. The NVT input devices supply screen coordinates.
-4. Grab verified Bluetooth companion event nodes before assigning the controller IDs. Pointer mode exposes a pure mouse but keeps separate keyboard nodes grabbed. A combined mouse and keyboard node is exposed only if the packaged key layout suppresses its keyboard input. Disconnect closes the grabs and releases the display vote. This does not change the user's refresh-rate setting.
+1. Verify the Bluetooth PnP source, vendor, model, and peer address.
+2. Open the matching `hidraw` endpoint and grab the verified Bluetooth companion event nodes. The app waits for the grabs before it assigns the controller IDs. The NVT digitizer supplies screen coordinates and is not grabbed.
+3. Use the model's MIPP setup to assign the controller IDs, send parameters and timing, and make the controller ready.
+4. Locate the HID Report Reference (`0x2908`) for input report `0x05` and subscribe. Subscribe to input report `0x02` for buttons when available. With a matching descriptor, the native service relays pressure from `hidraw` to `@thp_socket`.
 
 Standard Focus Pen skips the pressure subscription when input report `0x05` is missing or ambiguous. The NVT session and an available `0x02` button report stay active. Native pressure forwarding still requires a matching `hidraw` descriptor. Pro requires both an unambiguous GATT pressure report and an exact native descriptor match.
 

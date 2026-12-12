@@ -2,8 +2,9 @@
 
 - Development builds only. Leave the current AVB signing configuration unchanged; do not propose alternate bootloader keys for this Xiaomi device.
 
-- Start with the reported failure and relevant tracked files. Batch related reads. Skip extracted firmware, artifacts, and archived logs unless the task needs them. Read only the relevant parts of logs.
-- Do small fixes directly. Plan changes that span interfaces or partitions in verifiable steps. Reproduce first, fix the root cause, and leave unrelated files alone.
-- When a command fails twice for the same reason, stop repeating it. Address the first error, change approach, or report the blocker.
+- Start with the reported failure and relevant tracked files. Batch related reads. Stop exploring when you have enough evidence to act. Skip extracted firmware, artifacts, and archived logs unless the task needs them.
+- Do small fixes directly. Plan changes that span interfaces or partitions in verifiable steps. Reproduce a reported failure only if the cause is unclear. Fix the root cause and leave unrelated files alone.
+- Do not reread unchanged material or restart completed investigation after a handoff. If output was incomplete or a patch anchor is stale, read only the range needed to continue. Check delayed review findings against the current code and discard stale findings.
+- Do not repeat a failed command without a changed input, a new hypothesis, or evidence that the failure was temporary. Check required build inputs before starting a build. If an input is unavailable, report it and run the checks that are available.
 - Run the narrowest check that exercises the change. For docs, run `python3 tools/check_sheng_docs.py`. For the GATT actor, run `python3 tools/test_sheng_stylus_actor.py` with a host JDK. Use full ROM builds for image or cross-partition changes. Flash only when asked.
-- Read code and run focused tests. Do not add provenance or receipt inventories to guides. Keep build and flash verification inputs and license notices intact. Report the change, check result, and any blocker once.
+- Do not rerun a passing check unless the checked files, inputs, or environment changed. Stop when the requested result and its required checks are complete. Do not add provenance or receipt inventories to guides. Keep build and flash verification inputs and license notices intact. Report the change, check result, and any blocker once.

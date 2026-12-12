@@ -2,11 +2,21 @@
 
 `ShengStylus` owns discovery, GATT, input and display coordination, buttons, and the dock card. `vendor.lineage.sheng.stylus-service` exposes the stable AIDL interface `IPenController/default` and owns the native HID and touch-controller handles.
 
-- **Session:** One actor serializes GATT commands and rejects callbacks from stale sessions. Setup assigns two IDs, sends model parameters, configures timing and dock state, enables ready mode, and subscribes to HID reports.
+- **Session:** One actor serializes GATT commands and rejects callbacks from stale sessions. The app waits for native companion suppression before it assigns controller IDs or starts pen timing setup.
 - **Pressure:** The native service verifies the HID identity and model-specific descriptor before relaying pressure to THP. Standard Focus Pen can initialize with an unknown native descriptor; the service drops its pressure reports. If GATT report `0x05` is missing or ambiguous, the standard pen skips the pressure subscription and keeps any available button subscription. The NVT pen input stays enabled.
 - **Wake:** Charging uevents and display changes trigger a fresh dock, panel, and Bluetooth state read. A 500 ms timer backs this up. The Java and native paths wait for stable panel-on state; reacquiring the display vote does not restart the Java wake timer.
-- **Companion input:** The native service grabs the verified Bluetooth companion event nodes. It leaves the NVT pen and `hidraw` pressure path alone. Pointer mode releases the mouse node. A combined mouse and keyboard node stays grabbed unless its packaged key layout suppresses keyboard input.
-- **Cleanup:** Releasing the native session closes its input grabs. Binder client death and daemon exit also release them. The app does not replay the old InputManager journal. If the journal contains input IDs from the current boot, reboot after installing the updated app and vendor service together. The display vote has a separate Binder token. The native touch-controller journal still blocks new leases until interrupted hardware cleanup is confirmed.
-- **Build:** The product needs the app, permissions, vendor service, VINTF declaration, and SELinux labels. Update the frozen interface, client, and server together for AIDL changes.
+- **Companion input:** The native service uses `EVIOCGRAB` to suppress events from verified Bluetooth companions without disabling their Android input devices. A Pro mouse alone is not sufficient for setup. The service must also find a verified keyboard role. The grab does not affect the NVT digitizer or `hidraw` pressure.
+- **Pointer mode:** While the pen is ready and undocked, pointer mode exposes the mouse and keeps separate keyboard nodes grabbed. It can expose a combined node only if the installed key layout for that Bluetooth product suppresses its keyboard input. On leaving pointer mode, the service defers the grab if it sees a held key and retries on the next poll. If a key goes down between the state check and the grab, Android may miss its release.
+- **Cleanup:** The native service closes the grab descriptors when the session ends or its Binder client dies. Daemon exit also closes the descriptors. The separate native touch-controller journal still blocks new leases until interrupted hardware cleanup is confirmed.
+
+## Upgrade from InputManager suppression
+
+Install the updated app, vendor service, and SELinux policy together. The frozen AIDL interface does not change.
+
+The app reads the old journal without modifying it or enabling any input device. It can start if there is no journal, if a valid current-boot journal is empty, or if a valid journal is from an earlier boot. Reboot if the current boot has journal entries. An unreadable or invalid journal blocks setup; a reboot does not repair invalid data.
+
+## Runtime verification
+
+[`verify_sheng_stylus_runtime.py`](../tools/verify_sheng_stylus_runtime.py) qualifies only the historical r65 and r66 builds. [`capture_sheng_stylus_runtime.py`](../tools/capture_sheng_stylus_runtime.py) uses that qualification receipt. Both expect the old InputManager journal. Do not use them to qualify the evdev-grab service. Host tests do not verify the installed SELinux policy or physical pen behavior.
 
 See [Focus Pen integration](FOCUS_PEN_INTEGRATION.md) and [device app layout](PRODUCT_APPS.md).
