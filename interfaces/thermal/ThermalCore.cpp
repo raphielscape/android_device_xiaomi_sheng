@@ -169,12 +169,20 @@ const std::vector<SensorSpec>& ThermalCore::defaultShengSpecs() {
 ThermalCore::ThermalCore(std::string thermalSysfsRoot)
     : sysfsRoot_(std::move(thermalSysfsRoot)) {}
 
+void ThermalCore::setVirtualSkinProvider(VirtualSkinFn provider) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    virtualSkinFn_ = std::move(provider);
+}
+
 bool ThermalCore::init() {
     std::lock_guard<std::mutex> lock(mutex_);
     sensors_.clear();
     tznToIndex_.clear();
     cdevs_.clear();
     cdevToIndex_.clear();
+    discoveredZones_.clear();
+    discoveredCdevs_.clear();
+    skinTzn_ = -1;
     initialized_ = false;
 
     DIR* dir = opendir(sysfsRoot_.c_str());
@@ -183,6 +191,7 @@ bool ThermalCore::init() {
     }
 
     std::unordered_map<std::string, int> zoneByType;
+    std::unordered_map<std::string, int> allCdevByType;
     std::vector<CoolingDeviceState> foundCdevs;
 
     while (struct dirent* ent = readdir(dir)) {
@@ -206,6 +215,9 @@ bool ThermalCore::init() {
             if (!readTrimmedLine(sysfsRoot_ + "/" + std::string(name) + "/type", type)) {
                 continue;
             }
+            if (!type.empty()) {
+                allCdevByType.emplace(type, static_cast<int>(cdevn));
+            }
             auto it = coolingTypeMap().find(type);
             if (it == coolingTypeMap().end()) {
                 continue;
@@ -221,6 +233,9 @@ bool ThermalCore::init() {
         }
     }
     closedir(dir);
+
+    discoveredZones_ = zoneByType;
+    discoveredCdevs_ = std::move(allCdevByType);
 
     std::sort(foundCdevs.begin(), foundCdevs.end(),
               [](const CoolingDeviceState& a, const CoolingDeviceState& b) {
@@ -255,12 +270,28 @@ bool ThermalCore::init() {
         if (!s.noTripSet) {
             armDualTrips(s);
         }
+        if (s.kind == SensorKind::SKIN) {
+            skinTzn_ = s.tzn;
+        }
         tznToIndex_[s.tzn] = sensors_.size();
         sensors_.push_back(std::move(s));
     }
 
     initialized_ = !sensors_.empty();
     return initialized_;
+}
+
+int ThermalCore::skinZoneId() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return skinTzn_;
+}
+
+const std::unordered_map<std::string, int>& ThermalCore::discoveredZones() const {
+    return discoveredZones_;
+}
+
+const std::unordered_map<std::string, int>& ThermalCore::discoveredCdevs() const {
+    return discoveredCdevs_;
 }
 
 bool ThermalCore::isInitialized() const {
@@ -295,6 +326,13 @@ bool ThermalCore::hasCoolingKind(CdevKind kind) const {
 }
 
 bool ThermalCore::readZoneTemp(const SensorState& s, float& outValue) const {
+    if (s.kind == SensorKind::SKIN && virtualSkinFn_) {
+        int64_t virtualMc = 0;
+        if (virtualSkinFn_(virtualMc)) {
+            outValue = static_cast<float>(virtualMc) / s.scale;
+            return true;
+        }
+    }
     std::string line;
     const std::string path =
         sysfsRoot_ + "/thermal_zone" + std::to_string(s.tzn) + "/temp";

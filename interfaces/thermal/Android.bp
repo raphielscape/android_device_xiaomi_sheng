@@ -9,6 +9,7 @@ cc_binary {
     vintf_fragments: ["android.hardware.thermal-service.sheng.xml"],
     srcs: [
         "ThermalCore.cpp",
+        "ThermalGovernor.cpp",
         "ThermalNetlink.cpp",
         "ThermalService.cpp",
         "service.cpp",

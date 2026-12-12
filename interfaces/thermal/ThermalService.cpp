@@ -48,7 +48,8 @@ CoolingDevice toAidlCoolingDevice(const ::sheng::thermal::CoolingDeviceState& c)
 }  // namespace
 
 ThermalService::ThermalService(std::string thermalSysfsRoot)
-    : core_(std::move(thermalSysfsRoot)),
+    : core_(thermalSysfsRoot),
+      governor_(std::move(thermalSysfsRoot)),
       netlink_(
           [this](int tzn, int tripId) {
               core_.onTripEvent(tzn, tripId,
@@ -68,10 +69,23 @@ ThermalService::ThermalService(std::string thermalSysfsRoot)
                                     notifyCooling(c);
                                 });
           }) {
+    core_.setVirtualSkinProvider([this](int64_t& outMc) {
+        return governor_.computeVirtualSkinMc(outMc);
+    });
     if (!core_.init()) {
         LOG(ERROR) << "Failed to initialize sheng thermal sensors";
         return;
     }
+    governor_.init(core_.discoveredZones(), core_.discoveredCdevs());
+    (void)governor_.start([this](int64_t skinMc) {
+        const int skinTzn = core_.skinZoneId();
+        if (skinTzn >= 0) {
+            core_.onSampleEvent(skinTzn, static_cast<int>(skinMc),
+                                [this](const ::sheng::thermal::SensorState& s) {
+                                    notifyThermal(s);
+                                });
+        }
+    });
     if (!netlink_.start()) {
         LOG(WARNING) << "Thermal netlink monitor unavailable; operating in query mode";
     }

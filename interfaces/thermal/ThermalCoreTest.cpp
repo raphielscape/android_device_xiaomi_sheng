@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "ThermalCore.h"
+#include "ThermalGovernor.h"
 #include "ThermalNetlink.h"
 
 #include <cassert>
@@ -79,15 +80,52 @@ fs::path setupShengMockSysfs(int skinTempMc) {
     }
     addZone(root, 44, "pm8550b-ibat-lvl0", 937);
     addZone(root, 51, "quiet_therm", skinTempMc);
+    addZone(root, 52, "flash_therm", 34800);
+    addZone(root, 53, "cpu_therm", 38257);
+    addZone(root, 55, "wifi_therm", 36470);
+    addZone(root, 56, "charger_therm0", 37078);
     addZone(root, 57, "conn_therm", 34100);
     addZone(root, 67, "battery", 33600, false);
 
-    addCdev(root, 39, "battery", 0);
-    addCdev(root, 35, "kgsl", 0);
-    addCdev(root, 33, "display-fps", 0);
-    addCdev(root, 2, "cpufreq-cpu7", 0);
-    addCdev(root, 1, "cpufreq-cpu3", 0);
-    addCdev(root, 0, "cpufreq-cpu0", 0);
+    const fs::path msg = root / "thermal_message";
+    fs::create_directories(msg);
+    writeFile(msg / "board_sensor_temp", "0");
+    writeFile(msg / "thermal_max_brightness", "0");
+    writeFile(msg / "wifi_limit", "0");
+    writeFile(msg / "temp_state", "0");
+    writeFile(msg / "screen_state", "1");
+    writeFile(msg / "usb_online", "1");
+
+    const fs::path cpufreq = root / "cpufreq";
+    fs::create_directories(cpufreq / "policy0");
+    fs::create_directories(cpufreq / "policy3");
+    fs::create_directories(cpufreq / "policy7");
+    writeFile(cpufreq / "policy0/scaling_available_frequencies",
+              "307200 441600 556800 672000 787200 902400 1017600 1113600 1228800 1344000 1459200 "
+              "1555200 1670400 1785600 1900800 2016000");
+    writeFile(cpufreq / "policy3/scaling_available_frequencies",
+              "499200 614400 729600 844800 940800 1056000 1171200 1286400 1401600 1536000 1651200 "
+              "1785600 1920000 2054400 2188800 2323200 2457600 2592000 2707200");
+    writeFile(cpufreq / "policy7/scaling_available_frequencies",
+              "595200 729600 864000 998400 1132800 1248000 1363200 1478400 1593600 1708800 1843200 "
+              "1977600 2092800 2227200 2342400 2476800 2592000 2726400 2841600 2956800");
+    writeFile(root / "battery_capacity", "80");
+
+    auto addCdevMax = [&](int cdevn, const std::string& type, int curState, int maxState) {
+        addCdev(root, cdevn, type, curState);
+        writeFile(root / ("cooling_device" + std::to_string(cdevn)) / "max_state",
+                  std::to_string(maxState));
+    };
+    addCdevMax(39, "battery", 0, 16);
+    addCdevMax(36, "gpu", 0, 7);
+    addCdevMax(35, "kgsl", 0, 7);
+    addCdevMax(33, "display-fps", 0, 16);
+    addCdevMax(32, "cpu7", 0, 20);
+    addCdevMax(31, "cpu3", 0, 19);
+    addCdevMax(30, "cpu0", 0, 15);
+    addCdevMax(2, "cpufreq-cpu7", 0, 20);
+    addCdevMax(1, "cpufreq-cpu3", 0, 19);
+    addCdevMax(0, "cpufreq-cpu0", 0, 15);
 
     return root;
 }
@@ -146,10 +184,10 @@ void testBootInitAndThresholds() {
     // step_wise CPU zone must NOT have its trips overwritten
     assert(readFile(root / "thermal_zone14/trip_point_1_temp") == "125000");
 
-    // Verify deterministic sorted cooling devices (0, 1, 2, 33, 35, 39)
+    // Verify deterministic sorted cooling devices (0, 1, 2, 30, 31, 32, 33, 35, 36, 39)
     std::vector<CoolingDeviceState> cdevs;
     assert(core.readCoolingDevices(cdevs, false, CdevKind::CPU));
-    assert(cdevs.size() == 6);
+    assert(cdevs.size() == 10);
     for (size_t i = 1; i < cdevs.size(); ++i) {
         assert(cdevs[i].cdevn > cdevs[i - 1].cdevn);
     }
@@ -229,11 +267,81 @@ void testDualTripHysteresisAndNetlink() {
     fs::remove_all(root);
 }
 
+void testThermalGovernor() {
+    // Use exact live tablet thermistors: batt=33600, quiet=36046, chg=37078, wifi=36470, cpu=38257
+    const fs::path root = setupShengMockSysfs(36046);
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+
+    int64_t skinMc = 0;
+    assert(gov.computeVirtualSkinMc(skinMc));
+    assert(skinMc == 35266);  // Exact match to live board_sensor_temp formula
+
+    // Idle/warm 35.3 C: only charging step 7 (34 C), CPU/GPU/Wi-Fi unthrottled (0)
+    GovernorOutputs o1 = gov.stepOnce();
+    assert(o1.skinMc == 35266);
+    assert(o1.batteryCdev == 7);
+    assert(o1.cpu0Cdev == 0 && o1.cpu3Cdev == 0 && o1.cpu7Cdev == 0 && o1.gpuCdev == 0);
+    assert(readFile(root / "thermal_message/board_sensor_temp") == "35266");
+    assert(readFile(root / "cooling_device39/cur_state") == "7");
+
+    // Heat quiet_therm to 46.5 C -> skinMc ~ 45.7 C: CPU3/7, GPU=4, Wi-Fi=2, temp_state=110100000
+    writeFile(root / "thermal_zone51/temp", "46500");
+    GovernorOutputs o2 = gov.stepOnce();
+    assert(o2.skinMc > 45000);
+    assert(o2.batteryCdev == 15);
+    assert(o2.cpu3Cdev > 0 && o2.cpu7Cdev > 0);
+    assert(o2.gpuCdev == 4);
+    assert(o2.wifiLimit == 2);
+    assert(o2.tempState == 110100000);
+    assert(readFile(root / "thermal_message/wifi_limit") == "2");
+    assert(readFile(root / "thermal_message/temp_state") == "110100000");
+
+    // USB overheat (conn_therm >= 60 C) forces max battery cdev 16
+    writeFile(root / "thermal_zone57/temp", "60500");
+    GovernorOutputs o3 = gov.stepOnce();
+    assert(o3.batteryCdev == 16);
+    writeFile(root / "thermal_zone57/temp", "34100");
+
+    // Heat further to 52 C -> skin > 51 C: backlight capped (160), cpu0 capped, temp_state=112300001
+    writeFile(root / "thermal_zone51/temp", "52000");
+    GovernorOutputs o4 = gov.stepOnce();
+    assert(o4.cpu0Cdev > 0 && o4.maxBrightness == 160 && o4.tempState == 112300001);
+
+    // Cool down to 28 C -> all cooling levels release cleanly to 0
+    writeFile(root / "thermal_zone51/temp", "28000");
+    GovernorOutputs o5 = gov.stepOnce();
+    assert(o5.batteryCdev == 0 && o5.cpu0Cdev == 0 && o5.cpu3Cdev == 0 && o5.cpu7Cdev == 0 &&
+           o5.gpuCdev == 0 && o5.maxBrightness == 0 && o5.wifiLimit == 0 && o5.tempState == 0);
+
+    // Low battery BCL (SOC <= 5%) caps CPU3 & CPU7, clears at >= 6%
+    writeFile(root / "battery_capacity", "5");
+    GovernorOutputs o6 = gov.stepOnce();
+    assert(o6.cpu3Cdev > 0 && o6.cpu7Cdev > 0);
+    writeFile(root / "battery_capacity", "6");
+    GovernorOutputs o7 = gov.stepOnce();
+    assert(o7.cpu3Cdev == 0 && o7.cpu7Cdev == 0);
+
+    // Worker thread start/stop must exit cleanly without leak or hang
+    int cbCount = 0;
+    assert(gov.start([&](int64_t) { ++cbCount; }));
+    usleep(30000);
+    gov.stop();
+    assert(cbCount >= 1);
+
+    fs::remove_all(root);
+}
+
 }  // namespace
 
 int main() {
     testBootInitAndThresholds();
     testDualTripHysteresisAndNetlink();
+    testThermalGovernor();
     std::cout << "ThermalCoreTest passed.\n";
     return 0;
 }

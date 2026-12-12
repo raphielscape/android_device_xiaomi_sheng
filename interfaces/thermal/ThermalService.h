@@ -3,6 +3,7 @@
 #pragma once
 
 #include "ThermalCore.h"
+#include "ThermalGovernor.h"
 #include "ThermalNetlink.h"
 
 #include <aidl/android/hardware/thermal/BnThermal.h>
@@ -63,6 +64,7 @@ class ThermalService final : public BnThermal {
     void notifyCooling(const ::sheng::thermal::CoolingDeviceState& c);
 
     ::sheng::thermal::ThermalCore core_;
+    ::sheng::thermal::ThermalGovernor governor_;
     ::sheng::thermal::ThermalNetlink netlink_;
 
     std::mutex thermalCbMutex_;

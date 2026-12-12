@@ -80,14 +80,19 @@ struct DualTripTargets {
 
 using SensorNotifyFn = std::function<void(const SensorState&)>;
 using CdevNotifyFn = std::function<void(const CoolingDeviceState&)>;
+using VirtualSkinFn = std::function<bool(int64_t& outMc)>;
 
 class ThermalCore {
   public:
     explicit ThermalCore(std::string thermalSysfsRoot = "/sys/class/thermal");
 
+    void setVirtualSkinProvider(VirtualSkinFn provider);
     bool init();
 
     bool isInitialized() const;
+    int skinZoneId() const;
+    const std::unordered_map<std::string, int>& discoveredZones() const;
+    const std::unordered_map<std::string, int>& discoveredCdevs() const;
     bool hasSensorKind(SensorKind kind) const;
     bool hasCoolingKind(CdevKind kind) const;
 
@@ -113,9 +118,13 @@ class ThermalCore {
                                     const SensorNotifyFn& onThrottle) const;
 
     std::string sysfsRoot_;
+    VirtualSkinFn virtualSkinFn_;
     mutable std::mutex mutex_;
+    std::unordered_map<std::string, int> discoveredZones_;
+    std::unordered_map<std::string, int> discoveredCdevs_;
     std::vector<SensorState> sensors_;
     std::unordered_map<int, size_t> tznToIndex_;
+    int skinTzn_ = -1;
     std::vector<CoolingDeviceState> cdevs_;
     std::unordered_map<int, size_t> cdevToIndex_;
     bool initialized_ = false;
