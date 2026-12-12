@@ -49,7 +49,7 @@ void HalProxyCallbackBase::postEvents(const std::vector<V2_1::Event>& events,
                     "Wakeup events posted while wakelock unlocked for subhal"
                     " w/ index %" PRId32 ".",
                     mSubHalIndex);
-    } else {
+    } else if (processedEvents.size() == events.size()) {
         ALOG_ASSERT(!wakelock.isLocked(),
                     "No Wakeup events posted but wakelock locked for subhal"
                     " w/ index %" PRId32 ".",

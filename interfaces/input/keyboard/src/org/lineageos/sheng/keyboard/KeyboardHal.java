@@ -75,6 +75,7 @@ final class KeyboardHal {
             reply.verifySuccess();
             return reply.readInt32() == 66;
         } catch (RemoteException | RuntimeException error) {
+            try { service.unlinkToDeath(death); } catch (RuntimeException ignored) {}
             service = null;
             ++generation;
             handler.post(() -> listener.onTransportLost());
