@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libqti-perfd-client.sheng",
+    stem: "libqti-perfd-client",
+    overrides: ["libqti-perfd-client"],
+    vendor: true,
+    srcs: ["QtiPerfdClientShim.cpp"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
+
+cc_test_host {
+    name: "QtiPerfdClientShimTest",
+    srcs: [
+        "QtiPerfdClientShim.cpp",
+        "QtiPerfdClientShimTest.cpp",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

@@ -333,6 +333,9 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.pixel-libperfmgr
 endif
 
+PRODUCT_PACKAGES += \
+    libqti-perfd-client.sheng
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
 
@@ -448,11 +451,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml
-
-# Vendor configurations
-# Retain display boost hints while leaving compositor affinity to task profiles.
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/perf/perfboostsconfig.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/perfboostsconfig.xml
 
 $(call inherit-product, vendor/xiaomi/sheng/sheng-vendor.mk)
 
