@@ -1664,7 +1664,6 @@ vendor/lib64/libos.so
 vendor/lib64/libpal_net_if.so
 vendor/lib64/libpdmapper.so
 vendor/lib64/libpdnotifier.so
-vendor/lib64/libperfgluelayer.so
 vendor/lib64/libperipheral_client.so
 vendor/lib64/libpowercore.so
 vendor/lib64/libpsmoptfeature.so

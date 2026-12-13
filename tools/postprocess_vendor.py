@@ -115,58 +115,65 @@ def attach_arm32_audio_runtime(text):
     return result
 
 
-# Blobs that the device tree builds from source under the same module name.
-# They are not in proprietary-files.txt; a vendor tree extracted before their
-# removal still declares them, which duplicates the module and its install path.
-DEVICE_OWNED_MODULES = (
-    'libqti-perfd-client',
-    'android.hardware.gatekeeper@1.0-service-qti',
-)
-
-
-def remove_device_owned_modules(text):
-    for name in DEVICE_OWNED_MODULES:
-        marker = '\n    name: "' + name + '",\n'
-        if text.count(marker) > 1:
-            raise ValueError('Duplicate vendor declarations of ' + name)
-        if marker not in text:
+def listed_blobs(proprietary_files: Path):
+    """Return the vendor-tree paths that proprietary-files.txt extracts."""
+    listed = set()
+    for line in proprietary_files.read_text().splitlines():
+        entry = line.split('#', 1)[0].strip()
+        if not entry:
             continue
-        index = text.index(marker)
-        start = text.rindex('\n', 0, index) + 1  # the "<module_type> {" line
-        end = text.index('\n}\n', index) + 3
-        text = text[:start] + text[end:].lstrip('\n')
-    return text
+        entry = entry.lstrip('-').split('|', 1)[0].split(';', 1)[0]
+        listed.update(path for path in entry.split(':') if path)
+    return listed
 
 
-# ARM32 blobs without an ARM32 client in this product: the Xiaomi CIT sensor
-# service closure. Its 32-bit files are not in proprietary-files.txt; a vendor
-# tree extracted before their removal still declares the ARM32 variants.
-ARM64_ONLY_MODULES = (
-    'vendor.xiaomi.sensor.citsensorservice@1.1',
-    'vendor.xiaomi.sensor.citsensorservice@2.0',
-    'vendor.xiaomi.sensor.citsensorservice@2.0-impl',
-    'libclient2slpi.notifier',
-    'libsensor_cal@2.0',
-    'libssccalapi@2.0',
-)
+def prune_unlisted_blobs(bp_text, mk_text, listed):
+    """Remove vendor declarations of blobs that proprietary-files.txt does not list.
 
-
-def disable_arm32_variants(text):
+    A vendor tree extracted before a blob left the list still declares it. That
+    duplicates modules the device tree builds from source, installs services
+    that the device replaced, and keeps ARM32 variants of ARM64-only blobs.
+    A module is removed when none of its sources are listed; an architecture
+    variant is disabled when none of its sources are listed. A current
+    extraction is unchanged.
+    """
     import re
-    for name in ARM64_ONLY_MODULES:
-        marker = '\n    name: "' + name + '",\n'
-        if text.count(marker) > 1:
-            raise ValueError('Duplicate vendor declarations of ' + name)
-        if marker not in text:
-            continue
-        start = text.index(marker)
-        end = text.index('\n}\n', start) + 3
-        section = re.sub(r'(android_arm:\s*\{)(.*?)(\n        \},)',
-                         lambda m: m.group(1) + '\n            enabled: false,'
-                         + re.sub(r'\n            enabled: (?:true|false),', '', m.group(2))
-                         + m.group(3), text[start:end], flags=re.S)
-        text = text[:start] + section + text[end:]
-    return text
+    removed = set()
+
+    def prune_arch(match):
+        sources = re.findall(r'"proprietary/([^"]+)"', match.group(2))
+        if not sources or any(source in listed for source in sources):
+            return match.group(0)
+        body = re.sub(r'\n            enabled: (?:true|false),', '', match.group(2))
+        return match.group(1) + '\n            enabled: false,' + body + match.group(3)
+
+    def prune_module(match):
+        body = match.group(2)
+        name = re.search(r'^    name: "([^"]+)",$', body, re.M)
+        sources = re.findall(r'"proprietary/([^"]+)"', body)
+        if not name or not sources:
+            return match.group(0)
+        if not any(source in listed for source in sources):
+            removed.add(name.group(1))
+            return ''
+        body = re.sub(r'(android_arm(?:64)?:\s*\{)(.*?)(\n        \},)', prune_arch, body, flags=re.S)
+        return match.group(1) + ' {\n' + body + '\n}\n' + match.group(3)
+
+    bp_text = re.sub(r'^(\w+) \{\n(.*?)\n\}\n(\n?)', prune_module, bp_text, flags=re.S | re.M)
+
+    def keep(line):
+        copy = re.match(r'^\s+vendor/xiaomi/sheng/proprietary/([^:\s]+):', line)
+        if copy:
+            return copy.group(1) in listed
+        package = re.match(r'^    (\S+)( \\)?$', line)
+        return not (package and package.group(1) in removed)
+
+    lines = [line for line in mk_text.split('\n') if keep(line)]
+    for index, line in enumerate(lines):
+        last = index + 1 == len(lines) or not lines[index + 1].startswith('    ')
+        if last and line.endswith(' \\'):
+            lines[index] = line[:-2]
+    return bp_text, '\n'.join(lines)
 
 
 def postprocess_vendor(vendor: Path, *, qti_candidate=False):
@@ -174,8 +181,12 @@ def postprocess_vendor(vendor: Path, *, qti_candidate=False):
         raise ValueError('The single-main QTI candidate failed teardown and cannot be selected; '
                          'qualify the separate bootstrap/payload before integration')
     bp = vendor/'Android.bp'
-    text = attach_arm32_audio_runtime(remove_qti_bootstrap_installer(
-        disable_arm32_variants(remove_device_owned_modules(bp.read_text()))))
+    mk = vendor/'sheng-vendor.mk'
+    listed = listed_blobs(Path(__file__).resolve().parents[1]/'proprietary-files.txt')
+    text, mk_text = prune_unlisted_blobs(bp.read_text(), mk.read_text(), listed)
+    if mk_text != mk.read_text():
+        mk.write_text(mk_text)
+    text = attach_arm32_audio_runtime(remove_qti_bootstrap_installer(text))
     needle = '    name: "libar-gsl",\n'
     properties = ('    header_libs: ["libsheng_gsl_headers"],\n'
                   '    export_header_lib_headers: ["libsheng_gsl_headers"],\n')
