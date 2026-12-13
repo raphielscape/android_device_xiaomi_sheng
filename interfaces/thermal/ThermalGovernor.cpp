@@ -168,6 +168,9 @@ const std::vector<StepRule>& tempStateFlashRules() {
 // CPU0, display-fps, backlight, temp_state and charging use the normal rules in both modes.
 constexpr int64_t kMgameSconfig = 19;
 
+// While an overheat ceiling is active the charge current is capped at this value.
+constexpr int64_t kCeilingChargeUa = 500000;
+
 const std::vector<StepRule>& mgameCpu3Rules() {
     static const std::vector<StepRule> kRules = {
         {46000, 45000, 1171200},
@@ -208,7 +211,12 @@ ThermalGovernor::ThermalGovernor(std::string sysfsRoot, std::string cpufreqRoot,
                                  std::string batteryCapPath)
     : sysfsRoot_(std::move(sysfsRoot)),
       cpufreqRoot_(std::move(cpufreqRoot)),
-      batteryCapPath_(std::move(batteryCapPath)) {}
+      batteryCapPath_(std::move(batteryCapPath)) {
+    const size_t slash = batteryCapPath_.rfind('/');
+    chargeCurrentPath_ = (slash == std::string::npos ? std::string()
+                                                     : batteryCapPath_.substr(0, slash + 1)) +
+                         "constant_charge_current";
+}
 
 ThermalGovernor::~ThermalGovernor() {
     stop();
@@ -441,10 +449,17 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling (2 C hysteresis).
     // An unreadable input stays 0 and may still miss a trigger, but it must not clear an
     // active ceiling: the clear needs all three zones read and below their clear thresholds.
-    state_.batteryLevel = evalSteps(batteryStepRules(), state_.batteryLevel, skinMc);
-    out.batteryCdev = (state_.batteryLevel > 0)
-                          ? batteryStepRules()[state_.batteryLevel - 1].target
-                          : 0;
+    // Stock mgame has no battery cooling-device steps: the SIC controller below limits the
+    // charge current instead. Keep the steps if the SIC node cannot be written.
+    if (mgame && sicWriteOk_) {
+        state_.batteryLevel = 0;
+        out.batteryCdev = 0;
+    } else {
+        state_.batteryLevel = evalSteps(batteryStepRules(), state_.batteryLevel, skinMc);
+        out.batteryCdev = (state_.batteryLevel > 0)
+                              ? batteryStepRules()[state_.batteryLevel - 1].target
+                              : 0;
+    }
     if (usbMc >= 60000 || battMc >= 48000 || chg0Mc >= 58000) {
         state_.batteryCeilingActive = true;
     } else if (state_.batteryCeilingActive && inputsReadable &&
@@ -455,6 +470,33 @@ GovernorOutputs ThermalGovernor::stepOnce() {
         out.batteryCdev = (cdevBattery_.maxState > 0) ? cdevBattery_.maxState : 16;
     }
     writeCdevIfChanged(cdevBattery_, out.batteryCdev);
+
+    // 1b. SIC charge-current controller (stock mi_thermald algorithm).
+    {
+        int64_t online = 0;
+        int64_t screen = 1;
+        int64_t chargerTemp = 0;
+        int64_t current = 0;
+        const bool usbOnline =
+            readInt64(sysfsRoot_ + "/thermal_message/usb_online", online) && online != 0;
+        (void)readInt64(sysfsRoot_ + "/thermal_message/screen_state", screen);
+        (void)readInt64(sysfsRoot_ + "/thermal_message/charger_temp", chargerTemp);
+        const bool haveCurrent = readInt64(chargeCurrentPath_, current);
+        if (!haveCurrent) {
+            current = (lastChargeUa_ > 0) ? lastChargeUa_ : SicController::kDefaultUa;
+        }
+        const int64_t request = SicController::applyCeiling(
+            state_.batteryCeilingActive, kCeilingChargeUa,
+            sic_.step(mgame ? SicProfile::Mgame : SicProfile::Normal, usbOnline,
+                      SicController::offsetMc(chargerTemp, screen != 0), skinMc, current));
+        out.chargeCurrentUa = request;
+        if (haveCurrent && current == request) {
+            sicWriteOk_ = true;
+        } else {
+            sicWriteOk_ = writeInt64(chargeCurrentPath_, request);
+        }
+        lastChargeUa_ = request;
+    }
 
     // 2. Low-battery BCL check (SOC <= 5% triggers, >= 6% clears)
     int64_t soc = 100;

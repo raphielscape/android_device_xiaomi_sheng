@@ -11,6 +11,7 @@ cc_binary {
         "ThermalCore.cpp",
         "ThermalGovernor.cpp",
         "ThermalNetlink.cpp",
+        "ThermalSic.cpp",
         "ThermalService.cpp",
         "service.cpp",
     ],

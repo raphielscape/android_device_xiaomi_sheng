@@ -11,6 +11,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "ThermalSic.h"
+
 namespace sheng::thermal {
 
 struct StepRule {
@@ -45,6 +47,7 @@ struct GovernorOutputs {
     int64_t maxBrightness = 0;  // 0 = uncapped
     int64_t wifiLimit = 0;
     int64_t tempState = 0;
+    int64_t chargeCurrentUa = 0;  // SIC request written to constant_charge_current, 0 = none
     bool performanceMode = false;  // thermal_message/sconfig selects the stock mgame profile
     bool skinValid = false;  // false when the skin inputs could not be read this step
 };
@@ -103,6 +106,7 @@ class ThermalGovernor {
     std::string sysfsRoot_;
     std::string cpufreqRoot_;
     std::string batteryCapPath_;
+    std::string chargeCurrentPath_;
 
     // Thermal zone IDs (-1 if absent)
     int tzQuiet_ = -1;
@@ -126,6 +130,9 @@ class ThermalGovernor {
     std::vector<int64_t> freqs3_;
     std::vector<int64_t> freqs7_;
 
+    SicController sic_;
+    bool sicWriteOk_ = false;
+    int64_t lastChargeUa_ = 0;
     GovernorStepState state_;
     int64_t lastMaxBrightness_ = -1;
     int64_t lastWifiLimit_ = -1;

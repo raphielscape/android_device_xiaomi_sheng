@@ -3,6 +3,7 @@
 #include "ThermalCore.h"
 #include "ThermalGovernor.h"
 #include "ThermalNetlink.h"
+#include "ThermalSic.h"
 
 #include <algorithm>
 #include <cassert>
@@ -421,9 +422,11 @@ void testPerformanceModeTables() {
             assert(m.gpuCdev == n.gpuCdev && m.wifiLimit == n.wifiLimit);
         }
         // These never depend on the mode.
-        assert(m.cpu0Cdev == n.cpu0Cdev && m.batteryCdev == n.batteryCdev &&
-               m.displayFpsCdev == n.displayFpsCdev && m.maxBrightness == n.maxBrightness &&
-               m.tempState == n.tempState);
+        assert(m.cpu0Cdev == n.cpu0Cdev && m.displayFpsCdev == n.displayFpsCdev &&
+               m.maxBrightness == n.maxBrightness && m.tempState == n.tempState);
+        // Mode 19 has no battery steps: the SIC controller limits charging, and the skin
+        // clamp at 46.5 C stays.
+        if (i > 0) assert(m.batteryCdev == (skin >= 46500 ? 16 : 0));
         // The tuned tables' own breakpoints.
         if (skin < 46000) assert(m.cpu3Cdev == 0 && m.cpu7Cdev == 0 && m.gpuCdev == 0);
         if (skin >= 46000) assert(m.cpu3Cdev > 0 && m.cpu7Cdev > 0);
@@ -463,6 +466,134 @@ void testPerformanceModeKeepsOverheatCeiling() {
     ModeRig rig("19");
     writeFile(rig.root / "thermal_zone57/temp", "60500");
     assert(rig.at(34000).batteryCdev == 16);
+}
+
+std::string chargeNode(const ModeRig& rig) { return (rig.root / "constant_charge_current").string(); }
+
+void testSicControllerMath() {
+    // Level selection, hysteresis (clear at <=) and the PID step, normal profile.
+    SicController c;
+    const auto on = [&](int64_t t, int64_t cur, int64_t off = 0) {
+        return c.step(SicProfile::Normal, true, off, t, cur);
+    };
+    {
+        SicController cold;
+        assert(cold.step(SicProfile::Normal, true, 0, 14000, 5000000) == SicController::kDefaultUa &&
+               cold.level() == -1);
+    }
+    assert(on(36000, 22000000) == 22000000 && c.level() == 2);  // e = 0, clamped to max
+    // 1 C step up: derivative -1000*10650000 and integral -1000*670000, in uA after /1000.
+    assert(on(37000, 22000000) == 22000000 - 11320000 && c.level() == 2);
+    // Steady 37 C: only the integral acts.
+    assert(on(37000, 10000000) == 10000000 - 670000);
+    // The clamp holds at the band's minimum (7.3 A in level 2).
+    for (int i = 0; i < 40; ++i) (void)on(37000, 7300000);
+    assert(on(37000, 7300000) == 7300000);
+    {
+        // At the setpoint nothing moves, so only the clamp acts, to the exact band edge.
+        SicController edge;
+        assert(edge.step(SicProfile::Normal, true, 0, 36000, 7299999) == 7300000);
+        assert(edge.step(SicProfile::Normal, true, 0, 36000, 7300001) == 7300001);
+    }
+    // Level 3 trigger is 38.5 C and clears at 37.5 C (inclusive).
+    (void)on(38500, 9000000);
+    assert(c.level() == 3);
+    (void)on(37600, 9000000);
+    assert(c.level() == 3);
+    (void)on(37500, 9000000);
+    assert(c.level() == 2);
+    // Offline: default current, whatever the temperature.
+    assert(c.step(SicProfile::Normal, false, 0, 45600, 1000000) == SicController::kDefaultUa);
+    // Hottest level: capped at 0.3 A.
+    assert(on(45600, 22000000) == 300000 && c.level() == 8);
+    // A profile switch clears the level state.
+    assert(c.step(SicProfile::Mgame, true, 0, 20000, 22000000) == 22000000 && c.level() == 0);
+}
+
+void testSicOffsetBands() {
+    const auto& m = SicController::rows(SicProfile::Mgame);
+    // Offset 0 is the profile.
+    const auto id = SicController::adjust(m, 0);
+    for (size_t i = 0; i < m.size(); ++i) {
+        assert(id[i].maxMa == m[i].maxMa && id[i].minMa == m[i].minMa);
+    }
+    // Offset 8 C widens levels 3..6 to the full 22 A and level 7 to [2, 22] A.
+    const auto w = SicController::adjust(m, 8000);
+    for (size_t i = 0; i <= 6; ++i) assert(w[i].maxMa == 22000 && w[i].minMa == 22000);
+    assert(w[7].maxMa == 22000 && w[7].minMa == 2000);
+    assert(w[8].maxMa == m[8].maxMa && w[9].maxMa == m[9].maxMa);
+    // Bigger offsets never narrow a band, and setpoints and gains never change.
+    for (SicProfile p : {SicProfile::Normal, SicProfile::Mgame}) {
+        const auto& rows = SicController::rows(p);
+        for (int64_t off = 0; off < 8000; off += 1000) {
+            const auto a = SicController::adjust(rows, off);
+            const auto b = SicController::adjust(rows, off + 1000);
+            for (size_t i = 0; i < rows.size(); ++i) {
+                assert(a[i].maxMa <= b[i].maxMa && a[i].minMa <= b[i].minMa);
+                assert(b[i].minMa <= b[i].maxMa && b[i].maxMa <= 22000);
+                assert(b[i].targetMc == rows[i].targetMc && b[i].ki == rows[i].ki &&
+                       b[i].ks == rows[i].ks && b[i].kc == rows[i].kc &&
+                       b[i].trigMc == rows[i].trigMc && b[i].clrMc == rows[i].clrMc);
+            }
+        }
+    }
+    // charger_temp: clamped to 0..8 C. Screen on gives no offset (profile proportion 0).
+    assert(SicController::offsetMc(-3, false) == 0 && SicController::offsetMc(5, false) == 5000 &&
+           SicController::offsetMc(99, false) == 8000);
+    assert(SicController::offsetMc(8, true) == 0);
+    // Mgame level 5 at 39 C: normal cap 18 A, 22 A with the 8 C offset.
+    SicController a;
+    SicController b;
+    assert(a.step(SicProfile::Mgame, true, 0, 39000, 22000000) == 18000000 && a.level() == 5);
+    assert(b.step(SicProfile::Mgame, true, 8000, 39000, 22000000) == 22000000);
+    assert(SicController::applyCeiling(true, 500000, 22000000) == 500000);
+    assert(SicController::applyCeiling(true, 500000, 300000) == 300000);
+    assert(SicController::applyCeiling(false, 500000, 22000000) == 22000000);
+}
+
+void testSicGovernorWrites() {
+    ModeRig rig("19");
+    writeFile(rig.root / "thermal_message/usb_online", "1");
+    writeFile(rig.root / "thermal_message/screen_state", "0");
+    writeFile(rig.root / "constant_charge_current", "22000000");
+    // 39 C in mode 19 with the screen off and no offset: level 5 caps at 18 A.
+    GovernorOutputs o = rig.at(39000);
+    assert(o.chargeCurrentUa == 18000000 && readFile(chargeNode(rig)) == "18000000");
+    // charger_temp 8 with the screen off widens level 5 to [22, 22] A.
+    writeFile(rig.root / "thermal_message/charger_temp", "8");
+    o = rig.at(39000);
+    assert(o.chargeCurrentUa == 22000000 && readFile(chargeNode(rig)) == "22000000");
+    // Screen on cancels the offset again.
+    writeFile(rig.root / "thermal_message/screen_state", "1");
+    writeFile(rig.root / "constant_charge_current", "22000000");
+    assert(rig.at(39000).chargeCurrentUa == 18000000);
+    // Unplugged: default current.
+    writeFile(rig.root / "thermal_message/usb_online", "0");
+    assert(rig.at(39000).chargeCurrentUa == 22000000);
+    writeFile(rig.root / "thermal_message/usb_online", "1");
+    // Overheat ceiling caps the request at 0.5 A.
+    writeFile(rig.root / "thermal_zone57/temp", "60500");
+    o = rig.at(30000);
+    assert(o.chargeCurrentUa == 500000 && readFile(chargeNode(rig)) == "500000");
+}
+
+void testSicNodeUnwritableKeepsBatterySteps() {
+    ModeRig rig("19");
+    // A directory in place of the node: it can be neither read nor written.
+    fs::create_directories(rig.root / "constant_charge_current");
+    for (int i = 0; i < 3; ++i) {
+        const GovernorOutputs o = rig.at(42000);
+        assert(o.performanceMode && o.batteryCdev > 0);
+    }
+}
+
+void testSicNormalModeKeepsBatterySteps() {
+    ModeRig rig(nullptr);
+    writeFile(rig.root / "constant_charge_current", "22000000");
+    for (int i = 0; i < 3; ++i) {
+        const GovernorOutputs o = rig.at(42000);
+        assert(!o.performanceMode && o.batteryCdev > 0 && o.chargeCurrentUa > 0);
+    }
 }
 
 }  // namespace
@@ -637,6 +768,11 @@ int main() {
     testPerformanceModeTables();
     testPerformanceModeSwitch();
     testPerformanceModeKeepsOverheatCeiling();
+    testSicControllerMath();
+    testSicOffsetBands();
+    testSicGovernorWrites();
+    testSicNodeUnwritableKeepsBatterySteps();
+    testSicNormalModeKeepsBatterySteps();
     testFastDropKeepsDownTripReachable();
     testRawSkinSampleIgnoredWithVirtualSkin();
     testHysteresisBelowThresholdGap();
