@@ -23,6 +23,11 @@ bool usesV3LeAudioCodec(const bt3::LeAudioCodecConfiguration& codec) {
     return codec.getTag() == bt3::LeAudioCodecConfiguration::aptxAdaptiveLeConfig;
 }
 
+// CodecType values that the V2 backend does not define.
+bool isV3OnlyCodecType(bt3::CodecType type) {
+    return type == bt3::CodecType::APTX_ADAPTIVE_LE || type == bt3::CodecType::APTX_ADAPTIVE_LEX;
+}
+
 template <typename WriteIn, typename ReadOut>
 ::ndk::ScopedAStatus forwardCall(AIBinder* target, transaction_code_t code, WriteIn writeIn,
                                  ReadOut readOut) {
@@ -57,15 +62,15 @@ bool isUnsupportedV3AudioConfig(const bt3::AudioConfiguration& config) {
     switch (config.getTag()) {
         case Tag::a2dpConfig: {
             const auto& codec = config.get<Tag::a2dpConfig>();
-            return codec.codecType == bt3::CodecType::APTX_ADAPTIVE_LE ||
-                   codec.codecType == bt3::CodecType::APTX_ADAPTIVE_LEX;
+            return isV3OnlyCodecType(codec.codecType);
         }
         case Tag::leAudioConfig: {
             const auto& le = config.get<Tag::leAudioConfig>();
-            return usesV3LeAudioCodec(le.leAudioCodecConfig);
+            return isV3OnlyCodecType(le.codecType) || usesV3LeAudioCodec(le.leAudioCodecConfig);
         }
         case Tag::leAudioBroadcastConfig: {
             const auto& bc = config.get<Tag::leAudioBroadcastConfig>();
+            if (isV3OnlyCodecType(bc.codecType)) return true;
             for (const auto& entry : bc.streamMap) {
                 if (usesV3LeAudioCodec(entry.leAudioCodecConfig)) return true;
             }
