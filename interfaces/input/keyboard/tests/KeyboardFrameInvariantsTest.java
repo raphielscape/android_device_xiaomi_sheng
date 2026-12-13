@@ -34,7 +34,33 @@ public final class KeyboardFrameInvariantsTest {
         check(Arrays.equals(Arrays.copyOfRange(frame, 2, 68), stock), "matches stock 66-byte write");
     }
 
+    /**
+     * Real MCU-to-host frames from the tablet kernel log (nano_charge: recv data1), captured while the
+     * keyboard was undocked: report 0x22 command 0xf0 (2-byte payload) and report 0x23 command 0xa2
+     * (13-byte payload). Each must pass validReply, and no strict prefix may pass.
+     */
+    private static void capturedFrames() {
+        String[] hex = {
+            "22 31 38 80 f0 02 25 00 22",
+            "23 31 38 80 a2 0d 01 00 ff 00 00 00 01 10 f9 ff 4f 50 00 63",
+            "23 31 38 80 a2 0d 01 00 ff 00 00 00 01 10 f9 ff 4f 61 00 74",
+            "23 31 38 80 a2 0d 01 00 ff 00 00 00 01 10 f9 ff 4f 70 00 83",
+        };
+        for (String line : hex) {
+            String[] t = line.split(" ");
+            byte[] f = new byte[t.length];
+            for (int i = 0; i < f.length; i++) f[i] = (byte) Integer.parseInt(t[i], 16);
+            check(KeyboardProtocol.validReply(f), "captured frame accepted: " + line);
+            for (int n = 0; n < f.length; n++) check(!KeyboardProtocol.validReply(Arrays.copyOf(f, n)), "captured prefix rejected");
+            for (int i = 0; i < f.length; i++) {
+                byte[] g = f.clone(); g[i] ^= 0x01;
+                check(!KeyboardProtocol.validReply(g) || i == 5, "captured frame bit flip at " + i);
+            }
+        }
+    }
+
     public static void main(String[] args) {
+        capturedFrames();
         stockWire(KeyboardProtocol.version(0x38), false, false);
         stockWire(KeyboardProtocol.feature(0x25, true), true, true);
         requestFrame(KeyboardProtocol.version(0x38), "version kb");
