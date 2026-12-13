@@ -365,6 +365,13 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     vendor.qti.qspa-service
 
+# Development builds can trust adb public keys from the first boot, before the
+# USB debugging prompt can appear. Set SHENG_ADB_KEYS to a file of adb public
+# keys inside the source tree (Soong requires that); release builds leave it unset.
+ifneq ($(SHENG_ADB_KEYS),)
+PRODUCT_ADB_KEYS := $(SHENG_ADB_KEYS)
+endif
+
 # Security
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-service-qti \
