@@ -10,6 +10,10 @@ parser.add_argument('--project', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
 args=parser.parse_args()
 device=Path(__file__).resolve().parents[1]
+# The kernel toolchain the ROM build uses: <ROM>/../diagnostics/kernel618-android-deps
+# (SHENG_KERNEL_DEPS in interfaces/kernel/6.18/BoardConfig.mk).
+clang_bin=(device.parents[2].parent/'diagnostics/kernel618-android-deps/prebuilts/clang/host/'
+           'linux-x86/clang-r584948c/bin')
 root=args.build_root.resolve()/'k618'
 project=args.project.resolve()
 out=args.output.resolve()
@@ -17,7 +21,7 @@ assert not out.exists(), 'Use a new output directory'
 qualification=args.build_root.resolve()/'qualified/verification.json'
 qual=json.loads(qualification.read_text())
 assert qual['passed']
-final_image = qualify_kernel_image(root/'out-gki', Path('/root/sheng-pixelos/diagnostics/kernel618-android-deps/prebuilts/clang/host/linux-x86/clang-r584948c/bin/llvm-objcopy'))
+final_image = qualify_kernel_image(root/'out-gki', clang_bin/'llvm-objcopy')
 for name in ('namespaces','dependency-graph'):
     assert json.loads((qualification.parent/(name+'.json')).read_text())['passed']
 collection=json.loads((qualification.parent/'modules/collection.json').read_text())
@@ -75,7 +79,7 @@ out.mkdir()
 (out/'requirements.json').write_text(json.dumps(requirements, indent=2)+'\n')
 (out/'module-plan.json').write_text(json.dumps(plan, indent=2)+'\n')
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-strip=Path('/root/sheng-pixelos/diagnostics/kernel618-android-deps/prebuilts/clang/host/linux-x86/clang-r584948c/bin/llvm-strip')
+strip=clang_bin/'llvm-strip'
 cert=root/'out-gki/certs/signing_key.x509'
 key=root/'out-gki/certs/signing_key.pem'
 sign=root/'out-gki/scripts/sign-file'
