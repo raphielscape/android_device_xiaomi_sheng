@@ -115,12 +115,36 @@ def attach_arm32_audio_runtime(text):
     return result
 
 
+# Blobs that the device tree builds from source under the same module name.
+# They are not in proprietary-files.txt; a vendor tree extracted before their
+# removal still declares them, which duplicates the module and its install path.
+DEVICE_OWNED_MODULES = (
+    'libqti-perfd-client',
+    'android.hardware.gatekeeper@1.0-service-qti',
+)
+
+
+def remove_device_owned_modules(text):
+    for name in DEVICE_OWNED_MODULES:
+        marker = '\n    name: "' + name + '",\n'
+        if text.count(marker) > 1:
+            raise ValueError('Duplicate vendor declarations of ' + name)
+        if marker not in text:
+            continue
+        index = text.index(marker)
+        start = text.rindex('\n', 0, index) + 1  # the "<module_type> {" line
+        end = text.index('\n}\n', index) + 3
+        text = text[:start] + text[end:].lstrip('\n')
+    return text
+
+
 def postprocess_vendor(vendor: Path, *, qti_candidate=False):
     if qti_candidate:
         raise ValueError('The single-main QTI candidate failed teardown and cannot be selected; '
                          'qualify the separate bootstrap/payload before integration')
     bp = vendor/'Android.bp'
-    text = attach_arm32_audio_runtime(remove_qti_bootstrap_installer(bp.read_text()))
+    text = attach_arm32_audio_runtime(remove_qti_bootstrap_installer(
+        remove_device_owned_modules(bp.read_text())))
     needle = '    name: "libar-gsl",\n'
     properties = ('    header_libs: ["libsheng_gsl_headers"],\n'
                   '    export_header_lib_headers: ["libsheng_gsl_headers"],\n')

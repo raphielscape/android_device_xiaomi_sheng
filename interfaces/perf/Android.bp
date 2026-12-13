@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 cc_library_shared {
-    name: "libqti-perfd-client.sheng",
-    stem: "libqti-perfd-client",
-    overrides: ["libqti-perfd-client"],
+    // Takes the blob's module name, as LineageOS hardware/qcom-caf/common does,
+    // so stock vendor modules resolve shared_libs to this shim through the
+    // vendor namespace import. postprocess_vendor.py drops the stale prebuilt.
+    name: "libqti-perfd-client",
     vendor: true,
     srcs: ["QtiPerfdClientShim.cpp"],
     cflags: [

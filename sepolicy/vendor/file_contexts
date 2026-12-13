@@ -1,3 +1,6 @@
+# Audio HAL (same domain as the stock android.hardware.audio.service path)
+/vendor/bin/hw/android\.hardware\.audio\.service\.sheng u:object_r:hal_audio_default_exec:s0
+
 # Batterysecret
 /vendor/bin/batterysecret u:object_r:batterysecret_exec:s0
 /sys/devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/typec/port0/data_role u:object_r:vendor_sysfs_usb_supply:s0

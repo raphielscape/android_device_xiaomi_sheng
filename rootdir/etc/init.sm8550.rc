@@ -233,7 +233,7 @@ service vendor.nv_mac /vendor/bin/nv_mac
 on property:ro.boot.hwversion=*
     setprop ro.boot.hardware.revision ${ro.boot.hwc}_${ro.boot.hwlevel}_${ro.boot.hwversion}
 
-service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service
+service vendor.audio-hal /vendor/bin/hw/android.hardware.audio.service.sheng
     override
     class hal
     user audioserver

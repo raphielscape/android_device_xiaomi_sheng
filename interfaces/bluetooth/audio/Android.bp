@@ -5,7 +5,9 @@ package {
 
 cc_binary {
     name: "android.hardware.audio.service.sheng",
-    stem: "android.hardware.audio.service",
+    // Install under its own name: Soong emits install rules for every exported
+    // module, so sharing the stock stem duplicates the Kati rule for
+    // /vendor/bin/hw/android.hardware.audio.service.
     overrides: ["android.hardware.audio.service"],
     relative_install_path: "hw",
     vendor: true,

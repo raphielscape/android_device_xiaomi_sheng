@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 cc_binary {
-    name: "android.hardware.gatekeeper-service.sheng",
-    // Keep the path and SELinux transition in the stock early_hal init entry.
-    stem: "android.hardware.gatekeeper@1.0-service-qti",
-    overrides: ["android.hardware.gatekeeper@1.0-service-qti"],
+    // Takes the stock binary's module name and path, so the stock early_hal init
+    // entry and SELinux transition apply. The blob is not in proprietary-files.txt;
+    // postprocess_vendor.py drops a stale vendor declaration.
+    name: "android.hardware.gatekeeper@1.0-service-qti",
     vendor: true,
     relative_install_path: "hw",
     compile_multilib: "64",
