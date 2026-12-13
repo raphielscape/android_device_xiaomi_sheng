@@ -6,7 +6,11 @@ TARGET_KERNEL_CONFIG_EXT := $(DEVICE_PATH)/interfaces/kernel/6.18/gki-release.co
 TARGET_FORCE_PREBUILT_KERNEL :=
 TARGET_PREBUILT_KERNEL :=
 TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/interfaces/kernel/6.18
-TARGET_KERNEL_EXT_MODULES := android-modules
+# kernel.mk builds the Qualcomm and tablet modules as Kbuild stages in its own
+# kernel output, in this order (tools/generate_sheng_kernel_modules.py), then
+# module-finalize removes overridden in-tree providers and plans the boot set.
+include $(DEVICE_PATH)/interfaces/kernel/6.18/modules/stages.mk
+TARGET_KERNEL_EXT_MODULES := $(SHENG_KERNEL_MODULE_STAGES) module-finalize
 
 SHENG_KERNEL_PROJECT := $(abspath kernel/xiaomi/sheng-build)
 SHENG_KERNEL_DEPS ?= $(abspath ../diagnostics/kernel618-android-deps)
