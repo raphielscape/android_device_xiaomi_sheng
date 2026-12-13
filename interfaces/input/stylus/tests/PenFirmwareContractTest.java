@@ -44,7 +44,8 @@ public final class PenFirmwareContractTest {
     }
     public static void main(String[] args) {
         byte[] address = {1, 2, 3, 4, 5, 6};
-        for (int id = 0; id <= 3; id++) {
+        // Frame shape is checked over the whole byte ID domain that checkId accepts; the firmware only allocates 0..3.
+        for (int id = 0; id <= 255; id++) {
             frame(MippProfile.parameters(address, id, false), false);
             frame(MippProfile.parameters(address, id, true), false);
             frame(MippProfile.voltage(id), false);
