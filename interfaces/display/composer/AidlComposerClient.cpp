@@ -303,7 +303,7 @@ ScopedAStatus AidlComposerClient::getDisplayCapabilities(
     }
   }
 
-  ::android::hardware::hidl_vec<sdm::HwcDisplayCapability> hwc_caps;
+  ::android::hardware::hidl_vec<HwcDisplayCapability> hwc_caps;
   auto error = hwc_session_->GetDisplayCapabilities(static_cast<hwc2_display_t>(in_display),
                                                    &hwc_caps);
   if (error != HWC2_ERROR_NONE) {
@@ -312,7 +312,8 @@ ScopedAStatus AidlComposerClient::getDisplayCapabilities(
 
   aidl_return->clear();
   for (const auto cap : hwc_caps) {
-    aidl_return->push_back(static_cast<DisplayCapability>(cap));
+    // HIDL 2.4 DisplayCapability values are a prefix of the AIDL values.
+    aidl_return->push_back(static_cast<DisplayCapability>(static_cast<int32_t>(cap)));
   }
   return ScopedAStatus::ok();
 }
@@ -335,10 +336,11 @@ ScopedAStatus AidlComposerClient::getDisplayConfigs(int64_t in_display,
 ScopedAStatus AidlComposerClient::getDisplayConnectionType(int64_t in_display,
                                                            DisplayConnectionType *aidl_return) {
   if (in_display < 0) return toBinderStatus(HWC2_ERROR_BAD_DISPLAY);
-  sdm::HwcDisplayConnectionType type = sdm::HwcDisplayConnectionType::INTERNAL;
+  HwcDisplayConnectionType type = HwcDisplayConnectionType::INTERNAL;
   auto error =
       hwc_session_->GetDisplayConnectionType(static_cast<hwc2_display_t>(in_display), &type);
-  *aidl_return = static_cast<DisplayConnectionType>(type);
+  // HIDL 2.4 and AIDL DisplayConnectionType both use INTERNAL = 0, EXTERNAL = 1.
+  *aidl_return = static_cast<DisplayConnectionType>(static_cast<int32_t>(type));
   return toBinderStatus(error);
 }
 
@@ -564,11 +566,12 @@ ScopedAStatus AidlComposerClient::setActiveConfigWithConstraints(
   if (in_display < 0 || in_config < 0) {
     return toBinderStatus(in_display < 0 ? HWC2_ERROR_BAD_DISPLAY : HWC2_ERROR_BAD_CONFIG);
   }
-  sdm::VsyncPeriodChangeConstraints hwc_constraints{};
+  // The session takes the HIDL 2.4 types; the unqualified names are the AIDL types here.
+  composer_V2_4::IComposerClient::VsyncPeriodChangeConstraints hwc_constraints{};
   hwc_constraints.desiredTimeNanos = in_vsync_period_change_constraints.desiredTimeNanos;
   hwc_constraints.seamlessRequired = in_vsync_period_change_constraints.seamlessRequired;
 
-  sdm::VsyncPeriodChangeTimeline hwc_timeline{};
+  composer_V2_4::VsyncPeriodChangeTimeline hwc_timeline{};
   hwc_timeline.newVsyncAppliedTimeNanos = systemTime();
   hwc_timeline.refreshRequired = false;
   hwc_timeline.refreshTimeNanos = 0;
@@ -1465,7 +1468,7 @@ int32_t AidlComposerClient::CommandEngine::postValidateDisplay(int64_t display,
     requestMasks.clear();
   }
 
-  sdm::HwcClientTargetProperty hwcTargetProperty{};
+  HwcClientTargetProperty hwcTargetProperty{};
   err = mClient.hwc_session_->GetClientTargetProperty(static_cast<hwc2_display_t>(display),
                                                       &hwcTargetProperty);
   if (err != HWC2_ERROR_NONE) {
