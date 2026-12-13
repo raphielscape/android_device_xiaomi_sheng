@@ -20,7 +20,9 @@ namespace {
 using aidl::android::hardware::graphics::allocator::AllocationError;
 using aidl::android::hardware::graphics::allocator::AllocationResult;
 using aidl::android::hardware::graphics::allocator::BpAllocator;
-using aidl::android::hardware::graphics::allocator::IAllocator;
+// Inside a class that derives from IQtiAllocator, the name IAllocator finds the
+// HIDL allocator@4.0 base class first, so the AIDL interface needs its own name.
+using AidlAllocator = aidl::android::hardware::graphics::allocator::IAllocator;
 using android::hardware::Return;
 using android::hardware::Void;
 using android::hardware::hidl_handle;
@@ -91,12 +93,12 @@ class QtiAllocatorPassthrough final : public IQtiAllocator {
   }
 
  private:
-  std::shared_ptr<IAllocator> getAidlAllocator() {
+  std::shared_ptr<AidlAllocator> getAidlAllocator() {
     std::lock_guard<std::mutex> lock(mutex_);
     if (allocator_ && AIBinder_isAlive(allocator_->asBinder().get())) {
       return allocator_;
     }
-    const std::string instance = std::string(IAllocator::descriptor) + "/default";
+    const std::string instance = std::string(AidlAllocator::descriptor) + "/default";
     ndk::SpAIBinder binder(AServiceManager_waitForService(instance.c_str()));
     if (binder.get() == nullptr) {
       ALOGE("Cannot connect to %s", instance.c_str());
@@ -108,7 +110,7 @@ class QtiAllocatorPassthrough final : public IQtiAllocator {
   }
 
   std::mutex mutex_;
-  std::shared_ptr<IAllocator> allocator_;
+  std::shared_ptr<AidlAllocator> allocator_;
 };
 
 }  // namespace
