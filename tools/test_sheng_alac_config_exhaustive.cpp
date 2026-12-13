@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Exhaustive check of convertAlacConfig over every plausible sample rate, channel count and bit depth.
+// Exhaustive check of convertAlacConfig over every plausible sample rate, channel counts 0 to 10 and four bit depths.
 #include "../interfaces/compat/codec2/qti_alac_config.h"
 
 #include <array>
@@ -22,7 +22,7 @@ int main() {
     for (uint32_t rate = 8000; rate <= 384000; ++rate) {
         // A rate is ambiguous only if its byte-swapped value is also a plausible rate.
         const bool expectConvert = !plausible(swap32(rate));
-        for (uint8_t channels = 1; channels <= 8; ++channels)
+        for (uint8_t channels = 0; channels <= 10; ++channels)
         for (uint8_t depth : {16, 20, 24, 32})
         for (uint32_t frames : {1u, 4096u, 0xffffffffu})
         for (int hints = 0; hints < 2; ++hints) {
@@ -37,7 +37,7 @@ int main() {
             CHECK(in == original);                    // the source buffer is never written
             ++checks;
             const bool unrepresentable = !hints && uint64_t(frames) * channels * ((depth + 7) / 8) + uint64_t(channels) * 128 > 0xffffffffull;
-            CHECK(ok == (expectConvert && !unrepresentable));
+            CHECK(ok == (expectConvert && !unrepresentable && channels >= 1 && channels <= 8));
             if (!ok) { for (uint8_t b : out) CHECK(b == 0xa5); ++ambiguous; continue; }  // target untouched
             ++converted;
             CHECK(rd_le(&out[0]) == frames && out[4] == 0 && out[5] == depth && out[6] == 40 && out[7] == 10 &&
