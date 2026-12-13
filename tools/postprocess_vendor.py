@@ -138,13 +138,44 @@ def remove_device_owned_modules(text):
     return text
 
 
+# ARM32 blobs without an ARM32 client in this product: the Xiaomi CIT sensor
+# service closure. Its 32-bit files are not in proprietary-files.txt; a vendor
+# tree extracted before their removal still declares the ARM32 variants.
+ARM64_ONLY_MODULES = (
+    'vendor.xiaomi.sensor.citsensorservice@1.1',
+    'vendor.xiaomi.sensor.citsensorservice@2.0',
+    'vendor.xiaomi.sensor.citsensorservice@2.0-impl',
+    'libclient2slpi.notifier',
+    'libsensor_cal@2.0',
+    'libssccalapi@2.0',
+)
+
+
+def disable_arm32_variants(text):
+    import re
+    for name in ARM64_ONLY_MODULES:
+        marker = '\n    name: "' + name + '",\n'
+        if text.count(marker) > 1:
+            raise ValueError('Duplicate vendor declarations of ' + name)
+        if marker not in text:
+            continue
+        start = text.index(marker)
+        end = text.index('\n}\n', start) + 3
+        section = re.sub(r'(android_arm:\s*\{)(.*?)(\n        \},)',
+                         lambda m: m.group(1) + '\n            enabled: false,'
+                         + re.sub(r'\n            enabled: (?:true|false),', '', m.group(2))
+                         + m.group(3), text[start:end], flags=re.S)
+        text = text[:start] + section + text[end:]
+    return text
+
+
 def postprocess_vendor(vendor: Path, *, qti_candidate=False):
     if qti_candidate:
         raise ValueError('The single-main QTI candidate failed teardown and cannot be selected; '
                          'qualify the separate bootstrap/payload before integration')
     bp = vendor/'Android.bp'
     text = attach_arm32_audio_runtime(remove_qti_bootstrap_installer(
-        remove_device_owned_modules(bp.read_text())))
+        disable_arm32_variants(remove_device_owned_modules(bp.read_text()))))
     needle = '    name: "libar-gsl",\n'
     properties = ('    header_libs: ["libsheng_gsl_headers"],\n'
                   '    export_header_lib_headers: ["libsheng_gsl_headers"],\n')

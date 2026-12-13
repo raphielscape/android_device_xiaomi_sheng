@@ -52,7 +52,8 @@ cc_library_shared {
     name: "vendor.qti.hardware.display.allocator@4.0-impl",
     vendor: true,
     relative_install_path: "hw",
-    compile_multilib: "both",
+    // Only the 64-bit CIT sensor service and camera and sensor blobs load it.
+    compile_multilib: "64",
     srcs: ["QtiAllocatorPassthrough.cpp"],
     static_libs: ["libaidlcommonsupport"],
     shared_libs: [

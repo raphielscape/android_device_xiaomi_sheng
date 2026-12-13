@@ -610,7 +610,6 @@ odm/lib/com.xiaomi.immunesystem.so
 odm/lib/hw/displayfeature.default.so
 odm/lib/hw/fingerprint.fpc.so
 odm/lib/hw/vendor.xiaomi.hw.touchfeature@1.0-impl.so
-odm/lib/hw/vendor.xiaomi.sensor.citsensorservice@2.0-impl.so
 odm/lib/libAF.so
 odm/lib/libMiDispDevManager.so
 odm/lib/libXMFaceFocus.so
@@ -618,7 +617,6 @@ odm/lib/libadaptivehdr.so
 odm/lib/libaudioroute_ext.so
 odm/lib/libcamxcommonutils.so
 odm/lib/libcamxsettingsmanager.so
-odm/lib/libclient2slpi.notifier.so
 odm/lib/libcolortempmode.so
 odm/lib/libcrussp.so
 odm/lib/libdisplaycount.so
@@ -646,10 +644,8 @@ odm/lib/libpaperMode.so
 odm/lib/libqshcamera.so
 odm/lib/librhytheyecare.so
 odm/lib/libsdr2hdr.so
-odm/lib/libsensor_cal@2.0.so
 odm/lib/libshadowhook.so
 odm/lib/libsre.so
-odm/lib/libssccalapi@2.0.so
 odm/lib/libteeclientjni.so
 odm/lib/libtida@1.2.so
 odm/lib/libtruetone.so
@@ -1481,8 +1477,6 @@ vendor/lib/soundfx/libswvqe.so
 vendor/lib/vendor.dolby.hardware.dms@2.0.so
 vendor/lib/vendor.xiaomi.hardware.miface@1.0.so
 vendor/lib/vendor.xiaomi.hardware.mikeybag-V1-ndk_platform.so
-vendor/lib/vendor.xiaomi.sensor.citsensorservice@1.1.so
-vendor/lib/vendor.xiaomi.sensor.citsensorservice@2.0.so
 vendor/lib64/btaudio_offload_if.so
 vendor/lib64/vendor.qti.hardware.bluetooth.audio-V1-ndk.so:vendor/lib64/libsheng_qti_btaudio_v1.so;FIX_SONAME
 vendor/lib64/c2.dolby.client.so
