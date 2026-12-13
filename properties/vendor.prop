@@ -195,6 +195,12 @@ vendor.mm.enable.qcom_parser=16777215
 # OEM unlock
 ro.oem_unlock_supported=1
 
+# Perf
+# Stock blobs such as fingerprint.fpc.so dlopen this library to resolve
+# perf_hint. It is the no-op libqti-perfd-client shim; without the name the
+# FPC HAL calls a null perf_hint at the first capture and crashes.
+ro.vendor.extension_library=libqti-perfd-client.so
+
 # Power
 vendor.power.pasr.enabled=true
 vendor.powerhal.disp.idle_support=false
