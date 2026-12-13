@@ -295,6 +295,19 @@ int Lights::setRgbLedsParams(const HwLightState& state) {
     int const blue = colorRGB & 0xFF;
     int const breath = (state.flashOnMs != 0 && state.flashOffMs != 0);
 
+    // The flashing paths below only program channels whose color component is nonzero. A channel left
+    // breathing or blinking by the previous state would keep running and mix into the new color, e.g.
+    // red breath then green breath shows yellow. A brightness write returns the channel to steady (the
+    // driver clears blink and breath) so zero it first. A failed clear is logged by setLedBrightness().
+    if (state.flashMode == FlashMode::HARDWARE || state.flashMode == FlashMode::TIMED) {
+        if (!red)
+            setLedBrightness(LED_RED, 0);
+        if (!green)
+            setLedBrightness(LED_GREEN, 0);
+        if (!blue)
+            setLedBrightness(LED_BLUE, 0);
+    }
+
     switch (state.flashMode) {
     case FlashMode::HARDWARE:
         if (mPpgDetected == PPG_BREATH) {
