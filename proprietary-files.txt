@@ -843,7 +843,6 @@ odm/lib64/hw/com.qti.chi.override.so
 odm/lib64/hw/displayfeature.default.so
 odm/lib64/hw/fingerprint.fpc.so
 odm/lib64/hw/vendor.xiaomi.hw.touchfeature@1.0-impl.so
-odm/lib64/hw/vendor.xiaomi.sensor.citsensorservice@2.0-impl.so
 odm/lib64/libAF.so
 odm/lib64/libDISAlgos.so
 odm/lib64/libFaceCenterAlgo.so
@@ -889,7 +888,6 @@ odm/lib64/libcamxtintlessalgo.so
 odm/lib64/libceres.so
 odm/lib64/libchifeature2.so
 odm/lib64/libchilog.so
-odm/lib64/libclient2slpi.notifier.so
 odm/lib64/libcolortempmode.so
 odm/lib64/libcom.qti.chinodeutils.so
 odm/lib64/libcom.xiaomi.attribute.so
@@ -993,11 +991,9 @@ odm/lib64/libremosaiclib.so
 odm/lib64/librfs_warp.so
 odm/lib64/librhytheyecare.so
 odm/lib64/libsdr2hdr.so
-odm/lib64/libsensor_cal@2.0.so
 odm/lib64/libsfeShiftExtrapolation.so
 odm/lib64/libshadowhook.so
 odm/lib64/libsre.so
-odm/lib64/libssccalapi@2.0.so
 odm/lib64/libsupermoon.so
 odm/lib64/libswregistrationalgo.so
 odm/lib64/libteeclientjni.so
@@ -1913,8 +1909,6 @@ vendor/lib64/vendor.xiaomi.hardware.bgservice@1.0.so
 vendor/lib64/vendor.xiaomi.hardware.blackbox-V1-ndk.so
 vendor/lib64/vendor.xiaomi.hardware.miface@1.0.so
 vendor/lib64/vendor.xiaomi.hardware.mikeybag-V1-ndk_platform.so
-vendor/lib64/vendor.xiaomi.sensor.citsensorservice@1.1.so
-vendor/lib64/vendor.xiaomi.sensor.citsensorservice@2.0.so
 
 # AON screen attention
 product/app/MiAONService/MiAONService.apk
