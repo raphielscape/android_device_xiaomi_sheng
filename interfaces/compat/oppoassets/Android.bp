@@ -26,6 +26,22 @@ cc_prebuilt_library_shared {
     shared_libs: ["libsheng_oppo_mnn"],
 }
 
+// liboplus_audiox.so has no DT_SONAME, so a module that links the prebuilt
+// records its build path as DT_NEEDED. Link against this stub instead, which
+// has the soname; the module must still require libsheng_oppo_audiox.
+cc_library_shared {
+    name: "libsheng_oppo_audiox_link",
+    visibility: ["//device/xiaomi/sheng/interfaces/compat/oppospatial:__pkg__"],
+    device_specific: true,
+    compile_multilib: "64",
+    stem: "liboplus_audiox",
+    srcs: ["audiox_link_stub.c"],
+    nocrt: true,
+    system_shared_libs: [],
+    stl: "none",
+    installable: false,
+}
+
 prebuilt_etc {
     name: "sheng_oppo_oreality_music",
     device_specific: true,

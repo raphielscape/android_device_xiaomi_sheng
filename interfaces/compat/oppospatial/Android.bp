@@ -17,7 +17,10 @@ cc_library_shared {
     relative_install_path: "soundfx",
     srcs: ["aeli/effect.c", "aeli/dry.cpp"],
     static_libs: ["libsheng_oppo_spatial_speaker", "libaudioutils_fastmath"],
-    shared_libs: ["libsheng_oppo_audiox"],
+    // The stub gives DT_NEEDED liboplus_audiox.so; the original library is
+    // what gets installed.
+    shared_libs: ["libsheng_oppo_audiox_link"],
+    required: ["libsheng_oppo_audiox"],
     header_libs: ["libhardware_headers", "libaudio_system_headers"],
     cflags: ["-Wall", "-Wextra", "-Werror", "-fvisibility=hidden"],
     ldflags: ["-Wl,-z,nodelete", "-Wl,--exclude-libs,ALL"],
