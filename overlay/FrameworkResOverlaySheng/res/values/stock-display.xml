@@ -65,6 +65,7 @@
   <integer name="config_screenBrightnessSettingMaximum">255</integer>
   <integer name="config_screenBrightnessSettingDefault">67</integer>
   <integer name="config_screenBrightnessDim">5</integer>
-    <!-- Smooth Display floor at 60 Hz; peak remains 144 Hz. -->
-    <integer name="config_defaultRefreshRate">60</integer>
+    <!-- DisplayModeDirector caps the render rate at this default, so keep it at
+         the peak. min_refresh_rate (60 Hz) still lets content request less. -->
+    <integer name="config_defaultRefreshRate">144</integer>
 </resources>

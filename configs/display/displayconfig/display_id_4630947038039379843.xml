@@ -6,7 +6,8 @@
         <darkeningLightDebounceMillis>8000</darkeningLightDebounceMillis>
     </autoBrightness>
     <refreshRate>
-        <defaultRefreshRate>60</defaultRefreshRate>
+        <!-- A lower default caps the render rate below the peak setting. -->
+        <defaultRefreshRate>144</defaultRefreshRate>
         <defaultPeakRefreshRate>144</defaultPeakRefreshRate>
     </refreshRate>
     <lightSensor>
