@@ -90,6 +90,8 @@ cc_binary {
         "libaidlcommonsupport",
     ],
     srcs: composer_srcs,
+    // Unit tests have their own main(); ShengClientCompositionRangeTest builds them.
+    exclude_srcs: ["test_*.cpp"],
 
     vintf_fragments: ["vendor.qti.hardware.display.composer-service-sheng.xml"],
 
@@ -97,6 +99,18 @@ cc_binary {
         "vendor.qti.hardware.display.composer-service-sheng.rc",
     ],
 
+}
+
+// Exhaustive host check of the header-only helpers in client_composition_range.h.
+cc_test_host {
+    name: "ShengClientCompositionRangeTest",
+    srcs: ["test_client_composition_range.cpp"],
+    // The checks are assert()s; keep them active in every build variant.
+    cflags: ["-UNDEBUG"],
+    gtest: false,
+    test_options: {
+        unit_test: true,
+    },
 }
 
 prebuilt_etc {

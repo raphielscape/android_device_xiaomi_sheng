@@ -285,9 +285,11 @@ ScopedAStatus AidlComposerClient::getDisplayAttribute(int64_t in_display, int32_
                                                       DisplayAttribute in_attribute,
                                                       int32_t *aidl_return) {
   if (in_display < 0) return toBinderStatus(HWC2_ERROR_BAD_DISPLAY);
+  // AIDL DisplayAttribute and HIDL 2.4 Attribute use the same values, including
+  // CONFIG_GROUP = 7; convert through the underlying value.
   auto error = hwc_session_->GetDisplayAttribute(
       static_cast<hwc2_display_t>(in_display), static_cast<hwc2_config_t>(in_config),
-      static_cast<sdm::HwcAttribute>(in_attribute), aidl_return);
+      static_cast<HwcAttribute>(static_cast<int32_t>(in_attribute)), aidl_return);
   return toBinderStatus(error);
 }
 
