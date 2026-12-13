@@ -444,6 +444,31 @@ void testSkinReadFailureHoldsStatesAndOmitsSensor() {
     fs::remove_all(root);
 }
 
+void testOverheatCeilingHoldsWhenInputUnreadable() {
+    const fs::path root = setupShengMockSysfs(36046);
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    const int normal = gov.stepOnce().batteryCdev;
+
+    // USB port zone (conn_therm, tz57) at 61 C trips the ceiling.
+    writeFile(root / "thermal_zone57/temp", "61000");
+    const int ceiling = gov.stepOnce().batteryCdev;
+    assert(ceiling > normal);
+
+    // Zone unreadable: a missing read is not a cool read. The ceiling must hold.
+    fs::remove(root / "thermal_zone57/temp");
+    assert(gov.stepOnce().batteryCdev == ceiling);
+
+    // Zone readable and below the 58 C clear threshold: the ceiling clears.
+    writeFile(root / "thermal_zone57/temp", "57000");
+    assert(gov.stepOnce().batteryCdev == normal);
+    fs::remove_all(root);
+}
+
 void testUnreadableSensorIsOmittedNotZero() {
     const fs::path root = setupShengMockSysfs(36000);
     ThermalCore core(root.string());
@@ -520,6 +545,7 @@ int main() {
     testRawSkinSampleIgnoredWithVirtualSkin();
     testHysteresisBelowThresholdGap();
     testSkinReadFailureHoldsStatesAndOmitsSensor();
+    testOverheatCeilingHoldsWhenInputUnreadable();
     testUnreadableSensorIsOmittedNotZero();
     testGovernorMissingInputs();
     testNetlinkUnalignedLengthStaysInBounds();

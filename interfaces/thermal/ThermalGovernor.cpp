@@ -378,18 +378,19 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     int64_t usbMc = 0;
     int64_t battMc = 0;
     int64_t chg0Mc = 0;
-    (void)readZoneMc(tzConn_, usbMc);
-    (void)readZoneMc(tzBattery_, battMc);
-    (void)readZoneMc(tzCharger0_, chg0Mc);
+    const bool inputsReadable = readZoneMc(tzConn_, usbMc) & readZoneMc(tzBattery_, battMc) &
+                                readZoneMc(tzCharger0_, chg0Mc);
 
-    // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling (2 C hysteresis)
+    // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling (2 C hysteresis).
+    // An unreadable input stays 0 and may still miss a trigger, but it must not clear an
+    // active ceiling: the clear needs all three zones read and below their clear thresholds.
     state_.batteryLevel = evalSteps(batteryStepRules(), state_.batteryLevel, skinMc);
     out.batteryCdev = (state_.batteryLevel > 0)
                           ? batteryStepRules()[state_.batteryLevel - 1].target
                           : 0;
     if (usbMc >= 60000 || battMc >= 48000 || chg0Mc >= 58000) {
         state_.batteryCeilingActive = true;
-    } else if (state_.batteryCeilingActive &&
+    } else if (state_.batteryCeilingActive && inputsReadable &&
                usbMc < 58000 && battMc < 46000 && chg0Mc < 56000) {
         state_.batteryCeilingActive = false;
     }
