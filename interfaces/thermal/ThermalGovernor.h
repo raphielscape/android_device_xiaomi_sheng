@@ -45,7 +45,7 @@ struct GovernorOutputs {
     int64_t maxBrightness = 0;  // 0 = uncapped
     int64_t wifiLimit = 0;
     int64_t tempState = 0;
-    bool performanceMode = false;  // thermal_message/sconfig selects the Battery Modes profile
+    bool performanceMode = false;  // thermal_message/sconfig selects the stock mgame profile
     bool skinValid = false;  // false when the skin inputs could not be read this step
 };
 
@@ -81,8 +81,6 @@ class ThermalGovernor {
     bool start(SkinUpdateCb onSkinUpdate = nullptr, SkinHealthCb onSkinHealth = nullptr);
     void stop();
 
-    // Skin temperature used by the CPU, GPU, display, backlight and Wi-Fi rules.
-    static int64_t relaxedSkinMc(int64_t skinMc, bool performance);
     static size_t evalSteps(const std::vector<StepRule>& rules, size_t prevLevel, int64_t value);
     static int64_t freqKhzToCdevState(const std::vector<int64_t>& freqsAsc, int64_t maxState,
                                       int64_t targetKhz);

@@ -159,21 +159,50 @@ const std::vector<StepRule>& tempStateFlashRules() {
     return kRules;
 }
 
-// Battery Modes writes this value to thermal_message/sconfig. The stock profile it selects
-// is encrypted, so the governor applies a bounded offset instead of copying its limits.
-constexpr int64_t kPerformanceSconfig = 19;
-// CPU, GPU, display, backlight and Wi-Fi rules see the skin temperature this much lower.
-// Charging, the overheat ceiling, low battery and temp_state always use the real value.
-constexpr int64_t kPerformanceOffsetMc = 3000;
-// The offset applies only below this skin temperature. It equals the first display-fps trigger,
-// so the mode never delays the 120 Hz cap (49 C), the 60 Hz cap (53 C) or the backlight cap (51 C).
-constexpr int64_t kPerformanceCapMc = 49000;
+// Battery Modes writes this value to thermal_message/sconfig. The stock thermal-map-gl.conf
+// maps it to thermal-gl-mgame.conf. These tables are tuned from that profile and proven in
+// sheng-thermal-mgame.lean:
+//  - Below 48 C each limit is never more severe than normal or than stock mgame.
+//  - From 48 C up each limit equals normal. The HAL has no CCC hotplug (50 C) or boost_limit
+//    (48 C) control, so the CPU clamps carry that protection.
+// CPU0, display-fps, backlight, temp_state and charging use the normal rules in both modes.
+constexpr int64_t kMgameSconfig = 19;
+
+const std::vector<StepRule>& mgameCpu3Rules() {
+    static const std::vector<StepRule> kRules = {
+        {46000, 45000, 1171200},
+        {47000, 46000, 844800},
+        {48000, 47000, 614400},
+    };
+    return kRules;
+}
+
+const std::vector<StepRule>& mgameCpu7Rules() {
+    static const std::vector<StepRule> kRules = {
+        {46000, 45000, 1132800},
+        {47000, 46000, 998400},
+        {48000, 47000, 729600},
+    };
+    return kRules;
+}
+
+const std::vector<StepRule>& mgameGpuRules() {
+    static const std::vector<StepRule> kRules = {
+        {46000, 44000, 2},
+        {48000, 46000, 4},
+        {49000, 46000, 6},
+    };
+    return kRules;
+}
+
+const std::vector<StepRule>& mgameWifiRules() {
+    static const std::vector<StepRule> kRules = {
+        {48000, 46000, 3},
+    };
+    return kRules;
+}
 
 }  // namespace
-
-int64_t ThermalGovernor::relaxedSkinMc(int64_t skinMc, bool performance) {
-    return (performance && skinMc < kPerformanceCapMc) ? skinMc - kPerformanceOffsetMc : skinMc;
-}
 
 ThermalGovernor::ThermalGovernor(std::string sysfsRoot, std::string cpufreqRoot,
                                  std::string batteryCapPath)
@@ -385,12 +414,19 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     out.skinMc = skinMc;
     out.skinValid = true;
 
-    // A missing or unreadable node means normal limits. Charging protection below always
-    // uses the real skin temperature.
+    // A missing or unreadable node, or any other value, selects the normal profile.
+    // Charging protection, the overheat ceiling and the low-battery limits use the same rules
+    // in both modes.
     int64_t sconfig = 0;
     out.performanceMode =
-        readInt64(sysfsRoot_ + "/thermal_message/sconfig", sconfig) && sconfig == kPerformanceSconfig;
-    const int64_t limitMc = relaxedSkinMc(skinMc, out.performanceMode);
+        readInt64(sysfsRoot_ + "/thermal_message/sconfig", sconfig) && sconfig == kMgameSconfig;
+    const bool mgame = out.performanceMode;
+    const auto& cpu0Rules = cpu0FreqRules();
+    const auto& cpu3Rules = mgame ? mgameCpu3Rules() : cpu3FreqRules();
+    const auto& cpu7Rules = mgame ? mgameCpu7Rules() : cpu7FreqRules();
+    const auto& gpuRules = mgame ? mgameGpuRules() : gpuStepRules();
+    const auto& wifiSteps = mgame ? mgameWifiRules() : wifiRules();
+    const auto& tempStateRules = tempStateSkinRules();
 
     if (lastBoardTemp_ == INT64_MIN || std::abs(skinMc - lastBoardTemp_) >= 50) {
         writeMessageIfChanged("board_sensor_temp", lastBoardTemp_, skinMc, true);
@@ -433,17 +469,17 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     }
 
     // 3. CPU0 / CPU3 / CPU7 frequency QoS cooling devices
-    state_.cpu0Level = evalSteps(cpu0FreqRules(), state_.cpu0Level, limitMc);
+    state_.cpu0Level = evalSteps(cpu0Rules, state_.cpu0Level, skinMc);
     if (state_.cpu0Level > 0) {
         out.cpu0Cdev = freqKhzToCdevState(freqs0_, cdevCpu0_.maxState,
-                                          cpu0FreqRules()[state_.cpu0Level - 1].target);
+                                          cpu0Rules[state_.cpu0Level - 1].target);
     }
     writeCdevIfChanged(cdevCpu0_, out.cpu0Cdev);
 
-    state_.cpu3Level = evalSteps(cpu3FreqRules(), state_.cpu3Level, limitMc);
+    state_.cpu3Level = evalSteps(cpu3Rules, state_.cpu3Level, skinMc);
     if (state_.cpu3Level > 0) {
         out.cpu3Cdev = freqKhzToCdevState(freqs3_, cdevCpu3_.maxState,
-                                          cpu3FreqRules()[state_.cpu3Level - 1].target);
+                                          cpu3Rules[state_.cpu3Level - 1].target);
     }
     if (state_.lowBatteryActive) {
         out.cpu3Cdev = std::max(out.cpu3Cdev,
@@ -451,10 +487,10 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     }
     writeCdevIfChanged(cdevCpu3_, out.cpu3Cdev);
 
-    state_.cpu7Level = evalSteps(cpu7FreqRules(), state_.cpu7Level, limitMc);
+    state_.cpu7Level = evalSteps(cpu7Rules, state_.cpu7Level, skinMc);
     if (state_.cpu7Level > 0) {
         out.cpu7Cdev = freqKhzToCdevState(freqs7_, cdevCpu7_.maxState,
-                                          cpu7FreqRules()[state_.cpu7Level - 1].target);
+                                          cpu7Rules[state_.cpu7Level - 1].target);
     }
     if (state_.lowBatteryActive) {
         out.cpu7Cdev = std::max(out.cpu7Cdev,
@@ -463,27 +499,27 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     writeCdevIfChanged(cdevCpu7_, out.cpu7Cdev);
 
     // 4. GPU & display-fps thermal levels
-    state_.gpuLevel = evalSteps(gpuStepRules(), state_.gpuLevel, limitMc);
-    out.gpuCdev = (state_.gpuLevel > 0) ? gpuStepRules()[state_.gpuLevel - 1].target : 0;
+    state_.gpuLevel = evalSteps(gpuRules, state_.gpuLevel, skinMc);
+    out.gpuCdev = (state_.gpuLevel > 0) ? gpuRules[state_.gpuLevel - 1].target : 0;
     writeCdevIfChanged(cdevGpu_, out.gpuCdev);
 
-    state_.displayFpsLevel = evalSteps(displayFpsRules(), state_.displayFpsLevel, limitMc);
+    state_.displayFpsLevel = evalSteps(displayFpsRules(), state_.displayFpsLevel, skinMc);
     out.displayFpsCdev =
         (state_.displayFpsLevel > 0) ? displayFpsRules()[state_.displayFpsLevel - 1].target : 0;
     writeCdevIfChanged(cdevDisplayFps_, out.displayFpsCdev);
 
     // 5. Backlight, Wi-Fi, Camera flash/temp_state
-    state_.backlightLevel = evalSteps(backlightRules(), state_.backlightLevel, limitMc);
+    state_.backlightLevel = evalSteps(backlightRules(), state_.backlightLevel, skinMc);
     out.maxBrightness =
         (state_.backlightLevel > 0) ? backlightRules()[state_.backlightLevel - 1].target : 0;
     writeMessageIfChanged("thermal_max_brightness", lastMaxBrightness_, out.maxBrightness);
 
-    state_.wifiLevel = evalSteps(wifiRules(), state_.wifiLevel, limitMc);
-    out.wifiLimit = (state_.wifiLevel > 0) ? wifiRules()[state_.wifiLevel - 1].target : 0;
+    state_.wifiLevel = evalSteps(wifiSteps, state_.wifiLevel, skinMc);
+    out.wifiLimit = (state_.wifiLevel > 0) ? wifiSteps[state_.wifiLevel - 1].target : 0;
     writeMessageIfChanged("wifi_limit", lastWifiLimit_, out.wifiLimit);
 
     state_.tempStateSkinLevel =
-        evalSteps(tempStateSkinRules(), state_.tempStateSkinLevel, skinMc);
+        evalSteps(tempStateRules, state_.tempStateSkinLevel, skinMc);
     int64_t flashMc = 0;
     if (readZoneMc(tzFlash_, flashMc)) {
         state_.tempStateFlashLevel =
@@ -491,7 +527,7 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     }
     const int64_t skinTs =
         (state_.tempStateSkinLevel > 0)
-            ? tempStateSkinRules()[state_.tempStateSkinLevel - 1].target
+            ? tempStateRules[state_.tempStateSkinLevel - 1].target
             : 0;
     const int64_t flashTs =
         (state_.tempStateFlashLevel > 0)

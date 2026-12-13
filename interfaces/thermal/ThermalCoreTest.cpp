@@ -372,65 +372,97 @@ void testThermalGovernor() {
     fs::remove_all(root);
 }
 
-// First governor step at a quiet_therm temperature, with an optional sconfig value.
-GovernorOutputs firstStep(int quietMc, const char* sconfig) {
-    const fs::path root = setupShengMockSysfs(quietMc);
-    if (sconfig) writeFile(root / "thermal_message/sconfig", sconfig);
-    ThermalCore core(root.string());
-    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
-                        (root / "battery_capacity").string());
-    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
-    assert(core.init());
-    gov.init(core.discoveredZones(), core.discoveredCdevs());
-    const GovernorOutputs out = gov.stepOnce();
-    fs::remove_all(root);
+// A governor on a mock sysfs tree; quiet_therm drives the virtual skin (skin = quiet - 780 mC
+// with the default zones).
+struct ModeRig {
+    fs::path root;
+    ThermalCore core;
+    ThermalGovernor gov;
+    explicit ModeRig(const char* sconfig)
+        : root(setupShengMockSysfs(30000)),
+          core(root.string()),
+          gov(root.string(), (root / "cpufreq").string(), (root / "battery_capacity").string()) {
+        if (sconfig) writeFile(root / "thermal_message/sconfig", sconfig);
+        core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
+        assert(core.init());
+        gov.init(core.discoveredZones(), core.discoveredCdevs());
+    }
+    ~ModeRig() { fs::remove_all(root); }
+    GovernorOutputs at(int64_t skinMc) {
+        writeFile(root / "thermal_zone51/temp", std::to_string(skinMc + 780));
+        return gov.stepOnce();
+    }
+};
+
+// The mock tree path depends only on the process, so the rigs must not overlap.
+std::vector<GovernorOutputs> risingSweep(const char* sconfig) {
+    ModeRig rig(sconfig);
+    std::vector<GovernorOutputs> out;
+    // 0.1 C steps. Rising from cold gives the same levels as a cold start.
+    for (int64_t skin = 30000; skin <= 60000; skin += 100) out.push_back(rig.at(skin));
     return out;
 }
 
-void testPerformanceModeRelaxesLimitsWithinBounds() {
-    assert(ThermalGovernor::relaxedSkinMc(45000, false) == 45000);
-    assert(ThermalGovernor::relaxedSkinMc(45000, true) == 42000);
-    assert(ThermalGovernor::relaxedSkinMc(48999, true) == 45999);
-    assert(ThermalGovernor::relaxedSkinMc(49000, true) == 49000);
-
-    // quiet_therm 46.5 C gives a skin of about 45.7 C.
-    const GovernorOutputs normal = firstStep(46500, nullptr);
-    assert(!normal.performanceMode && normal.cpu3Cdev > 0 && normal.gpuCdev == 4);
-    assert(normal.wifiLimit == 2 && normal.batteryCdev == 15);
-
-    // sconfig 19 relaxes CPU, GPU and Wi-Fi but not charging or temp_state.
-    const GovernorOutputs relaxed = firstStep(46500, "19");
-    assert(relaxed.performanceMode);
-    assert(relaxed.cpu3Cdev < normal.cpu3Cdev && relaxed.gpuCdev < normal.gpuCdev);
-    assert(relaxed.wifiLimit < normal.wifiLimit);
-    assert(relaxed.batteryCdev == normal.batteryCdev && relaxed.tempState == normal.tempState);
-
-    // Any other value, including a stale profile number or a missing node, means normal limits.
-    for (const char* other : {"0", "1", "-1", "18", "190", "junk", ""}) {
-        const GovernorOutputs o = firstStep(46500, other);
-        assert(!o.performanceMode && o.cpu3Cdev == normal.cpu3Cdev && o.gpuCdev == normal.gpuCdev &&
-               o.wifiLimit == normal.wifiLimit);
+void testPerformanceModeTables() {
+    const std::vector<GovernorOutputs> normal = risingSweep(nullptr);
+    const std::vector<GovernorOutputs> mode = risingSweep("19");
+    assert(normal.size() == mode.size() && normal.size() == 301);
+    for (size_t i = 0; i < normal.size(); ++i) {
+        const int64_t skin = 30000 + 100 * static_cast<int64_t>(i);
+        const GovernorOutputs& n = normal[i];
+        const GovernorOutputs& m = mode[i];
+        assert(!n.performanceMode && m.performanceMode && n.skinMc == skin && m.skinMc == skin);
+        // Mode 19 is never more severe than normal (a higher cooling state is more severe).
+        assert(m.cpu3Cdev <= n.cpu3Cdev && m.cpu7Cdev <= n.cpu7Cdev);
+        assert(m.gpuCdev <= n.gpuCdev && m.wifiLimit <= n.wifiLimit);
+        // From 48 C up it is exactly normal.
+        if (skin >= 48000) {
+            assert(m.cpu3Cdev == n.cpu3Cdev && m.cpu7Cdev == n.cpu7Cdev);
+            assert(m.gpuCdev == n.gpuCdev && m.wifiLimit == n.wifiLimit);
+        }
+        // These never depend on the mode.
+        assert(m.cpu0Cdev == n.cpu0Cdev && m.batteryCdev == n.batteryCdev &&
+               m.displayFpsCdev == n.displayFpsCdev && m.maxBrightness == n.maxBrightness &&
+               m.tempState == n.tempState);
+        // The tuned tables' own breakpoints.
+        if (skin < 46000) assert(m.cpu3Cdev == 0 && m.cpu7Cdev == 0 && m.gpuCdev == 0);
+        if (skin >= 46000) assert(m.cpu3Cdev > 0 && m.cpu7Cdev > 0);
+        assert(m.wifiLimit == (skin < 48000 ? 0 : 3));
+        assert(m.gpuCdev == (skin < 46000 ? 0 : skin < 48000 ? 2 : skin < 49000 ? 4 : 6));
     }
+    // Normal mode throttles earlier, so the sweep above is not vacuous: 41 C is index 110.
+    assert(normal[110].cpu3Cdev > 0 && normal[110].gpuCdev > 0);
+    assert(mode[110].cpu3Cdev == 0 && mode[110].gpuCdev == 0);
+}
 
-    // At 52 C quiet_therm the display and backlight caps apply even in performance mode.
-    const GovernorOutputs hotNormal = firstStep(52000, nullptr);
-    const GovernorOutputs hot = firstStep(52000, "19");
-    assert(hot.performanceMode && hot.displayFpsCdev == 3 && hot.maxBrightness == 160);
-    assert(hot.displayFpsCdev == hotNormal.displayFpsCdev &&
-           hot.maxBrightness == hotNormal.maxBrightness && hot.tempState == hotNormal.tempState);
+void testPerformanceModeSwitch() {
+    // Hot in normal mode, then Battery Modes selects profile 19 while the tablet is at 49 C.
+    ModeRig rig(nullptr);
+    const GovernorOutputs hot = rig.at(49000);
+    assert(hot.cpu3Cdev > 0 && !hot.performanceMode);
+    writeFile(rig.root / "thermal_message/sconfig", "19");
+    const GovernorOutputs switched = rig.at(49000);
+    assert(switched.performanceMode);
+    // At or above 48 C no protection is lost by the switch, and none is added.
+    assert(switched.cpu3Cdev == hot.cpu3Cdev && switched.cpu7Cdev == hot.cpu7Cdev &&
+           switched.gpuCdev == hot.gpuCdev && switched.wifiLimit == hot.wifiLimit);
+    // The first CPU tier holds until 45 C, then mode 19 releases all CPU limits.
+    assert(rig.at(45500).cpu3Cdev > 0);
+    assert(rig.at(44900).cpu3Cdev == 0 && rig.at(44900).cpu7Cdev == 0);
+    // Back to normal mode: a stale or different value restores the normal tiers.
+    for (const char* other : {"0", "1", "-1", "18", "190", "junk", ""}) {
+        writeFile(rig.root / "thermal_message/sconfig", other);
+        const GovernorOutputs o = rig.at(45500);
+        assert(!o.performanceMode && o.cpu3Cdev > 0);
+    }
+    fs::remove(rig.root / "thermal_message/sconfig");
+    assert(!rig.at(45500).performanceMode);
+}
 
-    // The overheat ceiling ignores the mode.
-    const fs::path root = setupShengMockSysfs(34000);
-    writeFile(root / "thermal_message/sconfig", "19");
-    writeFile(root / "thermal_zone57/temp", "60500");
-    ThermalCore core(root.string());
-    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
-                        (root / "battery_capacity").string());
-    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
-    assert(core.init());
-    gov.init(core.discoveredZones(), core.discoveredCdevs());
-    assert(gov.stepOnce().batteryCdev == 16);
-    fs::remove_all(root);
+void testPerformanceModeKeepsOverheatCeiling() {
+    ModeRig rig("19");
+    writeFile(rig.root / "thermal_zone57/temp", "60500");
+    assert(rig.at(34000).batteryCdev == 16);
 }
 
 }  // namespace
@@ -602,7 +634,9 @@ int main() {
     testBootInitAndThresholds();
     testDualTripHysteresisAndNetlink();
     testThermalGovernor();
-    testPerformanceModeRelaxesLimitsWithinBounds();
+    testPerformanceModeTables();
+    testPerformanceModeSwitch();
+    testPerformanceModeKeepsOverheatCeiling();
     testFastDropKeepsDownTripReachable();
     testRawSkinSampleIgnoredWithVirtualSkin();
     testHysteresisBelowThresholdGap();
