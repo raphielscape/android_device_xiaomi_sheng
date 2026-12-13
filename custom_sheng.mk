@@ -5,13 +5,16 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 TARGET_EXCLUDES_AUDIOFX := true
 TARGET_SCREEN_WIDTH := 3048
 TARGET_SCREEN_HEIGHT := 2032
-ifneq ($(wildcard vendor/custom/config/common_full_tablet_wifionly.mk),)
-$(call soong_config_set, sheng, rom, pixelos)
-$(call inherit-product, vendor/custom/config/common_full_tablet_wifionly.mk)
-else ifneq ($(wildcard vendor/aospa/config/common_full_tablet_wifionly.mk),)
+ifeq ($(TARGET_PRODUCT),aospa_sheng)
+SHENG_ROM := aospa
 $(call soong_config_set, sheng, rom, aospa)
 $(call inherit-product, vendor/aospa/config/common_full_tablet_wifionly.mk)
+else ifneq ($(wildcard vendor/custom/config/common_full_tablet_wifionly.mk),)
+SHENG_ROM := pixelos
+$(call soong_config_set, sheng, rom, pixelos)
+$(call inherit-product, vendor/custom/config/common_full_tablet_wifionly.mk)
 else
+SHENG_ROM := aosp
 $(call soong_config_set, sheng, rom, aosp)
 endif
 
@@ -33,7 +36,7 @@ PRODUCT_COPY_FILES += \
 
 $(call inherit-product, device/xiaomi/sheng/device.mk)
 
-ifneq ($(wildcard vendor/custom/config/common_full_tablet_wifionly.mk),)
+ifeq ($(SHENG_ROM),pixelos)
 # Match the permissions requested by PixelOS's prebuilt product Clock.
 PRODUCT_COPY_FILES += \
     device/xiaomi/sheng/configs/permissions/privapp-permissions-sheng-pixelos.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-sheng-pixelos.xml
@@ -42,7 +45,7 @@ endif
 # Apply the board attention service after the product overlays.
 PRODUCT_PACKAGES += ShengAttentionOverlay
 
-ifneq ($(wildcard vendor/custom/config/common_full_tablet_wifionly.mk)$(wildcard vendor/aospa/config/common_full_tablet_wifionly.mk),)
+ifneq ($(filter pixelos aospa,$(SHENG_ROM)),)
 # Match Sense enrollment's camera preview to this tablet's natural landscape.
 PRODUCT_PACKAGES += ParanoidSenseResOverlaySheng
 endif

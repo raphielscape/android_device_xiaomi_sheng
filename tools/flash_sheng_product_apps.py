@@ -97,14 +97,13 @@ def main():
             build = json.loads(build_path.read_text())
             assert build['passed'] and build['native_service_unchanged'] and build['policy_unchanged']
             paths = {'app/ShengPenSettings/ShengPenSettings.apk', 'priv-app/ShengStylus/ShengStylus.apk'}
-            if package.get('ime_updated'): paths.add('app/ShengSogouIme/ShengSogouIme.apk')
             for relative in paths:
                 assert package['entries']['product'][relative]['sha256'] == build['apk_files']['product/'+relative]['sha256']
             old_paths = set()
         else:
             assert package['installed_application_bytes_preserved'] is True
             paths = {r['path'] for r in catalog['applications']+catalog['companions']}
-            old_paths = paths-{r['path'] for r in catalog['applications'] if r.get('new_source')}
+            old_paths = paths
             assert set(package['removals']) == {'system_ext'} and set(package['removals']['system_ext']) == old_paths
         assert set(package['entries']) == {'product'} and set(package['entries']['product']) == paths
         for relative in old_paths:

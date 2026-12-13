@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+SHENG_ROM := lineage
 $(call soong_config_set, sheng, rom, lineage)
 $(call inherit-product, device/xiaomi/sheng/dual-abi.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)

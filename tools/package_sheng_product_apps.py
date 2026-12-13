@@ -72,29 +72,15 @@ def main():
         original = sources/relative
         original.parent.mkdir(parents=True, exist_ok=True)
         mtime = 1230768000
-        if row.get('new_source'):
-            metadata = json.loads((device/'interfaces/input/ime/source.json').read_text())
-            apk = device/row['new_source']
-            assert sha(apk) == metadata['sha256'] and apk.stat().st_size == metadata['bytes']
-            shutil.copyfile(apk, original)
-            jdk = ROM/'prebuilts/jdk/jdk21/linux-x86/bin'
-            signature = run([jdk/'java', '-Xmx256m', '-jar', ROM/'prebuilts/sdk/tools/linux/lib/apksigner.jar',
-                             'verify', '--verbose', '--print-certs', original], capture_output=True, text=True)
-            assert 'certificate SHA-256 digest: '+metadata['certificate_sha256'] in signature.stdout
-            (work/'ime-signature.log').write_text(signature.stdout+signature.stderr)
-            run(['python3', ROM/'build/soong/scripts/check_prebuilt_presigned_apk.py', '--preprocessed',
-                 '--aapt2', HOST/'aapt2', '--zipalign', HOST/'zipalign', original, work/'ime-preprocessed.stamp'],
-                capture_output=True)
-        else:
-            info = stat_image(chain['system_ext'], relative)
-            assert info is not None, relative
-            inode = old['inodes'][int(re.search(r'Inode:\s*(\d+)', info)[1])]
-            assert struct.unpack_from('<H', inode, 0)[0] & 0o177777 == 0o100644
-            assert all(struct.unpack_from('<H', inode, offset)[0] == 0 for offset in (2, 24, 120, 122))
-            assert struct.unpack_from('<H', inode, 26)[0] == 1
-            mtime = struct.unpack_from('<I', inode, 16)[0]
-            debugfs(chain['system_ext'], f'dump /{relative} {original}')
-            removals[relative] = sha(original)
+        info = stat_image(chain['system_ext'], relative)
+        assert info is not None, relative
+        inode = old['inodes'][int(re.search(r'Inode:\s*(\d+)', info)[1])]
+        assert struct.unpack_from('<H', inode, 0)[0] & 0o177777 == 0o100644
+        assert all(struct.unpack_from('<H', inode, offset)[0] == 0 for offset in (2, 24, 120, 122))
+        assert struct.unpack_from('<H', inode, 26)[0] == 1
+        mtime = struct.unpack_from('<I', inode, 16)[0]
+        debugfs(chain['system_ext'], f'dump /{relative} {original}')
+        removals[relative] = sha(original)
         target = product/'product'/relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(original, target)

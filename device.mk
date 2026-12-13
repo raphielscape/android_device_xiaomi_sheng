@@ -418,7 +418,7 @@ PRODUCT_PACKAGES += \
     android.hardware.thermal-service.sheng
 
 # Touchscreen
-ifneq ($(wildcard hardware/lineage/interfaces/touch/Android.bp),)
+ifneq ($(and $(filter lineage pixelos,$(SHENG_ROM)),$(wildcard hardware/lineage/interfaces/touch/Android.bp)),)
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.sheng
 endif

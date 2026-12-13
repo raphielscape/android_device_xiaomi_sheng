@@ -47,10 +47,10 @@ def main():
         selected = set(checked['source_sha256'])
         selected.update('tools/'+name for name in (
             'audit_sheng_product_apps.py', 'sync_sheng_product_apps.py', 'build_hardware.sh',
-            'build_sheng_pen_ui.py', 'build_sheng_stylus_targeted.py', 'verify_sheng_stylus_modules.py',
+            'build_sheng_stylus_targeted.py', 'verify_sheng_stylus_modules.py',
             'build_sheng_pen_settings_product.sh', 'verify_sheng_dolby_apk.py',
             'package_sheng_product_apps.py', 'flash_sheng_product_apps.py',
-            'verify_sheng_product_apps.py', 'package_sheng_pen_ui.py',
+            'verify_sheng_product_apps.py',
             'package_sheng_batch_helpers.py', 'verify_sheng_product_config.py'))
         selected.add('docs/PRODUCT_APPS.md')
         for relative in sorted(selected):

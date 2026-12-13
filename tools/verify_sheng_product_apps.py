@@ -132,9 +132,7 @@ def main():
             paths = shell(module+'-path', 'pm path '+name).splitlines()
             assert len(paths) == 1 and paths[0].startswith('package:/'), name
             active_path = paths[0][len('package:'):]
-            if app.get('new_source'):
-                assert active_path == declared_path or active_path.startswith('/data/app/'), name
-            else: assert active_path == declared_path, name
+            assert active_path == declared_path, name
             digest = shell(module+'-active-hash', 'sha256sum '+shlex.quote(active_path)).split()[0]
             assert digest == files[declared_path], name
             before_path = args.flash_receipt.parent/(module+'-before.txt')
@@ -157,13 +155,6 @@ def main():
             assert metadata == ['644', '0', '0', 'u:object_r:system_file:s0'], name
             receipt['applications'][module] = dict(package=name, path=declared_path, active_path=active_path,
                 uid=int(new_uid[1]), sha256=digest, existing_grants_preserved=True)
-        component = 'com.sohu.inputmethod.sogouoem/.SogouIME'
-        methods = shell('input-methods', 'ime list -a')
-        lines = [line for line in methods.splitlines() if 'mId='+component+' ' in line]
-        assert len(lines) == 1 and 'mSupportsStylusHandwriting=true' in lines[0]
-        assert shell('default-ime', 'settings get secure default_input_method') == component
-        for key in ('stylus_handwriting_enabled', 'show_ime_with_hard_keyboard'):
-            assert shell(key, 'settings get secure '+key) == '1'
         assert shell('pen-native', 'getprop init.svc.vendor.sheng-stylus') == 'running'
         pid = shell('pen-app-pid', 'pidof org.lineageos.sheng.stylus')
         assert re.fullmatch(r'[1-9][0-9]*', pid)
