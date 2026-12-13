@@ -372,6 +372,67 @@ void testThermalGovernor() {
     fs::remove_all(root);
 }
 
+// First governor step at a quiet_therm temperature, with an optional sconfig value.
+GovernorOutputs firstStep(int quietMc, const char* sconfig) {
+    const fs::path root = setupShengMockSysfs(quietMc);
+    if (sconfig) writeFile(root / "thermal_message/sconfig", sconfig);
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    const GovernorOutputs out = gov.stepOnce();
+    fs::remove_all(root);
+    return out;
+}
+
+void testPerformanceModeRelaxesLimitsWithinBounds() {
+    assert(ThermalGovernor::relaxedSkinMc(45000, false) == 45000);
+    assert(ThermalGovernor::relaxedSkinMc(45000, true) == 42000);
+    assert(ThermalGovernor::relaxedSkinMc(48999, true) == 45999);
+    assert(ThermalGovernor::relaxedSkinMc(49000, true) == 49000);
+
+    // quiet_therm 46.5 C gives a skin of about 45.7 C.
+    const GovernorOutputs normal = firstStep(46500, nullptr);
+    assert(!normal.performanceMode && normal.cpu3Cdev > 0 && normal.gpuCdev == 4);
+    assert(normal.wifiLimit == 2 && normal.batteryCdev == 15);
+
+    // sconfig 19 relaxes CPU, GPU and Wi-Fi but not charging or temp_state.
+    const GovernorOutputs relaxed = firstStep(46500, "19");
+    assert(relaxed.performanceMode);
+    assert(relaxed.cpu3Cdev < normal.cpu3Cdev && relaxed.gpuCdev < normal.gpuCdev);
+    assert(relaxed.wifiLimit < normal.wifiLimit);
+    assert(relaxed.batteryCdev == normal.batteryCdev && relaxed.tempState == normal.tempState);
+
+    // Any other value, including a stale profile number or a missing node, means normal limits.
+    for (const char* other : {"0", "1", "-1", "18", "190", "junk", ""}) {
+        const GovernorOutputs o = firstStep(46500, other);
+        assert(!o.performanceMode && o.cpu3Cdev == normal.cpu3Cdev && o.gpuCdev == normal.gpuCdev &&
+               o.wifiLimit == normal.wifiLimit);
+    }
+
+    // At 52 C quiet_therm the display and backlight caps apply even in performance mode.
+    const GovernorOutputs hotNormal = firstStep(52000, nullptr);
+    const GovernorOutputs hot = firstStep(52000, "19");
+    assert(hot.performanceMode && hot.displayFpsCdev == 3 && hot.maxBrightness == 160);
+    assert(hot.displayFpsCdev == hotNormal.displayFpsCdev &&
+           hot.maxBrightness == hotNormal.maxBrightness && hot.tempState == hotNormal.tempState);
+
+    // The overheat ceiling ignores the mode.
+    const fs::path root = setupShengMockSysfs(34000);
+    writeFile(root / "thermal_message/sconfig", "19");
+    writeFile(root / "thermal_zone57/temp", "60500");
+    ThermalCore core(root.string());
+    ThermalGovernor gov(root.string(), (root / "cpufreq").string(),
+                        (root / "battery_capacity").string());
+    core.setVirtualSkinProvider([&](int64_t& outMc) { return gov.computeVirtualSkinMc(outMc); });
+    assert(core.init());
+    gov.init(core.discoveredZones(), core.discoveredCdevs());
+    assert(gov.stepOnce().batteryCdev == 16);
+    fs::remove_all(root);
+}
+
 }  // namespace
 
 void testFastDropKeepsDownTripReachable() {
@@ -541,6 +602,7 @@ int main() {
     testBootInitAndThresholds();
     testDualTripHysteresisAndNetlink();
     testThermalGovernor();
+    testPerformanceModeRelaxesLimitsWithinBounds();
     testFastDropKeepsDownTripReachable();
     testRawSkinSampleIgnoredWithVirtualSkin();
     testHysteresisBelowThresholdGap();
