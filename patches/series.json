@@ -29,15 +29,24 @@
       {
         "path": "tools/clean_headers.sh",
         "before_sha256": "94759ae3cd882e99f7651f881fa43b5a7b8503e709e279aa852c3e1178db04cc",
-        "after_sha256": "36fee40e7f90838a9fa5e7cc9178389f080135691f8277b6766bd4df08298df8"
+        "after_sha256": "35d800fb2599db1418557d75d604af8564b0232d43624eb41921a1d3b5c31229"
       }
     ],
-    "upgrade_from": {
-      "patch": "02a-kernel-header-out.patch",
-      "hashes": {
-        "build/soong/Android.bp": "4321b081fe6c9d1d6883e56646170c64698c876acda2c6708a7fbbcc271bbb42"
+    "upgrade_from": [
+      {
+        "patch": "02a-kernel-header-out.patch",
+        "hashes": {
+          "build/soong/Android.bp": "4321b081fe6c9d1d6883e56646170c64698c876acda2c6708a7fbbcc271bbb42",
+          "tools/clean_headers.sh": "36fee40e7f90838a9fa5e7cc9178389f080135691f8277b6766bd4df08298df8"
+        }
+      },
+      {
+        "patch": "02b-kernel-header-drop-asm.patch",
+        "hashes": {
+          "tools/clean_headers.sh": "36fee40e7f90838a9fa5e7cc9178389f080135691f8277b6766bd4df08298df8"
+        }
       }
-    }
+    ]
   },
   {
     "project": "frameworks/base",

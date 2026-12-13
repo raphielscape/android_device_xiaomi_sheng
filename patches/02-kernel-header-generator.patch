@@ -175,10 +175,10 @@ index c70ef5f..c743058 100644
  
  func NewGenerator() *Module {
 diff --git a/tools/clean_headers.sh b/tools/clean_headers.sh
-index 3a12160..00c1d28 100755
+index 3a12160..adba1d8 100755
 --- a/tools/clean_headers.sh
 +++ b/tools/clean_headers.sh
-@@ -3,7 +3,16 @@ set -eu
+@@ -3,7 +3,21 @@
  
  export ANDROID_BUILD_TOP="$PWD"
  
@@ -198,3 +198,8 @@ index 3a12160..00c1d28 100755
 +    "$header_root/usr/include/asm/signal.h" \
 +    "$header_root/usr/include/asm-generic/signal.h" \
 +    "$header_root/usr/include/linux/eventpoll.h"
++
++# The generated asm/ holds headers for the kernel architecture (arm64). Bionic
++# provides asm/ headers for each architecture, so drop these to keep ARM32
++# variants from compiling against arm64 definitions.
++rm -rf "$header_root/usr/include/asm"

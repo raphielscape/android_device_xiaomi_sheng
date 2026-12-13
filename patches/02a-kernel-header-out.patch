@@ -24,3 +24,16 @@
 +         "vendor/lineage/tools/clean_headers.sh $$$$header_out)",
  
      // Directories that can be imported by a cc_* module generated_headers property
+diff --git a/tools/clean_headers.sh b/tools/clean_headers.sh
+index 00c1d28..adba1d8 100755
+--- a/tools/clean_headers.sh
++++ b/tools/clean_headers.sh
+@@ -16,3 +16,8 @@
+     "$header_root/usr/include/asm/signal.h" \
+     "$header_root/usr/include/asm-generic/signal.h" \
+     "$header_root/usr/include/linux/eventpoll.h"
++
++# The generated asm/ holds headers for the kernel architecture (arm64). Bionic
++# provides asm/ headers for each architecture, so drop these to keep ARM32
++# variants from compiling against arm64 definitions.
++rm -rf "$header_root/usr/include/asm"
