@@ -54,6 +54,11 @@ public final class MippProfile {
                 (byte) (seconds >>> 8), (byte) seconds};
     }
 
+    /** Dock state for command 0x51. The Focus firmware treats any nonzero byte as attached, so only 1 is sent as 1. */
+    public static byte[] dockState(int dock) {
+        return new byte[] {0x51, 1, (byte) (dock == 1 ? 1 : 0)};
+    }
+
     public static byte[] proScreenState(PenModel model, boolean on) {
         if (model != PenModel.PRO) {
             throw new IllegalArgumentException("Ordinary Focus Pen has no Pro screen command");

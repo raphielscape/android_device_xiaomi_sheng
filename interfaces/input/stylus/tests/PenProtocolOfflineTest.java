@@ -54,6 +54,11 @@ public final class PenProtocolOfflineTest {
         packet(MippProfile.proScreenState(PenModel.PRO, true), "610101");
         packet(MippProfile.proMotionState(PenModel.PRO, 0), "620100");
         packet(MippProfile.proMotionState(PenModel.PRO, 1), "620101");
+        packet(MippProfile.dockState(0), "510100");
+        packet(MippProfile.dockState(1), "510101");
+        // Unknown (-1) and out-of-range states must not reach the pen as nonzero "attached".
+        packet(MippProfile.dockState(-1), "510100");
+        packet(MippProfile.dockState(2), "510100");
         rejects(() -> MippProfile.proMotionState(PenModel.FOCUS, 1));
         rejects(() -> MippProfile.proMotionState(PenModel.PRO, 2));
         rejects(() -> MippProfile.proScreenState(PenModel.FOCUS, true));

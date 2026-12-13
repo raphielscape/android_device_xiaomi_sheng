@@ -556,7 +556,7 @@ final class PenGattSession extends BluetoothGattCallback {
     private void finishTiming(boolean initial) {
         exchange(MippProfile.timestamp(System.currentTimeMillis() / 1000), 0, ignored -> {
             int state = currentDock;
-            exchange(new byte[] {0x51, 1, (byte) state}, 0, ignored2 -> {
+            exchange(MippProfile.dockState(state), 0, ignored2 -> {
                 notifiedDock = state;
                 Runnable makeReady = () -> mode(37, 1, () ->
                     exchange(MippProfile.parameters(localAddress, secondId, false), 0, ignored3 -> {
@@ -646,7 +646,7 @@ final class PenGattSession extends BluetoothGattCallback {
         pausing = true;
         mode(37, 0, () -> {
             ready = false;
-            exchange(new byte[] {0x51, 1, 0}, 0, ignored -> {
+            exchange(MippProfile.dockState(0), 0, ignored -> {
                 notifiedDock = 0; pausing = false; releaseDisplay();
             });
         });
