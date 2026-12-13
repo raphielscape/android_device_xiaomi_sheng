@@ -15,7 +15,10 @@ git clone -b seventeen https://github.com/raphielscape/android_vendor_xiaomi_she
 git clone -b 6.18 https://github.com/raphielscape/android_kernel_xiaomi_sheng.git kernel/xiaomi/sheng-build
 git -C device/xiaomi/sheng lfs pull
 git -C vendor/xiaomi/sheng lfs pull
+python3 device/xiaomi/sheng/tools/postprocess_vendor.py vendor/xiaomi/sheng
 ```
+
+The vendor repository holds raw extraction output. `postprocess_vendor.py` applies the fixups that `extract-files.py` normally runs, such as moving ARM32 audio clients to the device-owned modules; without it, Soong analysis fails with a missing `liblx-osal` ARM32 variant. The script is idempotent.
 
 If the ROM has not synced `hardware/xiaomi`:
 
@@ -61,7 +64,7 @@ python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_shell.py --rom "$PWD"
 python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_settings.py --rom "$PWD"
 ```
 
-**Native Linux:** Run `m -j4 pixelos` after preparation. To use the wrapper's audit and artifact checks, run them separately; the wrapper requires WSL.
+**Native Linux:** Run `m pixelos` after preparation. Size `-j` to memory, not cores: a 20 GiB host needs `m -j4 pixelos` with `NINJA_HIGHMEM_NUM_JOBS=2` and `SHENG_KERNEL_JOBS=4`. Without `SHENG_KERNEL_JOBS`, the kernel make uses all CPUs. To use the wrapper's audit and artifact checks, run them separately; the wrapper requires WSL.
 
 **WSL wrapper:** `build_hardware.sh` requires the `Ubuntu-22.04` distro on Windows C: and `[wsl2] swap=0` in `.wslconfig`. The wrapper allocates and activates a 32 GiB swap file by default when no approved file exists. `SHENG_BUILD_SWAP_GIB=0` disables allocation, not validation or activation of existing files.
 

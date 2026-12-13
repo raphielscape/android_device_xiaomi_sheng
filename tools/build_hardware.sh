@@ -154,6 +154,8 @@ export SOONG_ALLOW_MISSING_DEPENDENCIES=false
 export SOONG_NINJA=ninja
 # The 20 GiB host cannot run many 4 GiB Java tools at once without swap thrashing.
 export NINJA_HIGHMEM_NUM_JOBS=2
+# Keep the kernel make at the 4 jobs this host was qualified with.
+export SHENG_KERNEL_JOBS=${SHENG_KERNEL_JOBS:-4}
 "$CCACHE_EXEC" --max-size=10G >/dev/null
 # Finish the generated compiler's bootstrap before wrapping it. The temporary
 # wrapper must not be replaced by a pending Ninja copy/link action.

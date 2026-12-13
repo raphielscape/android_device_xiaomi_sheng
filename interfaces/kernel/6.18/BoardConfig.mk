@@ -15,7 +15,9 @@ TARGET_KERNEL_LIBCLANG_PATH := $(TARGET_KERNEL_CLANG_PATH)/lib
 TARGET_KERNEL_RUST_VERSION := 1.91.1.p3
 TARGET_KERNEL_LIBC_SYSROOT_USE := host
 TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := none
-TARGET_KERNEL_ADDITIONAL_FLAGS := -j4 \
+# Lineage passes -j$(nproc) to the kernel make; a later -j here overrides it.
+# Memory-limited hosts set SHENG_KERNEL_JOBS to cap kernel jobs (build_hardware.sh uses 4).
+TARGET_KERNEL_ADDITIONAL_FLAGS := $(if $(SHENG_KERNEL_JOBS),-j$(SHENG_KERNEL_JOBS)) \
     HOSTCFLAGS="-O2 -I$(SHENG_KERNEL_DEPS)/elfutils-0.193/include" \
     HOSTLDFLAGS="-L$(SHENG_KERNEL_DEPS)/elfutils-0.193/lib -Wl,-rpath,$(SHENG_KERNEL_DEPS)/elfutils-0.193/lib" \
     RUSTC=$(SHENG_KERNEL_PREBUILTS)/rust-toolchain/linux-x86/1.91.1.p3/bin/rustc \
