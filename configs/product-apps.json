@@ -1,6 +1,7 @@
 {
   "partition": "product",
   "applications": [
+    {"module": "ShengBatteryModes", "partition": "system_ext", "package": "org.lineageos.sheng.batterymodes", "path": "app/ShengBatteryModes/ShengBatteryModes.apk", "blueprint": "interfaces/thermal/Android.bp"},
     {"module": "ShengDolby", "partition": "system_ext", "package": "org.lineageos.sheng.dolby", "path": "priv-app/ShengDolby/ShengDolby.apk", "blueprint": "dolby/ShengDolby/Android.bp"},
     {"module": "ShengDisplayDefaults", "partition": "system_ext", "package": "org.lineageos.sheng.displaydefaults", "path": "priv-app/ShengDisplayDefaults/ShengDisplayDefaults.apk", "blueprint": "interfaces/display/defaults/Android.bp"},
     {"module": "ShengFaceUnlock", "partition": "system_ext", "package": "org.lineageos.sheng.faceunlock", "path": "priv-app/ShengFaceUnlock/ShengFaceUnlock.apk", "blueprint": "interfaces/biometrics/systemface/Android.bp"},

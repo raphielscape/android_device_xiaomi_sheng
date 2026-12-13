@@ -26,12 +26,14 @@ cc_binary {
         "-Wall",
         "-Wextra",
         "-Werror",
-    ],}
+    ],
+}
 
 android_app {
     name: "ShengBatteryModes",
     platform_apis: true,
     certificate: "platform",
-    product_specific: true,
+    system_ext_specific: true,
     srcs: ["src/**/*.java"],
-    optimize: { enabled: false },}
+    optimize: { enabled: false },
+}

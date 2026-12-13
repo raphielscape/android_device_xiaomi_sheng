@@ -145,10 +145,7 @@ int main() {
             auto* metadata = makeMetadata(facing, before);
             const camera_metadata_t* output = nullptr;
             CHECK(!correctedMetadata(metadata, &output));
-            int32_t expected = before;
-            if ((facing == ANDROID_LENS_FACING_BACK && before == 90) ||
-                (facing == ANDROID_LENS_FACING_FRONT && before == 270)) expected = 0;
-            CHECK(angle(output) == expected);
+            CHECK(angle(output) == before);
             CHECK(angle(metadata) == before);
             CHECK(get_camera_metadata_entry_count(metadata) == get_camera_metadata_entry_count(output));
             for (size_t i = 0; i < get_camera_metadata_entry_count(metadata); ++i) {
@@ -156,8 +153,7 @@ int main() {
                 CHECK(!get_camera_metadata_ro_entry(metadata, i, &oldEntry));
                 CHECK(!get_camera_metadata_ro_entry(output, i, &newEntry));
                 CHECK(oldEntry.tag == newEntry.tag && oldEntry.type == newEntry.type && oldEntry.count == newEntry.count);
-                if (oldEntry.tag != ANDROID_SENSOR_ORIENTATION)
-                    CHECK(!std::memcmp(oldEntry.data.u8, newEntry.data.u8, oldEntry.count * camera_metadata_type_size[oldEntry.type]));
+                CHECK(!std::memcmp(oldEntry.data.u8, newEntry.data.u8, oldEntry.count * camera_metadata_type_size[oldEntry.type]));
             }
             // Keep input pointers alive: OEM static metadata has provider lifetime.
         }
@@ -186,7 +182,7 @@ int main() {
     CHECK(HAL_MODULE_INFO_SYM.api.reserved[0] == fake.reserved[0]);
     camera_info info{};
     CHECK(!getCameraInfo(0, &info));
-    CHECK(info.orientation == 0 && angle(info.static_camera_characteristics) == 0);
+    CHECK(info.orientation == 90 && angle(info.static_camera_characteristics) == 90);
     CHECK(getCameraInfo(-1, &info) == -EINVAL);
     camera_metadata_t* physical = nullptr;
     CHECK(!HAL_MODULE_INFO_SYM.api.get_physical_camera_info(4, &physical));
@@ -200,7 +196,7 @@ int main() {
         for (int j = 0; j < 100; ++j) {
             camera_info local{};
             CHECK(!getCameraInfo(0, &local));
-            CHECK(local.static_camera_characteristics == stable && local.orientation == 0);
+            CHECK(local.static_camera_characteristics == stable && local.orientation == 90);
         }
     });
     for (auto& thread : threads) thread.join();
@@ -208,5 +204,5 @@ int main() {
     const camera_metadata_t* nullOutput = fixture;
     CHECK(!correctedMetadata(nullptr, &nullOutput) && !nullOutput);
     qcfaRequests();
-    std::puts("PASS: orientation, metadata cache, ABI forwarding, QCFA request reuse/reset");
+    std::puts("PASS: orientation preserved, metadata cache, ABI forwarding, QCFA request reuse/reset");
 }
