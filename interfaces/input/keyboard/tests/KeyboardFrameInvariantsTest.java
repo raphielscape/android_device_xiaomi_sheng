@@ -28,6 +28,10 @@ public final class KeyboardFrameInvariantsTest {
         check(protocol == 0x30 || protocol == 0x31, name + " protocol");
         check(target == 0x38 || target == 0x39 || target == 0x18, name + " target");
         check(6 + len < (route == 0x4e ? 32 : 64), name + " checksum inside the bridge copy");
+        // Protocol 0x30 on target 0x38 dispatches buf[4] (our command byte) through an 18-entry jump table at
+        // image offset 0xbcb0. Entries 2..11 hold ASCII string data, not code, so only 0, 1 and 12..17 may be sent.
+        int command = f[8] & 255;
+        if (protocol == 0x30) check(command <= 1 || (command >= 12 && command <= 17), name + " protocol 0x30 command has code behind it");
     }
     /**
      * Differential check against the stock transport. The OEM keyboard HAL strips AA 42 from the
