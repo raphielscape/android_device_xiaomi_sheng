@@ -35,7 +35,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <!-- Passthrough shim forwards legacy vendor IQtiAllocator clients to AIDL IAllocator. -->
     <hal format="hidl">
         <name>vendor.qti.hardware.display.allocator</name>
-        <transport>passthrough</transport>
+        <transport arch="64">passthrough</transport>
         <version>4.0</version>
         <interface>
             <name>IQtiAllocator</name>
