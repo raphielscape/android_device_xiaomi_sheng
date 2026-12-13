@@ -105,10 +105,10 @@ final class PenAppRouting {
         if (closed) return false;
         Target expected = resolve();
         if (expected == null) {
-            // A release that arrives with no target would otherwise leave a stale waitForRelease
-            // that drops the first press once an app target returns.
+            // A release with no target must clear waitForRelease and usage; stale values drop the
+            // next press (same usage) once an app target returns.
             boolean released = report != null && report.length == 1 && report[0] == 0;
-            if (blocked || released) main.post(() -> { if (released) waitForRelease = false; refresh(); });
+            if (blocked || released) main.post(() -> { if (released) { waitForRelease = false; usage = 0; } refresh(); });
             return false;
         }
         byte[] snapshot = report == null ? null : report.clone();
@@ -117,6 +117,7 @@ final class PenAppRouting {
             refresh();
             if (target != null && target.same(expected)) accept(snapshot);
             else if (snapshot != null && snapshot.length == 1 && snapshot[0] != 0) waitForRelease = true;
+            else if (snapshot != null && snapshot.length == 1) { waitForRelease = false; usage = 0; }
         });
         return true;
     }
