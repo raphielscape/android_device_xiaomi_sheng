@@ -1555,7 +1555,22 @@ int32_t AidlComposerClient::CommandEngine::lookupBuffer(int64_t display, int64_t
       return error;
     }
     *outHandle = entry->getHandle();
-  } else if (cache == BufferCache::LAYER_SIDEBAND_STREAMS) {
+    return HWC2_ERROR_NONE;
+  }
+
+  {
+    // Validate the slot before importing or cloning the handle. Callers pass the result to HWC
+    // and only then call updateBuffer. If the slot were checked there, an invalid slot would
+    // free a handle that HWC already holds.
+    std::lock_guard<std::mutex> lock(mClient.m_display_data_mutex_);
+    BufferCacheEntry *entry = nullptr;
+    auto error = lookupBufferCacheEntryLocked(display, layer, cache, slot, &entry);
+    if (error != HWC2_ERROR_NONE) {
+      return error;
+    }
+  }
+
+  if (cache == BufferCache::LAYER_SIDEBAND_STREAMS) {
     if (handle) {
       *outHandle = native_handle_clone(handle);
       if (*outHandle == nullptr) {
