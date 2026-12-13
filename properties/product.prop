@@ -4,3 +4,10 @@ media.stagefright.audio.deep=true
 
 # Bluetooth
 bluetooth.device_id.vendor_id=0x001D
+
+# Boot animation
+# The panel mounting (ORIENTATION_270 in odm.prop) makes the natural
+# orientation portrait; show the boot animation in the landscape rotation
+# that the system uses (ROTATION_90). This has no vendor property context,
+# and vendor_init may not set it, so it belongs on the product partition.
+ro.bootanim.set_orientation_logical_0=ORIENTATION_90
