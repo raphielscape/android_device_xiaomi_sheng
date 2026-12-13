@@ -10,7 +10,7 @@ From the ROM root:
 
 ```sh
 git lfs install
-git clone -b sheng-dev https://github.com/raphielscape/android_device_xiaomi_sheng.git device/xiaomi/sheng
+git clone --recurse-submodules -b sheng-dev https://github.com/raphielscape/android_device_xiaomi_sheng.git device/xiaomi/sheng
 git clone -b seventeen https://github.com/raphielscape/android_vendor_xiaomi_sheng.git vendor/xiaomi/sheng
 git clone -b 6.18 https://github.com/raphielscape/android_kernel_xiaomi_sheng.git kernel/xiaomi/sheng-build
 git -C device/xiaomi/sheng lfs pull

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 cc_binary {
     name: "android.hardware.health-service.sheng",
-    overrides: [
-        "android.hardware.health-service.qti",
-        "charger",
-    ],
+    // Do not override android.hardware.health-service.qti. The product does not
+    // install it, and fsgen files an overridden recovery_available vendor module
+    // under the system image when its recovery variant (made platform by
+    // cc/image.go) is recorded last. Soong analysis then fails on a missing
+    // core variant. Upstream guards only PRODUCT_PACKAGES (bug 495515125).
+    overrides: ["charger"],
     relative_install_path: "hw",
     vendor: true,
     defaults: ["libhealth_aidl_impl_user"],
