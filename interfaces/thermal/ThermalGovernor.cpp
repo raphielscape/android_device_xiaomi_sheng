@@ -443,8 +443,11 @@ GovernorOutputs ThermalGovernor::stepOnce() {
     int64_t usbMc = 0;
     int64_t battMc = 0;
     int64_t chg0Mc = 0;
-    const bool inputsReadable = readZoneMc(tzConn_, usbMc) & readZoneMc(tzBattery_, battMc) &
-                                readZoneMc(tzCharger0_, chg0Mc);
+    // Read every zone on each pass; a logical && would skip the later reads.
+    const bool usbReadable = readZoneMc(tzConn_, usbMc);
+    const bool battReadable = readZoneMc(tzBattery_, battMc);
+    const bool chg0Readable = readZoneMc(tzCharger0_, chg0Mc);
+    const bool inputsReadable = usbReadable && battReadable && chg0Readable;
 
     // 1. Battery charging throttling + USB/Battery/Charger overheat ceiling (2 C hysteresis).
     // An unreadable input stays 0 and may still miss a trigger, but it must not clear an

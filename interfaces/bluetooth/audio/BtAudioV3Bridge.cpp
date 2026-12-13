@@ -215,7 +215,7 @@ extern "C" __attribute__((visibility("default"))) binder_status_t AServiceManage
         return STATUS_UNKNOWN_ERROR;
     }
 
-    if (binder && instance && sheng::btaudio::kDefaultFactoryInstance == instance) {
+    if (binder && instance && kDefaultFactoryInstance == instance) {
         static std::mutex lock;
         static std::shared_ptr<sheng::btaudio::BluetoothAudioProviderFactoryV3> v3Factory;
         std::lock_guard<std::mutex> guard(lock);
