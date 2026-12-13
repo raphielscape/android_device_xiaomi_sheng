@@ -18,6 +18,16 @@ public final class KeyboardFrameInvariantsTest {
         int sum = 0; for (int i = 4; i < 10 + len; i++) sum += f[i] & 255;
         check(f[10 + len] == (byte) sum, name + " checksum position and range");
         for (int i = 11 + len; i < f.length; i++) check(f[i] == 0, name + " padding");
+        // Bridge firmware rules (OS3.0.3.0 /odm/firmware/MCU_Upgrade.bin, "XM_N81A-125-1107"): the I2C
+        // receive path accepts a frame only if its second byte is 0x32 and its route byte is 0x4e or
+        // 0x4f. The link parser needs protocol 0x80 and a target of 0x38, 0x39 or 0x18. It copies 32
+        // bytes of a route 0x4e frame but 64 bytes of a route 0x4f frame into a zeroed buffer, so the
+        // checksum at 6+len must lie inside the copy: len <= 25 on route 0x4e, len <= 57 on 0x4f.
+        int route = f[4] & 255, protocol = f[5] & 255, target = f[7] & 255;
+        check(route == 0x4e || route == 0x4f, name + " route");
+        check(protocol == 0x30 || protocol == 0x31, name + " protocol");
+        check(target == 0x38 || target == 0x39 || target == 0x18, name + " target");
+        check(6 + len < (route == 0x4e ? 32 : 64), name + " checksum inside the bridge copy");
     }
     /**
      * Differential check against the stock transport. The OEM keyboard HAL strips AA 42 from the
