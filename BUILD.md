@@ -77,7 +77,7 @@ LineageOS uses `lineage_sheng-cp2a-userdebug` with a separate source and output 
 
 ## VINTF
 
-Both products check the built kernel version and config during OTA packaging. The Android 17 ACK 6.18 kernel targets FCM `202604` independently of the device HAL manifest.
+Both products check the built kernel version and config during OTA packaging. The Android 17 ACK 6.18 kernel targets FCM `202604` independently of the device HAL manifest. The device manifest does not set the kernel level: `interfaces/kernel/6.18/gki-release.config` gives the kernel the GKI release `6.18.39-android17-6-sheng`, and libvintf reads FCM `202604` from it on the device and during OTA packaging. Keep the fragment equal to `BRANCH` and `KMI_GENERATION` in the kernel's `build.config.constants`.
 
 The device HAL manifests declare target FCM `8` and shipping API `34`. Compatibility adapters keep existing vendor and hardware integrations working:
 

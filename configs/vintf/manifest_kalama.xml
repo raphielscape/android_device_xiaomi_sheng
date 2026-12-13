@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <manifest version="5.0" type="device" target-level="8">
-    <!-- The Android 17 ACK 6.18 kernel targets a newer FCM than the device HALs. -->
-    <kernel target-level="202604" />
+    <!-- The Android 17 ACK 6.18 kernel targets FCM 202604. A target-level 8 manifest
+         must not set the kernel level; libvintf reads it from the GKI kernel release
+         (interfaces/kernel/6.18/gki-release.config). -->
     <hal format="hidl">
         <name>android.hardware.audio</name>
         <transport>hwbinder</transport>

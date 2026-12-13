@@ -1,7 +1,8 @@
 # Compile the kernel through the ROM's standard source-kernel rules.
 TARGET_KERNEL_SOURCE := kernel/xiaomi/sheng
 TARGET_KERNEL_CONFIG := sheng_defconfig
-TARGET_KERNEL_CONFIG_EXT :=
+# GKI release string; the kernel FCM level comes from it (see the fragment).
+TARGET_KERNEL_CONFIG_EXT := $(DEVICE_PATH)/interfaces/kernel/6.18/gki-release.config
 TARGET_FORCE_PREBUILT_KERNEL :=
 TARGET_PREBUILT_KERNEL :=
 TARGET_KERNEL_EXT_MODULE_ROOT := $(DEVICE_PATH)/interfaces/kernel/6.18
