@@ -66,7 +66,10 @@ public final class MippProfile {
         return new byte[] {0x61, 1, (byte) (on ? 1 : 0)};
     }
 
-    /** Stock MIPP_PEN_STATE 0x35 -> worker 2033 -> s2/t2 packets. */
+    /**
+     * Stock MIPP_PEN_STATE 0x35 -> worker 2033 -> s2/t2 packets. P81C V0.0.33 handles 0x62 before its
+     * command table and sends no reply, so only a probe may send this frame; the session must not wait on it.
+     */
     public static byte[] proMotionState(PenModel model, int state) {
         if (model != PenModel.PRO || (state != 0 && state != 1)) {
             throw new IllegalArgumentException("Unsupported Pro motion state");
