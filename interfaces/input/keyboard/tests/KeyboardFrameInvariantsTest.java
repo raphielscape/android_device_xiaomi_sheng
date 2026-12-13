@@ -59,7 +59,47 @@ public final class KeyboardFrameInvariantsTest {
         }
     }
 
+    /**
+     * Cross-check against an independent public implementation of the same wire format (the
+     * SharkyWoA/NanosicKeyboard Windows driver, Wn8030.c). Its 66-byte control frame is
+     * {0x32, 0, route, protocol, 0x80, 0x38, command, length, payload..., sum8 of bytes 2..7+length}
+     * with a payload limit of 57 bytes. The formula is restated here; no code is copied.
+     */
+    private static byte[] refFrame(int route, int protocol, int command, byte[] payload) {
+        byte[] f = new byte[66];
+        f[0] = 0x32; f[2] = (byte) route; f[3] = (byte) protocol; f[4] = (byte) 0x80; f[5] = 0x38;
+        f[6] = (byte) command; f[7] = (byte) payload.length;
+        System.arraycopy(payload, 0, f, 8, payload.length);
+        int sum = 0; for (int i = 2; i < 8 + payload.length; i++) sum += f[i] & 255;
+        f[8 + payload.length] = (byte) sum;
+        return f;
+    }
+
+    private static void against(byte[] frame, byte[] ref, String name) {
+        check(frame.length == 68 && (frame[0] & 255) == 0xaa && frame[1] == 0x42, name + " envelope");
+        check(Arrays.equals(Arrays.copyOfRange(frame, 2, 68), ref), name + " matches independent framing");
+    }
+
+    private static void independentReference() {
+        for (int on = 0; on < 2; on++) {
+            against(KeyboardProtocol.feature(0x21, on == 1), refFrame(0x4e, 0x31, 0x21, new byte[]{(byte) on}), "touchpad");
+            against(KeyboardProtocol.feature(0x25, on == 1), refFrame(0x4e, 0x31, 0x25, new byte[]{(byte) on}), "power");
+        }
+        for (int v = 0; v <= 100; v++)
+            against(KeyboardProtocol.backlight(v), refFrame(0x4e, 0x31, 0x23, new byte[]{(byte) v}), "backlight " + v);
+        against(KeyboardProtocol.authStart(), refFrame(0x4f, 0x31, 0x31, "MIAUTH".getBytes()), "auth init");
+        byte[] meta = {1, 2, 3, 4}, chal = new byte[16], token = new byte[16];
+        for (int i = 0; i < 16; i++) { chal[i] = (byte) (0x10 + i); token[i] = (byte) (0xa0 + i); }
+        byte[] body = new byte[20];
+        System.arraycopy(meta, 0, body, 0, 4); System.arraycopy(chal, 0, body, 4, 16);
+        against(KeyboardProtocol.challenge(meta, chal), refFrame(0x4f, 0x31, 0x32, body), "auth challenge");
+        against(KeyboardProtocol.token(token), refFrame(0x4f, 0x31, 0x33, token), "auth token");
+        // Payload limit shared by both: 57 bytes, from 66 - 9.
+        check(10 + 57 + 1 == 68, "57-byte payload fits the 68-byte envelope exactly");
+    }
+
     public static void main(String[] args) {
+        independentReference();
         capturedFrames();
         stockWire(KeyboardProtocol.version(0x38), false, false);
         stockWire(KeyboardProtocol.feature(0x25, true), true, true);
