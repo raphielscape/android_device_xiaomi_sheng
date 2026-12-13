@@ -19,7 +19,24 @@ public final class KeyboardFrameInvariantsTest {
         check(f[10 + len] == (byte) sum, name + " checksum position and range");
         for (int i = 11 + len; i < f.length; i++) check(f[i] == 0, name + " padding");
     }
+    /**
+     * Differential check against the stock transport. The OEM keyboard HAL strips AA 42 from the
+     * 68-byte envelope and writes the remaining 66 bytes to /dev/nanodev0 (native/KeyboardLinkProbe.c,
+     * send_command). Rebuild that probe frame independently and compare byte for byte.
+     */
+    private static void stockWire(byte[] frame, boolean wake, boolean power) {
+        byte[] stock = new byte[66];
+        byte[] head = power
+                ? new byte[]{0x32, 0, 0x4e, 0x31, (byte) 0x80, 0x38, 0x25, 1, (byte) (wake ? 1 : 0)}
+                : new byte[]{0x32, 0, 0x4e, 0x30, (byte) 0x80, 0x38, 0x01, 1, 0};
+        System.arraycopy(head, 0, stock, 0, head.length);
+        for (int i = 2; i < 9; ++i) stock[9] += stock[i];
+        check(Arrays.equals(Arrays.copyOfRange(frame, 2, 68), stock), "matches stock 66-byte write");
+    }
+
     public static void main(String[] args) {
+        stockWire(KeyboardProtocol.version(0x38), false, false);
+        stockWire(KeyboardProtocol.feature(0x25, true), true, true);
         requestFrame(KeyboardProtocol.version(0x38), "version kb");
         requestFrame(KeyboardProtocol.version(0x18), "version mcu");
         requestFrame(KeyboardProtocol.authStart(), "auth start");
