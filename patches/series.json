@@ -19,17 +19,17 @@
       {
         "path": "build/soong/Android.bp",
         "before_sha256": "180aec0e0cc94b580acb2c3486f8088bf5ec48e88f59a9b4148827d0a305df33",
-        "after_sha256": "3545e68b45e9582d37a188ee2a6b8d22f1f2201328bf712b2853219341c0b5e8"
+        "after_sha256": "e8eaf8f853aad0809f22fe6b52e42c16cd8dc3c077417a9dbb222c6a5f33fd51"
       },
       {
         "path": "build/soong/generator/generator.go",
         "before_sha256": "dd555ca10de79ebccf31785d133c4b4d7ec68f54b968361e190becf3fc0fb448",
-        "after_sha256": "28f842bff06d16e7fe20ac918d2438f2966e000f32c1aef46138abe180b74775"
+        "after_sha256": "11e8eb564e79aff161e21c49ad050b9f6f8c33f8a15817f9c3d23ebf43363198"
       },
       {
         "path": "tools/clean_headers.sh",
         "before_sha256": "94759ae3cd882e99f7651f881fa43b5a7b8503e709e279aa852c3e1178db04cc",
-        "after_sha256": "35d800fb2599db1418557d75d604af8564b0232d43624eb41921a1d3b5c31229"
+        "after_sha256": "a7ea31ef4832e0a4a9c00517f337f9246caa19f053d079cf3a1eb7edd1a09d3a"
       }
     ],
     "upgrade_from": [
@@ -37,13 +37,24 @@
         "patch": "02a-kernel-header-out.patch",
         "hashes": {
           "build/soong/Android.bp": "4321b081fe6c9d1d6883e56646170c64698c876acda2c6708a7fbbcc271bbb42",
+          "build/soong/generator/generator.go": "28f842bff06d16e7fe20ac918d2438f2966e000f32c1aef46138abe180b74775",
           "tools/clean_headers.sh": "36fee40e7f90838a9fa5e7cc9178389f080135691f8277b6766bd4df08298df8"
         }
       },
       {
-        "patch": "02b-kernel-header-drop-asm.patch",
+        "patch": "02b-kernel-header-arch-asm.patch",
         "hashes": {
+          "build/soong/Android.bp": "3545e68b45e9582d37a188ee2a6b8d22f1f2201328bf712b2853219341c0b5e8",
+          "build/soong/generator/generator.go": "28f842bff06d16e7fe20ac918d2438f2966e000f32c1aef46138abe180b74775",
           "tools/clean_headers.sh": "36fee40e7f90838a9fa5e7cc9178389f080135691f8277b6766bd4df08298df8"
+        }
+      },
+      {
+        "patch": "02c-kernel-header-arch-asm.patch",
+        "hashes": {
+          "build/soong/Android.bp": "3545e68b45e9582d37a188ee2a6b8d22f1f2201328bf712b2853219341c0b5e8",
+          "build/soong/generator/generator.go": "28f842bff06d16e7fe20ac918d2438f2966e000f32c1aef46138abe180b74775",
+          "tools/clean_headers.sh": "35d800fb2599db1418557d75d604af8564b0232d43624eb41921a1d3b5c31229"
         }
       }
     ]
