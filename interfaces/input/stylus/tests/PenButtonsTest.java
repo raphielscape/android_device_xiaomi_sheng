@@ -84,6 +84,22 @@ public final class PenButtonsTest {
         check(Arrays.equals(PenFeatureCommands.haptic(3, 0), new byte[]{0x5e, 2, 3, (byte) 128}));
         check(Arrays.equals(PenFeatureCommands.haptic(4, 2), new byte[]{0x5e, 2, 4, (byte) 128}));
         check(Arrays.equals(PenFeatureCommands.haptic(5, 4), new byte[]{0x5e, 2, 5, (byte) 128}));
+        // P81C V0.0.33 reads these frames as: dispatcher needs len + 2 == frame size; 0x5c reads two
+        // big-endian u16 (payload 0..1, 2..3) and replies success only for len 4; 0x5a/0x5f/0x63/0x64 read
+        // payload[0] only. Check every accepted setting against that decoding.
+        for (int sensitivity = 0; sensitivity <= 4; sensitivity++) {
+            for (int vibration = 0; vibration <= 5; vibration++) {
+                byte[][] frames = PenFeatureCommands.configure(sensitivity, vibration);
+                for (byte[] frame : frames) check((frame[1] & 255) + 2 == frame.length);
+                byte[] threshold = frames[1];
+                int down = ((threshold[2] & 255) << 8) | (threshold[3] & 255);
+                int up = ((threshold[4] & 255) << 8) | (threshold[5] & 255);
+                check(threshold[0] == 0x5c && threshold[1] == 4);
+                check(down == 300 + 150 * sensitivity && up == 300);
+                check(down >= up && down <= 0xffff);
+                check(frames[2][0] == 0x5a && (frames[2][2] & 255) == vibration);
+            }
+        }
         for (int invalid : new int[]{-1, 5, 255}) rejects(() -> PenFeatureCommands.configure(invalid, 3));
         rejects(() -> PenFeatureCommands.configure(2, 6));
         rejects(() -> PenFeatureCommands.haptic(1, 2)); rejects(() -> PenFeatureCommands.haptic(2, 2));
