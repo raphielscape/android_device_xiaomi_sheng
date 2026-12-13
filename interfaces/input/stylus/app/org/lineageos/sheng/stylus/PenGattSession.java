@@ -233,6 +233,12 @@ final class PenGattSession extends BluetoothGattCallback {
         Log.i(ShengStylusApplication.TAG, "Session closed: " + reason);
         finished.run();
     }
+    /** Runs a GATT callback on the actor; an unexpected exception closes the session instead of the app. */
+    private void gatt(Runnable work) {
+        actor.post(() -> {
+            try { work.run(); } catch (RuntimeException error) { fail("GATT callback", error); }
+        });
+    }
     private void fail(String stage, Exception error) {
         Log.e(ShengStylusApplication.TAG, stage + " failed", error); close(stage + " failure");
     }
@@ -327,7 +333,7 @@ final class PenGattSession extends BluetoothGattCallback {
     }
 
     @Override public void onConnectionStateChange(BluetoothGatt g, int status, int state) {
-        actor.post(() -> {
+        gatt(() -> {
             if (closed || g != client) return;
             if (status != 0 || state != BluetoothProfile.STATE_CONNECTED) { close("GATT disconnected/status=" + status); return; }
             actor.removeCallbacks(connectionTimeout);
@@ -336,7 +342,7 @@ final class PenGattSession extends BluetoothGattCallback {
         });
     }
     @Override public void onServicesDiscovered(BluetoothGatt g, int status) {
-        actor.post(() -> {
+        gatt(() -> {
             if (!matching(g, "discovery", g)) return;
             if (status != 0) { close("Service discovery status=" + status); return; }
             BluetoothGattService mipp = g.getService(SERVICE);
@@ -364,7 +370,7 @@ final class PenGattSession extends BluetoothGattCallback {
         });
     }
     @Override public void onMtuChanged(BluetoothGatt g, int mtu, int status) {
-        actor.post(() -> {
+        gatt(() -> {
             if (!matching(g, "mtu", g)) return;
             if (status != 0 || mtu < 35) { close("MIPP MTU unavailable"); return; }
             done(null);
@@ -372,14 +378,14 @@ final class PenGattSession extends BluetoothGattCallback {
     }
     @Override public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic c, byte[] value, int status) {
         final byte[] copy = value == null ? null : value.clone();
-        actor.post(() -> {
+        gatt(() -> {
             if (!matching(g, "read", c)) return;
             if (status != 0) { close("Characteristic read status=" + status); return; }
             done(copy);
         });
     }
     @Override public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor d, int status) {
-        actor.post(() -> {
+        gatt(() -> {
             if (matching(g, "button-subscribe", d)) {
                 buttonSubscribed = status == 0;
                 Log.i("ShengPenButtons", "Keyboard report subscription status=" + status);
@@ -400,7 +406,7 @@ final class PenGattSession extends BluetoothGattCallback {
     }
     @Override public void onDescriptorRead(BluetoothGatt g, BluetoothGattDescriptor d, int status, byte[] value) {
         final byte[] copy = value == null ? null : value.clone();
-        actor.post(() -> {
+        gatt(() -> {
             if (matching(g, "pressure-cccd-readback", d)) {
                 if (status != 0 || !java.util.Arrays.equals(copy, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)) {
                     close("Pressure notification not confirmed by CCCD readback, status=" + status);
@@ -416,7 +422,7 @@ final class PenGattSession extends BluetoothGattCallback {
         });
     }
     @Override public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int status) {
-        actor.post(() -> {
+        gatt(() -> {
             if (!matching(g, "command", c)) return;
             if (status != 0) {
                 if (featurePending) done(null);
@@ -428,7 +434,7 @@ final class PenGattSession extends BluetoothGattCallback {
     }
     @Override public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c, byte[] value) {
         final byte[] copy = value == null ? new byte[0] : value.clone();
-        actor.post(() -> {
+        gatt(() -> {
             if (closed || g != client) return;
             if (c == buttonReport && buttonSubscribed) {
                 boolean usable = model != null && initialized && ready && awake && currentDock == 1;

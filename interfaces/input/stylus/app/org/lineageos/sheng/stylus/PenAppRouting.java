@@ -105,7 +105,10 @@ final class PenAppRouting {
         if (closed) return false;
         Target expected = resolve();
         if (expected == null) {
-            if (blocked) main.post(this::refresh);
+            // A release that arrives with no target would otherwise leave a stale waitForRelease
+            // that drops the first press once an app target returns.
+            boolean released = report != null && report.length == 1 && report[0] == 0;
+            if (blocked || released) main.post(() -> { if (released) waitForRelease = false; refresh(); });
             return false;
         }
         byte[] snapshot = report == null ? null : report.clone();
