@@ -53,6 +53,7 @@ using android::hardware::graphics::mapper::V4_0::BufferDescriptor;
 using android::hardware::graphics::mapper::V4_0::Error;
 using MapperExtError = vendor::qti::hardware::display::mapperextensions::V1_0::Error;
 using vendor::qti::hardware::display::mapper::V4_0::IQtiMapper;
+using vendor::qti::hardware::display::allocator::V4_0::IQtiAllocator;
 
 namespace sdm {
 
@@ -62,7 +63,9 @@ int HWCBufferAllocator::GetGrallocInstance() {
     return kErrorNone;
   }
 
-  allocator_ = IAllocator::getService();
+  // The device declares only the AIDL allocator. The IQtiAllocator passthrough
+  // shim implements the HIDL allocator@4.0 interface and forwards to it.
+  allocator_ = IQtiAllocator::getService();
   if (allocator_ == nullptr) {
     DLOGE("Unable to get allocator");
     return kErrorCriticalResource;
@@ -437,6 +440,7 @@ int HWCBufferAllocator::GetCustomWidthAndHeight(const native_handle_t *handle, i
   auto err = GetGrallocInstance();
   if (err != 0) {
     DLOGE("Failed to retrieve gralloc instance");
+    return err;
   }
 
   mapper_ext_->getCustomDimensions(hnd, [&](MapperExtError _error, auto _width, auto _height) {
@@ -467,6 +471,7 @@ int HWCBufferAllocator::GetAlignedWidthAndHeight(int width, int height, int form
   auto err = GetGrallocInstance();
   if (err != 0) {
     DLOGE("Failed to retrieve gralloc instance");
+    return err;
   }
 
   mapper_ext_->calculateBufferAttributes(

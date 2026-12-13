@@ -40,6 +40,7 @@
 #include <android/hardware/graphics/common/1.2/types.h>
 #include <android/hardware/graphics/allocator/4.0/IAllocator.h>
 #include <android/hardware/graphics/mapper/4.0/IMapper.h>
+#include <vendor/qti/hardware/display/allocator/4.0/IQtiAllocator.h>
 #include <vendor/qti/hardware/display/mapper/4.0/IQtiMapper.h>
 #include <vendor/qti/hardware/display/mapperextensions/1.3/IQtiMapperExtensions.h>
 #include <QtiGrallocPriv.h>
