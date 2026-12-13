@@ -9323,7 +9323,9 @@ int ResourceManager::setParameter(uint32_t param_id, void *param_payload,
                 mResourceManagerMutex.unlock();
                 mActiveStreamMutex.lock();
                 status = handleDeviceRotationChange(*param_device_rot);
-                status = SetOrientationCal(*param_device_rot);
+                int calStatus = SetOrientationCal(*param_device_rot);
+                if (!status)
+                    status = calStatus;
                 mActiveStreamMutex.unlock();
                 mResourceManagerMutex.lock();
             } else {
