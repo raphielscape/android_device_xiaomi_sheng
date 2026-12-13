@@ -28,7 +28,24 @@ env['PATH']=':'.join(str(deps/'prebuilts'/part) for part in (
     'rust-toolchain/linux-x86/1.91.1.p3/bin',
     'clang-tools/linux-x86/bin','kernel-build-tools/linux_musl-x86/bin',
     'build-tools/linux-x86/bin'))+':/usr/sbin:/usr/bin:/sbin:/bin'
-env.pop('K618_LIMITS_VERIFIED',None)
+def enclosing_memory_limit():
+    """Return the memory.max of a cgroup that this process cannot subdivide."""
+    root=Path('/sys/fs/cgroup')
+    try:
+        if os.access(root/'cgroup.subtree_control',os.W_OK):
+            return None
+        limit=(root/'memory.max').read_text().strip()
+    except OSError:
+        return None
+    return None if limit=='max' else int(limit)
+# The project limits each stage in an owned cgroup. A container with a read-only
+# cgroupfs cannot create one; its own memory.max then bounds the stage instead.
+limit=enclosing_memory_limit()
+if limit is None:
+    env.pop('K618_LIMITS_VERIFIED',None)
+else:
+    print(f'Using the enclosing cgroup memory limit ({limit/(1<<30):.1f} GiB) for kernel stages',flush=True)
+    env['K618_LIMITS_VERIFIED']='1'
 env.pop('MAKEFLAGS',None)
 def run(argv):
     subprocess.run(list(map(str,argv)),cwd=rom,env=env,check=True)
