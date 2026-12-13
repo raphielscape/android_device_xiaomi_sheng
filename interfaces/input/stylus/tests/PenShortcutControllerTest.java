@@ -150,10 +150,12 @@ public final class PenShortcutControllerTest {
         run.key(0x6e); run.key(0); run.select(Action.LASER);
         int hapticsBeforeMouse = run.haptics.size();
         check(hapticsBeforeMouse == 2, "squeeze relies on firmware-native press/release haptics");
+        // The slide above legitimately injects a scroll, so count injections from the drag start.
+        int injectedAtDrag = run.input.injected;
         run.mouse(300, 200); run.key(0x6e); run.key(0x6e);
         check(run.buttons.equals(Arrays.asList(true)), "squeeze requests native primary down once despite repeats");
         run.mouse(450, 260);
-        check(run.input.injected == 0 && run.buttons.equals(Arrays.asList(true)),
+        check(run.input.injected == injectedAtDrag && run.buttons.equals(Arrays.asList(true)),
                 "native device owns drag movement without a conflicting injected mouse");
         MotionEvent foreign = run.mouse(450, 260);
         foreign.device.address = "22:33:44:55:66:77";
