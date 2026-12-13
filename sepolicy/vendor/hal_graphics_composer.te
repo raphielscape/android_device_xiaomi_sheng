@@ -1,3 +1,5 @@
 add_service(hal_graphics_composer_default, vendor_miclstc_service)
 add_service(hal_graphics_composer_default, vendor_mistcdisplay_service)
 set_prop(hal_graphics_composer_default, vendor_display_prop)
+# Report the panel mounting that SurfaceFlinger reads for a HIDL composer.
+get_prop(hal_graphics_composer_default, surfaceflinger_prop)

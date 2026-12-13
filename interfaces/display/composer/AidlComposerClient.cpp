@@ -22,12 +22,14 @@
 #include "AidlComposerClient.h"
 
 #include <android/binder_ibinder_platform.h>
+#include <cutils/properties.h>
 #include <sync/sync.h>
 #include <utils/Timers.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <type_traits>
 #include <utility>
 
@@ -37,6 +39,18 @@ namespace {
 inline ScopedAStatus toBinderStatus(int32_t error) {
   return error == HWC2_ERROR_NONE ? ScopedAStatus::ok()
                                   : ScopedAStatus::fromServiceSpecificError(error);
+}
+
+// SurfaceFlinger asks an AIDL composer for the panel mounting and ignores
+// ro.surface_flinger.primary_display_orientation, which only a HIDL composer
+// leaves in effect. Report that property so both composers agree.
+Transform primaryDisplayMounting() {
+  char value[PROPERTY_VALUE_MAX] = {};
+  property_get("ro.surface_flinger.primary_display_orientation", value, "");
+  if (strcmp(value, "ORIENTATION_90") == 0) return Transform::ROT_90;
+  if (strcmp(value, "ORIENTATION_180") == 0) return Transform::ROT_180;
+  if (strcmp(value, "ORIENTATION_270") == 0) return Transform::ROT_270;
+  return Transform::NONE;
 }
 
 bool isIdentityColorMatrix(const std::vector<float> &matrix) {
@@ -405,7 +419,7 @@ ScopedAStatus AidlComposerClient::getDisplayPhysicalOrientation(int64_t in_displ
       mDisplayData.find(static_cast<hwc2_display_t>(in_display)) == mDisplayData.end()) {
     return toBinderStatus(HWC2_ERROR_BAD_DISPLAY);
   }
-  *aidl_return = Transform::NONE;
+  *aidl_return = in_display == HWC_DISPLAY_PRIMARY ? primaryDisplayMounting() : Transform::NONE;
   return ScopedAStatus::ok();
 }
 
