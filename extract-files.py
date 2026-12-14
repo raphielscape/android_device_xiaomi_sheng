@@ -65,6 +65,11 @@ blob_fixups: blob_fixups_user_type = {
         .add_needed('android.hardware.security.rkp-V3-ndk.so'),
     'vendor/etc/seccomp_policy/qwesd@2.0.policy' : blob_fixup()
         .add_line_if_missing('pipe2: 1'),
+    # The WLAN driver enables the firmware debug log by default. During scans
+    # the Wi-Fi HAL then spends about 40 ms of CPU per second on it. Re-enable
+    # it here when a bug report needs firmware logs.
+    'odm/firmware/wlan/qca_cld/kiwi_v2/WCNSS_qcom_cfg.ini' : blob_fixup()
+        .regex_replace('\nEND\n', '\ngEnablefwlog=0\nEND\n'),
     'vendor/etc/qcril_database/upgrade/config/6.0_config.sql' : blob_fixup()
         .regex_replace('(persist\\.vendor\\.radio\\.redir_party_num.*)true', '\\1false'),
     'vendor/lib64/libqcodec2_core.so' : blob_fixup()
