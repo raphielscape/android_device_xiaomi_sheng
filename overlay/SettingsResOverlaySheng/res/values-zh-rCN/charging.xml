@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="charging_control_title">充电优化</string>
+    <string name="charging_control_summary">自适应充电与充电上限</string>
+    <string name="charging_control_enable_title">使用充电优化</string>
+    <string name="charging_control_mode_title">优化方式</string>
+    <string name="charging_control_mode_auto_title">自适应充电</string>
+    <string name="charging_control_mode_auto_summary">先保持电量，在下一个闹钟前不久充满</string>
+    <string name="charging_control_mode_custom_title">定时充电</string>
+    <string name="charging_control_mode_custom_summary">先保持电量，在设定的时间前充满</string>
+    <string name="charging_control_mode_limit_title">限制充电</string>
+    <string name="charging_control_mode_limit_summary">充到设定的上限时停止充电</string>
+    <string name="charging_control_limit_title">充电上限</string>
+    <string name="charging_control_start_time_title">开始时间</string>
+    <string name="charging_control_target_time_title">充满时间</string>
+</resources>
