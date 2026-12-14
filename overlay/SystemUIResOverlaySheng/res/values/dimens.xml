@@ -11,7 +11,8 @@
     <dimen name="physical_fingerprint_sensor_center_screen_location_x">0px</dimen>
     <dimen name="physical_fingerprint_sensor_center_screen_location_y">201px</dimen>
 
-    <!-- USB-C port is centered on the right short edge in natural landscape. -->
-    <item name="physical_charger_port_location_normalized_x" type="dimen" format="float">1.0</item>
-    <item name="physical_charger_port_location_normalized_y" type="dimen" format="float">0.5</item>
+    <!-- Rotation 0 is portrait (the panel is mounted at 270 degrees). The USB-C
+         port is centered on the bottom short edge in that orientation. -->
+    <item name="physical_charger_port_location_normalized_x" type="dimen" format="float">0.5</item>
+    <item name="physical_charger_port_location_normalized_y" type="dimen" format="float">1.0</item>
 </resources>
