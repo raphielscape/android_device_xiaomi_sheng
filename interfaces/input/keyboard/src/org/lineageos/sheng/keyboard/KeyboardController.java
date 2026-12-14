@@ -256,13 +256,20 @@ final class KeyboardController implements KeyboardHal.Listener {
     private void darkenKeyboard() {
         // Use the existing link only. Never send POWER or start authentication in sleep.
         if (attached && verified && KeyboardProtocol.hasBacklight(keyboardType)) {
-            backlight.screenOff(this::submitBacklight);
+            // Screen-off darkening is temporary. Do not publish 0 as the effective level, or the
+            // settings page reads 0 % until the keyboard wakes again.
+            backlight.screenOff(value -> sendBacklight(value));
         }
     }
 
     private boolean submitBacklight(int value) {
-        boolean submitted = hal.send(KeyboardProtocol.backlight(value));
+        boolean submitted = sendBacklight(value);
         if (submitted) automaticBacklight.submitted(value);
+        return submitted;
+    }
+
+    private boolean sendBacklight(int value) {
+        boolean submitted = hal.send(KeyboardProtocol.backlight(value));
         Log.i("ShengKeyboard", "Backlight percent=" + value + " submitted=" + submitted);
         return submitted;
     }

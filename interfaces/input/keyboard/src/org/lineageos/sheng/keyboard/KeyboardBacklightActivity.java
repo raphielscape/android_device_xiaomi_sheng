@@ -3,6 +3,7 @@ package org.lineageos.sheng.keyboard;
 
 import android.app.ActionBar;
 import android.app.Activity;
+import android.database.ContentObserver;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -11,17 +12,26 @@ import android.view.MenuItem;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 /** Device settings page for the keyboard light; uses the system wallpaper palette. */
 public final class KeyboardBacklightActivity extends Activity {
+    private static final String AUTO = "sheng_keyboard_backlight_auto";
+    private static final String EFFECTIVE = "sheng_keyboard_backlight_effective_percent";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable apply = this::applyPending;
     private int saved = -1;
     private int pending = -1;
     private SeekBar slider;
     private TextView value;
+    private Switch automatic;
+    private boolean refreshing;
+    // The keyboard service and the accessory page also change these values.
+    private final ContentObserver observer = new ContentObserver(handler) {
+        @Override public void onChange(boolean self) { refresh(); }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -39,9 +49,6 @@ public final class KeyboardBacklightActivity extends Activity {
         slider.setContentDescription(getString(R.string.sheng_keyboard_backlight_title));
         slider.setMax(100);
         slider.setMinimumHeight(dp(56));
-        saved = Settings.Secure.getInt(getContentResolver(), KeyboardBacklight.SETTING, -1);
-        slider.setProgress(Math.max(0, Math.min(saved, 100)));
-        showValue(saved);
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (!fromUser) return;
@@ -54,6 +61,24 @@ public final class KeyboardBacklightActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar bar) { applyPending(); }
         });
         layout.addView(slider);
+        automatic = new Switch(this);
+        automatic.setText(R.string.sheng_keyboard_backlight_auto);
+        automatic.setMinimumHeight(dp(56));
+        automatic.setOnCheckedChangeListener((button, enabled) -> {
+            if (refreshing) return;
+            applyPending();
+            try {
+                if (Settings.Secure.putInt(getContentResolver(), AUTO, enabled ? 1 : 0)) {
+                    refresh();
+                    return;
+                }
+            } catch (SecurityException ignored) {
+                // Restore the displayed value below.
+            }
+            Toast.makeText(this, R.string.sheng_keyboard_backlight_failed, Toast.LENGTH_LONG).show();
+            refresh();
+        });
+        layout.addView(automatic);
         TextView hint = new TextView(this);
         hint.setTextAppearance(android.R.style.TextAppearance_Material_Body1);
         hint.setText(R.string.sheng_keyboard_backlight_hint);
@@ -69,9 +94,37 @@ public final class KeyboardBacklightActivity extends Activity {
         return super.onOptionsItemSelected(item);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        for (String key : new String[]{KeyboardBacklight.SETTING, AUTO, EFFECTIVE}) {
+            getContentResolver().registerContentObserver(Settings.Secure.getUriFor(key), false, observer);
+        }
+        refresh();
+    }
+
     @Override protected void onPause() {
         applyPending();
+        getContentResolver().unregisterContentObserver(observer);
         super.onPause();
+    }
+
+    // Same rules as the accessory page: in automatic mode the slider shows the level last
+    // sent to the keyboard and cannot be moved.
+    private void refresh() {
+        if (pending >= 0 || slider.isPressed()) return;
+        refreshing = true;
+        try {
+            boolean auto = Settings.Secure.getInt(getContentResolver(), AUTO, 0) != 0;
+            saved = Settings.Secure.getInt(getContentResolver(), KeyboardBacklight.SETTING, -1);
+            int displayed = auto ? Settings.Secure.getInt(getContentResolver(), EFFECTIVE, -1) : saved;
+            automatic.setChecked(auto);
+            slider.setEnabled(!auto);
+            slider.setProgress(Math.max(0, Math.min(displayed, 100)));
+            if (auto && displayed < 0) value.setText(R.string.sheng_keyboard_backlight_auto_state);
+            else showValue(displayed);
+        } finally {
+            refreshing = false;
+        }
     }
 
     private void applyPending() {
