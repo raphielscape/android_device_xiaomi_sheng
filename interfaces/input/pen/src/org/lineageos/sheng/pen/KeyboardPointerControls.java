@@ -20,6 +20,13 @@ final class KeyboardPointerControls extends LinearLayout {
     private final Switch natural;
     private boolean refreshing;
     private boolean tracking;
+    // Keys and accessibility actions change the slider without tracking callbacks, so a
+    // change is committed after a short pause, as the backlight slider does.
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable commit = this::commitSpeed;
+    private int pendingSpeed = Integer.MIN_VALUE;
+    // A rejected request changes no setting and fires no observer; re-read after a second.
+    private final Runnable verify = this::refresh;
     private final ContentObserver observer = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override public void onChange(boolean self) { refresh(); }
     };
@@ -44,16 +51,17 @@ final class KeyboardPointerControls extends LinearLayout {
         addView(natural);
         speed.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int value, boolean user) {
-                if (user) showSpeed(value - 7);
+                if (!user) return;
+                showSpeed(value - 7);
+                pendingSpeed = value - 7;
+                handler.removeCallbacks(commit);
+                if (!tracking) handler.postDelayed(commit, 150);
             }
             @Override public void onStartTrackingTouch(SeekBar bar) { tracking = true; }
             @Override public void onStopTrackingTouch(SeekBar bar) {
                 tracking = false;
-                try {
-                    request("speed", bar.getProgress() - 7);
-                }
-                catch (SecurityException | IllegalArgumentException error) { failed(); }
-                refresh();
+                pendingSpeed = bar.getProgress() - 7;
+                commitSpeed();
             }
         });
         natural.setOnCheckedChangeListener((button, enabled) -> {
@@ -61,10 +69,22 @@ final class KeyboardPointerControls extends LinearLayout {
             try {
                 request("natural", enabled ? 1 : 0);
             }
-            catch (SecurityException | IllegalArgumentException error) { failed(); }
-            refresh();
+            catch (SecurityException | IllegalArgumentException error) { failed(); refresh(); }
         });
         refresh();
+    }
+
+    private void commitSpeed() {
+        handler.removeCallbacks(commit);
+        int value = pendingSpeed;
+        pendingSpeed = Integer.MIN_VALUE;
+        if (value == Integer.MIN_VALUE) return;
+        try {
+            request("speed", value);
+        } catch (SecurityException | IllegalArgumentException error) {
+            failed();
+            refresh();
+        }
     }
 
     private void failed() {
@@ -76,7 +96,10 @@ final class KeyboardPointerControls extends LinearLayout {
                 .setPackage("org.lineageos.sheng.keyboard")
                 .putExtra("control", control).putExtra("value", value),
                 android.Manifest.permission.WRITE_SECURE_SETTINGS);
-        // Displayed values come from the native System observer, never a presumed ACK.
+        // Displayed values come from the native System observer, never a presumed ACK. Keep
+        // the requested value until the observer reports, and re-read in case it never does.
+        handler.removeCallbacks(verify);
+        handler.postDelayed(verify, 1000);
     }
 
     private void showSpeed(int value) {
@@ -84,7 +107,7 @@ final class KeyboardPointerControls extends LinearLayout {
     }
 
     private void refresh() {
-        if (tracking) return;
+        if (tracking || pendingSpeed != Integer.MIN_VALUE) return;
         refreshing = true;
         try {
             // InputSettings uses USER_CURRENT (-2), which requires cross-user
@@ -109,6 +132,8 @@ final class KeyboardPointerControls extends LinearLayout {
     }
 
     @Override protected void onDetachedFromWindow() {
+        commitSpeed();
+        handler.removeCallbacks(verify);
         getContext().getContentResolver().unregisterContentObserver(observer);
         super.onDetachedFromWindow();
     }
