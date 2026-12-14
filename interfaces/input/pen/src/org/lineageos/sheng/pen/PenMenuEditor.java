@@ -209,7 +209,11 @@ final class PenMenuEditor {
     private void chooseApp(){
         try{
             List<LauncherActivityInfo> apps=new ArrayList<>();
-            for(LauncherActivityInfo info:PenMenuApps.list(activity,user))if(!items.contains(PenMenuEntry.application(info.getComponentName().flattenToString())))apps.add(info);
+            for(LauncherActivityInfo info:PenMenuApps.list(activity,user)){
+                // One activity name the menu format cannot store must not hide the other apps.
+                PenMenuEntry entry;try{entry=PenMenuEntry.application(info.getComponentName().flattenToString());}catch(IllegalArgumentException unsupported){continue;}
+                if(!items.contains(entry))apps.add(info);
+            }
             if(apps.isEmpty()){message(zh?"没有其他可添加的应用":"No more apps to add");return;}
             LinearLayout body=column();body.setPadding(dp(20),0,dp(20),0);
             EditText search=new EditText(activity);search.setSingleLine(true);search.setHint(zh?"搜索应用":"Search apps");body.addView(search);

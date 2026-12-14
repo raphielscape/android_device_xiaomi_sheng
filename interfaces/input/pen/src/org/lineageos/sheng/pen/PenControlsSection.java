@@ -35,7 +35,11 @@ final class PenControlsSection extends LinearLayout {
     PenControlsSection(Activity activity, int surface, int ink, int muted, int accent) {
         super(activity); this.activity = activity; this.ink = ink; this.muted = muted; this.accent = accent;
         user = UserHandle.myUserId();
-        zh = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh");
+        // These strings exist only in Simplified Chinese, matching the values-zh-rCN resources.
+        // zh-TW and zh-HK resolve to English resources, so use English here as well.
+        java.util.Locale locale = getResources().getConfiguration().getLocales().get(0);
+        zh = locale.getLanguage().equals("zh") && "Hans".equals(
+                android.icu.util.ULocale.addLikelySubtags(android.icu.util.ULocale.forLocale(locale)).getScript());
         setOrientation(VERTICAL); setPadding(dp(24), dp(23), dp(24), dp(17));
         GradientDrawable background = new GradientDrawable(); background.setColor(surface); background.setCornerRadius(dp(26));
         setBackground(background);
@@ -62,8 +66,8 @@ final class PenControlsSection extends LinearLayout {
                 PenControlsSettings.read(activity, PenControls.APP_OVERRIDES, user)).size()
                 + (zh ? " 个应用 · 应用接管按键" : " apps · app controls")));
         TextView overrideHint = text(zh
-                ? "选中应用在前台时，停用系统快捷动作，以 F1／F2／F3 兼容键交给应用；请在应用内绑定工具。书写与压感不受影响。"
-                : "Selected foreground apps receive F1/F2/F3 instead of global shortcuts. Assign tools in the app. Writing and pressure are unchanged.", 12, muted);
+                ? "选中应用在前台时，停用系统快捷动作，以 F1／F2／F3 兼容键（Pro 笔身上下滑动为 PageUp／PageDown）交给应用；请在应用内绑定工具。书写与压感不受影响。"
+                : "Selected foreground apps receive F1/F2/F3 (Pro barrel swipes: PageUp/PageDown) instead of global shortcuts. Assign tools in the app. Writing and pressure are unchanged.", 12, muted);
         overrideHint.setPadding(0, dp(6), 0, dp(8)); addView(overrideHint);
         refresh();
     }
