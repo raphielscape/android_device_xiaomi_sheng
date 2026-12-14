@@ -43,7 +43,7 @@ final class MiSoundAudition {
     static int histenMessage(HistenStatus status) {
         switch (status) {
             case WAITING: return R.string.histen_waiting_playback;
-            case ACTIVE: return R.string.enabled;
+            case ACTIVE: return R.string.dolby_enabled;
             case DENIED: return R.string.histen_read_denied;
             case UNREADABLE: return R.string.histen_unreadable;
             default: return R.string.histen_unavailable;
@@ -70,8 +70,8 @@ final class MiSoundAudition {
                 : (selected == HARMAN || selected == OFF) && controller.harmanStatus() != 0 ? controller.harmanStatus()
                 : selected == XIAOMI ? R.string.mi_global_enabled : selected == HISTEN ? histenMessage(state.histen)
                 : selected == VIPER && state.cure != null ? state.cureMessage
-                : (selected == HARMAN || selected == DOLBY || selected == OREALITY || selected == VIPER || selected == BOSE) ? R.string.enabled
-                : selected == OFF ? R.string.disabled : R.string.waiting;
+                : (selected == HARMAN || selected == DOLBY || selected == OREALITY || selected == VIPER || selected == BOSE) ? R.string.dolby_enabled
+                : selected == OFF ? R.string.dolby_disabled : R.string.waiting;
         listener.onState(selected, activity.getString(message));
     }
 

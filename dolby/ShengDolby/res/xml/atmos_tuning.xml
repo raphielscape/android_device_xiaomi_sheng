@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/sound_tuning">
+
+    <PreferenceCategory android:key="tone_category">
+        <Preference
+            android:key="tone"
+            android:title="@string/dolby_tone" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="dialog_category">
+        <SwitchPreferenceCompat
+            android:key="dialog"
+            android:title="@string/dialog_enhancement"
+            android:persistent="false" />
+        <com.android.settingslib.widget.SliderPreference
+            android:key="amount"
+            android:title="@string/dialog_strength"
+            app:min="0"
+            android:max="16"
+            app:seekBarIncrement="1"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="reset_category">
+        <Preference
+            android:key="reset"
+            android:title="@string/reset_profile" />
+    </PreferenceCategory>
+</PreferenceScreen>

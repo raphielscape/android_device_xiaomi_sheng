@@ -8,11 +8,11 @@
     <string name="effect_listen_hint">离开设置后会保留已选择的音效。</string>
     <string name="unsupported_platform">当前系统或设备不支持杜比音效控制，音频设置保持原样。</string>
     <string name="switch_label">使用杜比全景声</string>
-    <string name="enabled">已开启</string>
-    <string name="disabled">已关闭</string>
+    <string name="dolby_enabled">已开启</string>
+    <string name="dolby_disabled">已关闭</string>
     <string name="waiting">等待音频服务就绪</string>
     <string name="settings_summary">声音模式、音色与均衡器</string>
-    <string name="back">返回</string>
+    <string name="dolby_back">返回</string>
     <string name="scene_auto">自动</string>
     <string name="sound_mode">声音模式</string>
     <string name="dynamic">动态</string>

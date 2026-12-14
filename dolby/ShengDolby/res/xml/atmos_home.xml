@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/sound_effects_title">
+
+    <PreferenceCategory android:key="effect_category">
+        <Preference
+            android:key="effect"
+            android:title="@string/effect_picker_label"
+            android:summary="@string/waiting" />
+        <Preference
+            android:key="status"
+            android:selectable="false" />
+        <Preference
+            android:key="scene"
+            android:title="@string/sound_mode" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="sound_category">
+        <Preference
+            android:key="eq"
+            android:title="@string/system_eq_style" />
+        <Preference
+            android:key="tuning"
+            android:title="@string/sound_tuning" />
+    </PreferenceCategory>
+</PreferenceScreen>

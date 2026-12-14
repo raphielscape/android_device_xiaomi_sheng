@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 android_app {
     name: "ShengDolby",
+    defaults: ["SettingsLibDefaults"],
     srcs: ["src/**/*.java"],
     resource_dirs: ["res"],
+    static_libs: [
+        "androidx.preference_preference",
+        "SettingsLibSettingsTheme",
+    ],
     certificate: "platform",
     platform_apis: true,
-    min_sdk_version: "1",
+    // SettingsLib in this tree declares minSdk 37; the ROM targets Android 17 and later.
+    min_sdk_version: "37",
     target_sdk_version: "37",
     system_ext_specific: true,
     privileged: true,
