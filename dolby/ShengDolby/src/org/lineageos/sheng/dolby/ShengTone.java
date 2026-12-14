@@ -65,37 +65,50 @@ public final class ShengTone {
       release();
       return;
     }
-    if (equalizer != null && (selectedEffect != effect || port != outputPort || session != playbackSession))
-      release();
     try {
+      if (equalizer != null && selectedEffect == effect && port == outputPort
+          && session != playbackSession) {
+        // Only the playing session changed. The curve is keyed by effect, so move it to a handle
+        // on the new session and keep the attachment: open editors stay valid.
+        Equalizer old = equalizer;
+        equalizer = null;
+        dispose(old);
+        session = playbackSession;
+        attach();
+      } else if (equalizer != null && (selectedEffect != effect || port != outputPort)) {
+        release();
+      }
       if (equalizer == null) {
         selectedEffect = effect;
         port = outputPort;
         session = playbackSession;
         attachment++;
-        final Equalizer eq = new Equalizer(0, session);
-        equalizer = eq;
-        eq.setControlStatusListener(
-            (unused, control) ->
-                worker.post(
-                    () -> {
-                      if (equalizer != eq) return;
-                      // Losing priority invalidates the curve. Keep the handle for the regain
-                      // event.
-                      if (!control) publish(null);
-                      reconcile();
-                    }));
-        eq.setEnableStatusListener(
-            (unused, enabled) ->
-                worker.post(
-                    () -> {
-                      if (equalizer == eq) reconcile();
-                    }));
+        attach();
       }
       reconcile();
     } catch (RuntimeException | LinkageError e) {
       fail("attach", e);
     }
+  }
+
+  private void attach() {
+    final Equalizer eq = new Equalizer(0, session);
+    equalizer = eq;
+    eq.setControlStatusListener(
+        (unused, control) ->
+            worker.post(
+                () -> {
+                  if (equalizer != eq) return;
+                  // Losing priority invalidates the curve. Keep the handle for the regain event.
+                  if (!control) publish(null);
+                  reconcile();
+                }));
+    eq.setEnableStatusListener(
+        (unused, enabled) ->
+            worker.post(
+                () -> {
+                  if (equalizer == eq) reconcile();
+                }));
   }
 
   private void reconcile() {
@@ -260,22 +273,25 @@ public final class ShengTone {
     Equalizer old = equalizer;
     equalizer = null;
     selectedEffect = AtmosApplication.EFFECT_UNKNOWN;
-    if (old != null) {
+    dispose(old);
+    publish(null);
+  }
+
+  private static void dispose(Equalizer old) {
+    if (old == null) return;
+    try {
+      if (old.hasControl() && old.getEnabled() && old.setEnabled(false) != AudioEffect.SUCCESS) {
+        Log.w(TAG, "Unable to disable EQ before release");
+      }
+    } catch (RuntimeException | LinkageError e) {
+      Log.w(TAG, "Unable to disable EQ before release", e);
+    } finally {
       try {
-        if (old.hasControl() && old.getEnabled() && old.setEnabled(false) != AudioEffect.SUCCESS) {
-          Log.w(TAG, "Unable to disable EQ before release");
-        }
+        old.release();
       } catch (RuntimeException | LinkageError e) {
-        Log.w(TAG, "Unable to disable EQ before release", e);
-      } finally {
-        try {
-          old.release();
-        } catch (RuntimeException | LinkageError e) {
-          Log.w(TAG, "Unable to release EQ", e);
-        }
+        Log.w(TAG, "Unable to release EQ", e);
       }
     }
-    publish(null);
   }
 
   private void fail(String operation, Throwable e) {

@@ -25,8 +25,9 @@ public final class DolbyEqTest {
       if (!p.getAudioDeviceInfos().equals(List.of(output))) return -1;
       sessions.add(p.getSessionId());
     }
-    int only = sessions.size() == 1 ? sessions.iterator().next() : 0;
     boolean speaker = output.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
+    if (sessions.isEmpty()) return 0;
+    int only = sessions.size() == 1 ? sessions.iterator().next() : 0;
     if (only > 0) return only;
     return speaker ? 0 : -1;
   }
@@ -69,7 +70,8 @@ public final class DolbyEqTest {
     var headset = new AudioDeviceInfo(14, 22, true);
     var active = player(93, headset);
     assert DolbyEqRoute.session(speaker, List.of()) == 0;
-    assert DolbyEqRoute.session(headset, List.of()) == -1;
+    // No media player: keep the output mix so the EQ stays available on every output.
+    assert DolbyEqRoute.session(headset, List.of()) == 0;
     assert DolbyEqRoute.session(headset, List.of(active, active)) == 93;
     assert DolbyEqRoute.session(headset, List.of(active, player(94, headset))) == -1;
     assert DolbyEqRoute.session(headset, List.of(player(0, headset))) == -1;
@@ -114,6 +116,27 @@ public final class DolbyEqTest {
     assert eq.getState(3) == null && Equalizer.last.released;
     eq.activate(1, 0, 0);
     assert eq.getState(1) != null && Equalizer.last.session == 0;
+
+    // Playback moves the EQ to another session on the same output. The curve follows, and an
+    // open editor stays valid: no null state and the same attachment.
+    var watched = new ShengTone[1];
+    var nulls = new int[1];
+    var tone = new ShengTone(new Handler(), new SharedPreferences(), () -> {
+      if (watched[0] != null && watched[0].getState(3) == null) nulls[0]++;
+    });
+    watched[0] = tone;
+    tone.activate(3, 7, 0);
+    tone.setBand(0, 300);
+    var idle = Equalizer.last;
+    long kept = tone.getState(3).attachment;
+    nulls[0] = 0;
+    tone.activate(3, 7, 89);
+    assert idle.released && Equalizer.last != idle && Equalizer.last.session == 89 && Equalizer.last.enabled;
+    assert nulls[0] == 0 && tone.getState(3).attachment == kept && tone.getState(3).levels[0] == 300;
+    var playing = Equalizer.last;
+    tone.activate(3, 7, 0);
+    assert playing.released && Equalizer.last.session == 0;
+    assert nulls[0] == 0 && tone.getState(3).attachment == kept && tone.getState(3).levels[0] == 300;
     System.out.println("PASS Dolby EQ routes, session changes, readback, restore and other effects");
   }
 }

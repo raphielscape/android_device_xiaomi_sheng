@@ -13,8 +13,9 @@ final class DolbyEqRoute {
    * <p>AudioFlinger suspends output-mix (session 0) effects while an effect is enabled on a
    * player session, and the media effect chain enables its listeners on every music session. An
    * EQ on session 0 therefore never processes media while it plays. Bind to the one active media
-   * session when there is one, also on the speaker. With no player, or several, only the speaker
-   * keeps the output mix.
+   * session when there is one, also on the speaker. With no media player, keep the output mix so
+   * the EQ stays available; the next playback change moves it. With several players, only the
+   * speaker keeps the output mix.
    */
   static int session(AudioDeviceInfo output, List<AudioPlaybackConfiguration> players) {
     if (!output.isSink() || output.getId() <= 0) return -1;
@@ -30,7 +31,7 @@ final class DolbyEqRoute {
       if (id <= 0 || (session > 0 && session != id)) ambiguous = true;
       else session = id;
     }
-    if (speaker) return ambiguous || session <= 0 ? 0 : session;
-    return ambiguous ? -1 : session;
+    if (ambiguous) return speaker ? 0 : -1;
+    return session > 0 ? session : 0;
   }
 }
