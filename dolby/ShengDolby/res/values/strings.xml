@@ -91,4 +91,6 @@
     <string name="eq_preset_pop">Pop</string>
     <string name="eq_preset_rock">Rock</string>
     <string name="mi_sound_mode_hint">Choose Xiaomi Sound’s original Music or Movie mode. This choice is independent of the system equalizer.</string>
+    <string name="tile_failed">Not applied</string>
+    <string name="tile_waiting">Starting…</string>
 </resources>

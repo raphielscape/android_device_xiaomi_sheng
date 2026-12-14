@@ -227,7 +227,7 @@ public final class AtmosActivity extends CollapsingToolbarBaseActivity {
         }
     }
 
-    private String styleName(ShengTone.State tone) {
+    String styleName(ShengTone.State tone) {
         return tone.preset >= 0 && tone.preset < tone.presets.length
                 ? presetName(tone.presets[tone.preset]) : getString(R.string.custom);
     }
@@ -284,7 +284,9 @@ public final class AtmosActivity extends CollapsingToolbarBaseActivity {
                     if (index == 0) {
                         eqAttachment = latest.attachment;
                         if (latest.preset != -1) controller.setTonePreset(-1);
-                        open(new AtmosEqualizer(), EQUALIZER);
+                        // The style row on the EQ page opens this list as well; stay on that page.
+                        AtmosEqualizer shown = page(EQUALIZER);
+                        if (shown == null || !shown.isAdded()) open(new AtmosEqualizer(), EQUALIZER);
                     } else {
                         controller.setTonePreset(index - 1);
                     }

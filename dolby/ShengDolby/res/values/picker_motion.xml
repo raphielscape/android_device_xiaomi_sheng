@@ -1,6 +1,0 @@
-<resources>
-    <style name="ShengPickerMotion">
-        <item name="android:windowEnterAnimation">@anim/sheng_picker_enter</item>
-        <item name="android:windowExitAnimation">@anim/sheng_picker_exit</item>
-    </style>
-</resources>

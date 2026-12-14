@@ -8,15 +8,16 @@ import android.graphics.drawable.Icon;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import android.view.ContextThemeWrapper;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.TextView;
+import android.widget.CheckedTextView;
 import android.widget.ListView;
 
-/** Sound effect shortcut. SystemUI routes long presses to QS_TILE_PREFERENCES. */
+/**
+ * Sound effect shortcut. The tile shows the applied effect; a tap opens the effect list.
+ * SystemUI routes long presses to the QS_TILE_PREFERENCES activity.
+ */
 public final class DolbyTileService extends TileService {
     private enum Choice {
         DOLBY(MiSoundAudition.DOLBY, R.string.app_name),
@@ -25,7 +26,9 @@ public final class DolbyTileService extends TileService {
         VIPER(MiSoundAudition.VIPER, R.string.effect_viper),
         HISTEN(MiSoundAudition.HISTEN, R.string.effect_histen),
         OREALITY(MiSoundAudition.OREALITY, R.string.effect_oreality),
-        BOSE(MiSoundAudition.BOSE, R.string.effect_bose);
+        BOSE(MiSoundAudition.BOSE, R.string.effect_bose),
+        // The settings page offers Off as well; it also cancels an unavailable routed effect.
+        OFF(MiSoundAudition.OFF, R.string.effect_off);
 
         final int effect;
         final int title;
@@ -45,12 +48,18 @@ public final class DolbyTileService extends TileService {
                 default: return 0;
             }
         }
+
+        static Choice of(int effect) {
+            for (Choice choice : values()) if (choice.effect == effect) return choice;
+            return null;
+        }
     }
 
     private AlertDialog picker;
-    private Runnable refreshPickerTheme;
     private int pickerNightMode;
     private AtmosApplication controller;
+    private boolean listening;
+    private final java.util.function.Consumer<AtmosApplication.State> tileListener = state -> render();
 
     @Override public void onCreate() {
         super.onCreate();
@@ -59,32 +68,60 @@ public final class DolbyTileService extends TileService {
 
     @Override public void onStartListening() {
         super.onStartListening();
+        if (controller != null && !listening) {
+            controller.addListener(tileListener);
+            listening = true;
+        }
+        render();
+    }
+
+    @Override public void onStopListening() {
+        if (listening) controller.removeListener(tileListener);
+        listening = false;
+        super.onStopListening();
+    }
+
+    /** Active while an effect processes audio; the subtitle names it. */
+    private void render() {
         Tile tile = getQsTile();
         if (tile == null) return;
         tile.setLabel(getString(R.string.sound_effects_title));
         tile.setIcon(Icon.createWithResource(this, R.drawable.ic_sound_effects));
-        tile.setState(controller == null ? Tile.STATE_UNAVAILABLE : Tile.STATE_INACTIVE);
+        if (controller == null) {
+            tile.setState(Tile.STATE_UNAVAILABLE);
+            tile.setSubtitle(null);
+        } else {
+            AtmosApplication.State state = controller.getState();
+            Choice selected = Choice.of(state.selectedEffect);
+            boolean on = state.ready && !state.failed && selected != null && selected != Choice.OFF;
+            tile.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
+            tile.setSubtitle(getString(!state.ready ? R.string.tile_waiting
+                    : state.failed ? R.string.tile_failed
+                    : selected == null ? R.string.effect_off : selected.title));
+        }
+        tile.setContentDescription(tile.getSubtitle() == null ? tile.getLabel()
+                : tile.getLabel() + ", " + tile.getSubtitle());
         tile.updateTile();
     }
 
     @Override public void onClick() {
         super.onClick();
         if (controller == null) return;
+        // A dialog shown under the lock screen is not visible.
         if (isLocked()) unlockAndRun(this::showPicker);
         else showPicker();
     }
 
     private void showPicker() {
         if (picker != null) return;
-        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.ShengDolbyDialogTheme);
-        ChoiceAdapter choices = new ChoiceAdapter(builder.getContext());
-        TextView title = (TextView) LayoutInflater.from(builder.getContext())
-                .inflate(R.layout.dolby_picker_title, null);
-        AlertDialog dialog = builder.setTitle(R.string.select_effect).setCustomTitle(title)
+        // The same expressive dialog style as the sound effects page.
+        Context themed = new ContextThemeWrapper(this, R.style.Theme_SubSettingsBase_Expressive);
+        ChoiceAdapter choices = new ChoiceAdapter(themed);
+        AlertDialog dialog = new AlertDialog.Builder(themed).setTitle(R.string.select_effect)
                 .setSingleChoiceItems(choices, -1, (d, position) -> {
                     Choice choice = choices.getItem(position);
                     if (!choices.isEnabled(position)) {
-                        refreshChoices(((AlertDialog) d).getListView());
+                        choices.refresh(((AlertDialog) d).getListView());
                         return;
                     }
                     if (controller.getState().selectedEffect != choice.effect
@@ -97,32 +134,15 @@ public final class DolbyTileService extends TileService {
                 .create();
         picker = dialog;
         java.util.function.Consumer<AtmosApplication.State> listener = state ->
-                refreshChoices(dialog.getListView());
+                choices.refresh(dialog.getListView());
         dialog.setOnDismissListener(d -> {
             controller.removeListener(listener);
-            refreshPickerTheme = null;
             picker = null;
         });
         showDialog(dialog);
-        dialog.getListView().setDivider(null);
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setAllCaps(false);
         pickerNightMode = nightMode(getResources().getConfiguration());
-        refreshPickerTheme = () -> {
-            // Keep the QS window attached. SystemUI revokes its token on dismissal.
-            Context theme = new ContextThemeWrapper(this, R.style.ShengDolbyDialogTheme);
-            dialog.getWindow().setBackgroundDrawable(theme.getDrawable(R.drawable.dolby_dialog));
-            title.setTextColor(theme.getColor(R.color.dolby_ink));
-            Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
-            cancel.setTextColor(theme.getColor(R.color.dolby_accent));
-            ListView list = dialog.getListView();
-            int first = list.getFirstVisiblePosition();
-            int top = list.getChildCount() == 0 ? 0 : list.getChildAt(0).getTop();
-            list.setAdapter(new ChoiceAdapter(theme));
-            refreshChoices(list);
-            list.setSelectionFromTop(first, top - list.getPaddingTop());
-        };
         controller.addListener(listener);
-        refreshChoices(dialog.getListView());
+        choices.refresh(dialog.getListView());
     }
 
     private static int nightMode(Configuration config) {
@@ -131,20 +151,14 @@ public final class DolbyTileService extends TileService {
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
-        int mode = nightMode(config);
-        if (picker != null && picker.isShowing() && mode != pickerNightMode) {
-            pickerNightMode = mode;
-            refreshPickerTheme.run();
-        }
-    }
-
-    private void refreshChoices(ListView list) {
-        ((ChoiceAdapter) list.getAdapter()).refresh(list);
+        // The dialog keeps the colours it was created with; close it rather than show a
+        // light dialog in dark mode. The tile reopens it with the new theme.
+        if (picker != null && picker.isShowing() && nightMode(config) != pickerNightMode) picker.dismiss();
     }
 
     private final class ChoiceAdapter extends ArrayAdapter<Choice> {
         ChoiceAdapter(Context context) {
-            super(context, R.layout.dolby_choice, Choice.values());
+            super(context, android.R.layout.select_dialog_singlechoice, Choice.values());
         }
 
         @Override public boolean areAllItemsEnabled() { return false; }
@@ -154,8 +168,7 @@ public final class DolbyTileService extends TileService {
         }
 
         @Override public View getView(int position, View recycled, ViewGroup parent) {
-            android.widget.CheckedTextView row = (android.widget.CheckedTextView)
-                    super.getView(position, recycled, parent);
+            CheckedTextView row = (CheckedTextView) super.getView(position, recycled, parent);
             Choice choice = getItem(position);
             int hint = choice.hint(controller);
             String title = getString(choice.title);
@@ -188,6 +201,8 @@ public final class DolbyTileService extends TileService {
 
     @Override public void onDestroy() {
         if (picker != null) picker.dismiss();
+        if (listening) controller.removeListener(tileListener);
+        listening = false;
         super.onDestroy();
     }
 }

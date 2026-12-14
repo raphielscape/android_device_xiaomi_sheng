@@ -91,4 +91,6 @@
     <string name="eq_preset_pop">流行</string>
     <string name="eq_preset_rock">摇滚</string>
     <string name="mi_sound_mode_hint">选择小米音效原厂音乐或电影模式。此选择独立于系统均衡器。</string>
+    <string name="tile_failed">未生效</string>
+    <string name="tile_waiting">正在启动…</string>
 </resources>

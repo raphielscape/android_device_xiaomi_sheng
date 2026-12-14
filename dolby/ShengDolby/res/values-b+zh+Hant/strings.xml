@@ -91,4 +91,6 @@
     <string name="eq_preset_pop">流行</string>
     <string name="eq_preset_rock">搖滾</string>
     <string name="mi_sound_mode_hint">選擇小米音效原廠音樂或電影模式。此選擇與系統等化器互相獨立。</string>
+    <string name="tile_failed">未生效</string>
+    <string name="tile_waiting">正在啟動…</string>
 </resources>
