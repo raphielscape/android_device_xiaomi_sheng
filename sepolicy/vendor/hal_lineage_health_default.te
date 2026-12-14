@@ -1,0 +1,4 @@
+# The sheng charging control HAL writes /sys/class/qcom-battery/input_suspend and smart_chg,
+# which this device labels vendor_sysfs_battery_supply rather than sysfs_battery_supply.
+allow hal_lineage_health_default vendor_sysfs_battery_supply:dir r_dir_perms;
+allow hal_lineage_health_default vendor_sysfs_battery_supply:file rw_file_perms;

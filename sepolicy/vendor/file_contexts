@@ -68,6 +68,7 @@
 /vendor/bin/hw/vendor\.qti\.hardware\.display\.allocator-service-sheng u:object_r:hal_graphics_allocator_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.display\.composer-service-sheng u:object_r:hal_graphics_composer_default_exec:s0
 /vendor/bin/hw/android\.hardware\.health-service\.sheng u:object_r:hal_health_default_exec:s0
+/vendor/bin/hw/vendor\.lineage\.health-service\.sheng u:object_r:hal_lineage_health_default_exec:s0
 /vendor/bin/hw/android\.hardware\.thermal-service\.sheng u:object_r:hal_thermal_default_exec:s0
 
 # Histen private vendor service and musl runtime

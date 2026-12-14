@@ -282,14 +282,12 @@ PRODUCT_PACKAGES += \
     IPACM_cfg.xml
 
 # Lineage Health
-ifneq ($(wildcard hardware/lineage/interfaces/health/Android.bp),)
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/qcom-battery/input_suspend)
-$(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
-$(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
-
+# The Charging control page appears once a vendor.lineage.health service runs. The
+# sheng service holds charge limits in the charger firmware (smart_chg) and toggles
+# input_suspend; the default HAL cannot express the encoded smart_chg node.
+ifneq ($(wildcard hardware/lineage/interfaces/health/aidl/Android.bp),)
 PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
+    vendor.lineage.health-service.sheng
 endif
 
 # Network
