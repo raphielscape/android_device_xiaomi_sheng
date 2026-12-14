@@ -9,13 +9,17 @@
 
 namespace sheng::health {
 
-// The Xiaomi charger firmware's "long-term charging protection" (smart charging function 16).
-// HyperOS Security Center writes it through /sys/class/qcom-battery/smart_chg: the upper 16 bits
-// hold the limit percentage and the lower 16 bits the mode, 0x11 to hold and 0x10 to release.
-// Stock writes 0x500011 for its fixed 80 %. While holding, the tablet runs from the charger.
-constexpr int kSmartChgHold = 0x11;
-constexpr int kSmartChgRelease = 0x10;
-constexpr int kMinLimitPercent = 20;  // The lowest limit HyperOS offers through this function.
+// The charge hold of the Xiaomi charger firmware (ADSP battery manager), written through
+// /sys/class/qcom-battery/smart_chg: the upper 16 bits hold the limit percentage, the lower bits
+// the function (bit 0 = on). HyperOS Security Center (ChargeProtectionUtils) writes
+// (limit << 16) | 3 for its navigation protection and 0x2 to end it. The sheng firmware enforces
+// only that function: it sets the SOC ceiling (soc_upper_thre = limit * 100) and stops charging
+// above it, and the tablet then runs from the charger. The "always" function, (limit << 16) | 0x11,
+// is decoded but not enforced on sheng; stock does not offer it here (persist.vendor.smartchg 0).
+// Checked with the ADSP charger log (charger_ulog) on the tablet for limits 80 and 90.
+constexpr int kSmartChgHold = 0x3;
+constexpr int kSmartChgRelease = 0x2;
+constexpr int kMinLimitPercent = 20;  // The lowest limit that this HAL sends.
 
 // Adaptive charging: hold here, then release so that charging finishes by the deadline.
 constexpr int32_t kAdaptiveHoldPercent = 80;
