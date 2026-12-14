@@ -8,17 +8,24 @@
 #include <android-base/logging.h>
 #include <android/binder_interface_utils.h>
 #include <cutils/klog.h>
+#include <android-base/file.h>
+#include <android-base/parseint.h>
+#include <android-base/strings.h>
 #include <cutils/properties.h>
+#include <dirent.h>
 #include <fcntl.h>
 #include <health-impl/ChargerUtils.h>
 #include <health-impl/Health.h>
 #include <health/utils.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <memory>
+#include <string>
 #include <string_view>
+#include <vector>
 
 #include "HealthMath.h"
 
@@ -67,10 +74,66 @@ inline bool isPowerConnected(const HealthInfo& info) {
     return info.chargerAcOnline || info.chargerUsbOnline || info.chargerWirelessOnline;
 }
 
+constexpr const char* kPowerSupplyPath = "/sys/class/power_supply";
+
+// The supply types that BatteryMonitor maps to AC, USB or wireless. Docks are
+// left out, as in isPowerConnected() and the VTS status check.
+bool isChargerType(std::string_view type) {
+    constexpr std::array<std::string_view, 12> kTypes = {
+        "Mains",  "USB",     "USB_DCP", "USB_HVDCP", "USB_HVDCP_3", "USB_HVDCP_3P5",
+        "USB_CDP", "USB_ACA", "USB_C",  "USB_PD",    "USB_PD_DRP",  "Wireless",
+    };
+    return std::find(kTypes.begin(), kTypes.end(), type) != kTypes.end();
+}
+
+bool isIgnoredSupply(std::string_view name) {
+    return std::find(kUcsiPsyNames.begin(), kUcsiPsyNames.end(), name) != kUcsiPsyNames.end();
+}
+
+// The online nodes of the chargers that BatteryMonitor::updateValues() reads.
+std::vector<std::string> findChargerOnlinePaths() {
+    std::vector<std::string> paths;
+    std::unique_ptr<DIR, decltype(&closedir)> dir(opendir(kPowerSupplyPath), closedir);
+    if (dir == nullptr) {
+        return paths;
+    }
+    while (const struct dirent* entry = readdir(dir.get())) {
+        const std::string_view name = entry->d_name;
+        if (name == "." || name == ".." || isIgnoredSupply(name)) {
+            continue;
+        }
+        const std::string base = std::string(kPowerSupplyPath) + "/" + std::string(name);
+        std::string type;
+        if (!android::base::ReadFileToString(base + "/type", &type) ||
+            !isChargerType(android::base::Trim(type))) {
+            continue;
+        }
+        const std::string online = base + "/online";
+        if (access(online.c_str(), R_OK) == 0) {
+            paths.push_back(online);
+        }
+    }
+    return paths;
+}
+
+// Same rule as BatteryMonitor: a charger is online when its online node parses to non-zero.
+bool anyChargerOnline(const std::vector<std::string>& paths) {
+    for (const auto& path : paths) {
+        std::string buf;
+        int value = 0;
+        if (android::base::ReadFileToString(path, &buf) &&
+            android::base::ParseInt(android::base::Trim(buf), &value) && value != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 class ShengHealth final : public Health {
   public:
     ShengHealth(std::string_view instance_name, std::unique_ptr<struct healthd_config>&& config)
-        : Health(instance_name, std::move(config)) {}
+        : Health(instance_name, std::move(config)),
+          chargerOnlinePaths_(findChargerOnlinePaths()) {}
 
     ndk::ScopedAStatus getChargeCounterUah(int32_t* out) override {
         auto status = Health::getChargeCounterUah(out);
@@ -104,12 +167,10 @@ class ShengHealth final : public Health {
             return status;
         }
 
-        bool connected = lastPowerConnected_.load(std::memory_order_relaxed);
-        HealthInfo info{};
-        if (getHealthInfo(&info).isOk()) {
-            connected = isPowerConnected(info);
-        }
-
+        // Read only the charger online nodes. getHealthInfo() rescans every
+        // supply over PMIC GLINK (~18 ms per current_now query), and the state
+        // cached by the last update is stale between a plug and its uevent.
+        const bool connected = anyChargerOnline(chargerOnlinePaths_);
         const auto normalized = sheng::health::normalizeBatteryStatus(
             static_cast<BatteryStatusCode>(*out), connected);
         lastNormalizedStatus_.store(static_cast<int32_t>(normalized), std::memory_order_relaxed);
@@ -158,7 +219,11 @@ class ShengHealth final : public Health {
         }
         // Order matters: normalize status first so current sign matches VTS.
         const bool connected = isPowerConnected(*health_info);
-        lastPowerConnected_.store(connected, std::memory_order_relaxed);
+        // A charger supply that registers after start-up (or goes away) makes
+        // the list disagree with the full scan: find the chargers again.
+        if (anyChargerOnline(chargerOnlinePaths_) != connected) {
+            chargerOnlinePaths_ = findChargerOnlinePaths();
+        }
 
         const auto normalizedStatus = sheng::health::normalizeBatteryStatus(
             static_cast<BatteryStatusCode>(health_info->batteryStatus), connected);
@@ -185,7 +250,8 @@ class ShengHealth final : public Health {
     std::atomic<int32_t> lastFullChargeUah_{0};
     std::atomic<int32_t> lastCapacityPct_{0};
     std::atomic<int32_t> lastNormalizedStatus_{static_cast<int32_t>(BatteryStatus::UNKNOWN)};
-    std::atomic<bool> lastPowerConnected_{false};
+    // Touched only on the health loop thread: binder calls are polled by that loop.
+    std::vector<std::string> chargerOnlinePaths_;
 };
 
 void waitForBatteryCapacity(struct healthd_config* hc) {
