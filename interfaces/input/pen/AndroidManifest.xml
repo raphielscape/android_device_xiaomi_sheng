@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lineageos.sheng.pen" android:versionCode="17" android:versionName="1.16-test">
-    <uses-sdk android:minSdkVersion="1" android:targetSdkVersion="37" />
+    <uses-sdk android:minSdkVersion="37" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="org.lineageos.sheng.stylus.READ_CHARGING" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
@@ -11,7 +11,8 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
     <application android:label="@string/app_name" android:icon="@drawable/ic_accessories"
-        android:theme="@style/ShengPenTheme" android:allowBackup="false">
+        android:theme="@style/ShengPenTheme" android:allowBackup="false"
+        android:supportsRtl="true">
         <activity android:name=".AccessorySettingsActivity" android:exported="true" android:label="@string/accessories_title">
             <intent-filter><action android:name="com.android.settings.action.EXTRA_SETTINGS" /></intent-filter>
             <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.connect" />
@@ -22,6 +23,11 @@
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
         </activity>
         <activity android:name=".CompatibilityActivity" android:exported="true" />
-        <activity android:name=".PenSettingsActivity" android:exported="false" />
+        <activity android:name=".PenSettingsActivity" android:exported="false"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
+        <!-- Opened by the keyboard service's Advanced keyboard settings entry. -->
+        <activity android:name=".KeyboardSettingsActivity" android:exported="true"
+            android:label="@string/accessories_keyboard"
+            android:theme="@style/Theme.SubSettingsBase.Expressive" />
     </application>
 </manifest>

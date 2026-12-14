@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/accessories_title">
+
+    <!-- The header (pen artwork, model, battery and charge motion) is added in code. -->
+
+    <com.android.settingslib.widget.ActionButtonsPreference
+        android:key="actions" />
+
+    <PreferenceCategory
+        android:key="status"
+        android:title="@string/status_title">
+        <Preference
+            android:key="connection"
+            android:title="@string/connection"
+            android:selectable="false" />
+        <Preference
+            android:key="battery"
+            android:title="@string/battery"
+            android:selectable="false" />
+        <Preference
+            android:key="charge"
+            android:title="@string/charge_status"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="buttons"
+        android:title="@string/buttons_title" />
+
+    <PreferenceCategory
+        android:key="keyboard_category"
+        android:title="@string/accessories_keyboard">
+        <Preference
+            android:key="keyboard"
+            android:title="@string/accessories_keyboard"
+            android:summary="@string/keyboard_settings_summary">
+            <intent
+                android:targetPackage="org.lineageos.sheng.pen"
+                android:targetClass="org.lineageos.sheng.pen.KeyboardSettingsActivity" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="device_information"
+        android:title="@string/device_information">
+        <Preference
+            android:key="firmware"
+            android:title="@string/firmware"
+            android:selectable="false" />
+        <Preference
+            android:key="software"
+            android:title="@string/software"
+            android:selectable="false" />
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="footer"
+        android:title="@string/charge_hint"
+        android:selectable="false" />
+</PreferenceScreen>

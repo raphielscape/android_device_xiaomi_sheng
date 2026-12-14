@@ -1,6 +1,6 @@
 <resources>
     <string name="charge_acquiring">Getting status…</string>
-    <string name="back">Back</string>
+    <string name="pen_back">Back</string>
     <string name="page_subtitle">Connection and charging, at a glance</string>
     <string name="your_pen">YOUR STYLUS</string>
     <string name="focus_pen">Focus Pen</string>
@@ -25,7 +25,7 @@
     <string name="battery">Battery</string>
     <string name="firmware">Firmware version</string>
     <string name="software">Software version</string>
-    <string name="unknown">Not available</string>
+    <string name="pen_unknown">Not available</string>
     <string name="reading">Reading…</string>
     <string name="profile_unavailable">Pen connection status is not available</string>
     <string name="identity_unverified">Unable to verify Focus Pen identity</string>
@@ -39,8 +39,8 @@
     <string name="accessories_keyboard_unavailable">Keyboard settings unavailable</string>
     <string name="accessories_pen">Stylus</string>
     <string name="keyboard_brightness">Keyboard backlight</string>
-    <string name="keyboard_level">Keyboard brightness: %1$d%%</string>
-    <string name="keyboard_level_unset">Keyboard brightness: not set</string>
+    <string name="keyboard_level">%1$d%%</string>
+    <string name="keyboard_level_unset">Not set</string>
     <string name="keyboard_auto">Automatic backlight</string>
     <string name="keyboard_auto_hint">Adjusts the keyboard light with ambient light while attached and unfolded. Manual brightness is kept for when automatic mode is off.</string>
     <string name="keyboard_auto_unavailable">No ambient light sensor is available.</string>
@@ -48,6 +48,27 @@
     <string name="keyboard_write_failed">Could not save the keyboard setting</string>
     <string name="keyboard_system_settings">Keyboard layouts and accessibility</string>
     <string name="keyboard_pointer_speed">Touchpad pointer speed</string>
-    <string name="keyboard_pointer_speed_value">Touchpad pointer speed: %1$+d</string>
+    <string name="keyboard_pointer_speed_value">%1$+d</string>
     <string name="keyboard_natural_scroll">Natural scrolling</string>
+    <string name="status_title">Status</string>
+    <string name="charge_status">Charging</string>
+    <string name="buttons_title">Buttons and gestures</string>
+    <string name="buttons_summary">Squeeze the pen to reach your apps and actions</string>
+    <string name="scroll_up">Scroll up</string>
+    <string name="scroll_down">Scroll down</string>
+    <string name="menu_title">Customize shortcut menu</string>
+    <string name="menu_count">%1$d apps and actions</string>
+    <string name="overrides_title">Apps that handle pen buttons</string>
+    <string name="overrides_count">%1$d apps</string>
+    <string name="overrides_hint">Selected foreground apps receive F1/F2/F3 (Pro barrel swipes: PageUp/PageDown) instead of global shortcuts. Assign tools in the app. Writing and pressure are unchanged.</string>
+    <string name="load_apps_failed">Could not load apps</string>
+    <string name="save_failed">Could not save this setting</string>
+    <string name="keyboard_settings_summary">Backlight and touchpad</string>
+    <string name="keyboard_backlight_category">Backlight</string>
+    <string name="keyboard_touchpad_category">Touchpad</string>
+    <string name="keyboard_level_title">Brightness</string>
+    <string name="keyboard_pointer_slow">Slow</string>
+    <string name="keyboard_pointer_fast">Fast</string>
+    <string name="keyboard_dim">Dim</string>
+    <string name="keyboard_bright">Bright</string>
 </resources>

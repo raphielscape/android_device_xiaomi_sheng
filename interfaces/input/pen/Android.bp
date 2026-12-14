@@ -8,15 +8,21 @@ java_library {
 
 android_app {
     name: "ShengPenSettings",
+    defaults: ["SettingsLibDefaults"],
     srcs: ["src/**/*.java"],
-    static_libs: ["ShengPenChargeSupport"],
+    static_libs: [
+        "ShengPenChargeSupport",
+        "androidx.preference_preference",
+        "SettingsLibSettingsTheme",
+    ],
     certificate: "platform",
     platform_apis: true,
-    min_sdk_version: "1",
+    // SettingsLib in this tree declares minSdk 37; the ROM targets Android 17 and later.
+    min_sdk_version: "37",
     target_sdk_version: "37",
     system_ext_specific: true,
     optimize: {
-        // The API 1 entry deliberately reaches the modern class through reflection.
+        // The Settings entry reaches the page class through reflection.
         proguard_flags_files: ["proguard.flags"],
     },
 }

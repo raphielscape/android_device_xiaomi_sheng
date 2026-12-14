@@ -67,7 +67,7 @@ def main():
          '--min-sdk-version',min_sdk,'--target-sdk-version','37','--java',out/'generated',
          '-o',out/'resources.apk',out/'resources.zip'],'aapt-link')
     java_sources=sorted((source/'src').rglob('*.java'))+sorted((source/'common').rglob('*.java'))+sorted((out/'generated').rglob('*.java'))
-    assert any(p.name==('KeyboardPageView.java' if args.module=='pen' else 'KeyboardAutomaticBacklight.java') for p in java_sources)
+    assert any(p.name==('KeyboardSettingsFragment.java' if args.module=='pen' else 'KeyboardAutomaticBacklight.java') for p in java_sources)
     run([jdk/'bin/javac','-source','8','-target','8','-encoding','UTF-8',
          '-classpath',':'.join(map(str,[*headers,sdk])),'-d',out/'classes',*java_sources],'javac-all-owned-sources')
     jar=out/'classes.jar'

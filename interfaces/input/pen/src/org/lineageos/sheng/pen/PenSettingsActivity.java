@@ -2,7 +2,6 @@
 package org.lineageos.sheng.pen;
 
 import android.Manifest;
-import android.app.Activity;
 import android.bluetooth.*;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -17,15 +16,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Build;
 import android.os.HandlerThread;
-import android.view.WindowInsetsController;
 import android.provider.Settings;
 import android.text.TextUtils;
 import java.util.ArrayDeque;
 import java.util.UUID;
+import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity;
 import org.lineageos.sheng.pen.charge.ChargeStatus;
 
 /** Read-only pen information. This page never initializes a pen or changes touch modes. */
-public final class PenSettingsActivity extends Activity {
+public final class PenSettingsActivity extends CollapsingToolbarBaseActivity {
     public static boolean supported(Context context) {
         if(!"sheng".equals(Build.DEVICE) ||
                 !context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE))return false;
@@ -37,8 +36,23 @@ public final class PenSettingsActivity extends Activity {
     private BluetoothProfile hid;
     private BluetoothGatt gatt;
     private final ArrayDeque<BluetoothGattCharacteristic> reads = new ArrayDeque<>();
-    private PenPageView.Field connection, battery, firmware, software;
-    private PenPageView page;
+    /** A status row. Keeps its value so a recreated or late fragment shows it at once. */
+    final class Field {
+        final String key;
+        private CharSequence summary;
+        Field(String key) { this.key = key; }
+        void setSummary(int resource) { setSummary(getString(resource)); }
+        void setSummary(CharSequence text) {
+            if (TextUtils.equals(summary, text)) return;
+            summary = text;
+            if (page != null) page.show(key, text);
+        }
+        CharSequence getSummary() { return summary; }
+    }
+    private final Field connection=new Field("connection"), battery=new Field("battery"),
+            firmware=new Field("firmware"), software=new Field("software");
+    private PenSettingsFragment page;
+    private String model;
     private HandlerThread chargeThread;
     private Handler chargeWorker;
     private volatile boolean visible;
@@ -48,7 +62,7 @@ public final class PenSettingsActivity extends Activity {
     private volatile int chargeGeneration;
     private ChargeStatus chargeSnapshot = ChargeStatus.unknown();
     private int penLevel = -1;
-    private int connectionSummary = R.string.unknown;
+    private int connectionSummary = R.string.pen_unknown;
     private boolean initialChargeRead = true;
     private String selectedAddress;
     private int generation;
@@ -75,19 +89,12 @@ public final class PenSettingsActivity extends Activity {
         return "Xiaomi Focus Pen".equals(device.getName()) || "Xiaomi Focus Pen Pro".equals(device.getName());
     }
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state);setTitle(R.string.app_name);
-        if(getActionBar()!=null)getActionBar().hide();
-        getWindow().setDecorFitsSystemWindows(false);
-        page=new PenPageView(this);setContentView(page);
-        if(state!=null && state.getBoolean(KEYBOARD_TAB))page.selectKeyboard(true);
-        connection=page.connection;battery=page.battery;firmware=page.firmware;software=page.software;
-        page.setActions(() -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)),() -> {permissionAsked=false;requestRefresh();});
-        boolean dark=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        WindowInsetsController bars=getWindow().getInsetsController();
-        if(bars!=null)bars.setSystemBarsAppearance(dark?0:
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        super.onCreate(state);setTitle(R.string.accessories_title);
+        connection.setSummary(R.string.reading);battery.setSummary(R.string.charge_acquiring);
+        firmware.setSummary(R.string.pen_unknown);software.setSummary(R.string.pen_unknown);
+        // A recreated activity gets its fragment back from the fragment manager.
+        if(state==null)getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                .replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame,new PenSettingsFragment()).commitNow();
         chargeThread=new HandlerThread("ShengPenPageCharge");chargeThread.start();
         chargeWorker=new Handler(chargeThread.getLooper());
         BluetoothManager manager=getSystemService(BluetoothManager.class);
@@ -96,12 +103,15 @@ public final class PenSettingsActivity extends Activity {
     @Override public void onStart() {
         super.onStart(); reportPageVisibility(true);
     }
-    private static final String KEYBOARD_TAB="keyboard_tab";
-    @Override protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        // Rotation recreates the page; keep the open tab.
-        out.putBoolean(KEYBOARD_TAB,page!=null && page.keyboardSelected());
+    void bind(PenSettingsFragment fragment) {
+        page=fragment;
+        for(Field field:new Field[]{connection,battery,firmware,software})fragment.show(field.key,field.summary);
+        fragment.setCharge(chargeSnapshot);
+        if(model!=null)fragment.setModel(model);
     }
+    void unbind(PenSettingsFragment fragment) { if(page==fragment)page=null; }
+    void manageConnection() { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+    void reload() { permissionAsked=false;requestRefresh(); }
     @Override public void onStop() {
         // The permission dialog only pauses this page; leaving it ends the visit.
         permissionAsked=false;reportPageVisibility(false); super.onStop();
@@ -128,7 +138,7 @@ public final class PenSettingsActivity extends Activity {
         ChargeStatus value=readCharge();
         handler.post(() -> {
             if(!visible || current!=chargeGeneration)return;
-            initialChargeRead=false;chargeSnapshot=value;page.setCharge(value);showConnectionSummary();showBattery();
+            initialChargeRead=false;chargeSnapshot=value;if(page!=null)page.setCharge(value);showConnectionSummary();showBattery();
         });
         chargeWorker.postDelayed(() -> pollCharge(current),500);
     }
@@ -158,7 +168,7 @@ public final class PenSettingsActivity extends Activity {
         boolean matching=selectedAddress==null || selectedAddress.equals(chargeSnapshot.address);
         int level=matching && chargeSnapshot.level>=0?chargeSnapshot.level:penLevel;
         if(level>=0)battery.setSummary(level+"%");
-        else if(gatt==null)battery.setSummary(R.string.unknown);
+        else if(gatt==null)battery.setSummary(R.string.pen_unknown);
     }
     private void requestRefresh() {
         if(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED) {
@@ -199,8 +209,8 @@ public final class PenSettingsActivity extends Activity {
     private void clearInfo() {
         penLevel=-1;selectedAddress=null;
         battery.setSummary(initialChargeRead || chargeSnapshot.state==ChargeStatus.State.ACQUIRING
-                ?R.string.charge_acquiring:R.string.unknown);firmware.setSummary(R.string.unknown);
-        software.setSummary(R.string.unknown);
+                ?R.string.charge_acquiring:R.string.pen_unknown);firmware.setSummary(R.string.pen_unknown);
+        software.setSummary(R.string.pen_unknown);
     }
     private void refresh() {
         closeQuery();clearInfo();
@@ -247,9 +257,9 @@ public final class PenSettingsActivity extends Activity {
         reads.clear();
         BluetoothGatt previous=gatt;gatt=null;
         if(previous!=null) {previous.disconnect();previous.close();}
-        if(battery!=null && TextUtils.equals(getString(R.string.reading),battery.getSummary()))battery.setSummary(R.string.unknown);
-        if(firmware!=null && TextUtils.equals(getString(R.string.reading),firmware.getSummary()))firmware.setSummary(R.string.unknown);
-        if(software!=null && TextUtils.equals(getString(R.string.reading),software.getSummary()))software.setSummary(R.string.unknown);
+        if(TextUtils.equals(getString(R.string.reading),battery.getSummary()))battery.setSummary(R.string.pen_unknown);
+        if(TextUtils.equals(getString(R.string.reading),firmware.getSummary()))firmware.setSummary(R.string.pen_unknown);
+        if(TextUtils.equals(getString(R.string.reading),software.getSummary()))software.setSummary(R.string.pen_unknown);
     }
     private final BluetoothGattCallback callback=new BluetoothGattCallback() {
         @Override public void onConnectionStateChange(BluetoothGatt client,int status,int state) {
@@ -279,7 +289,8 @@ public final class PenSettingsActivity extends Activity {
                     verified=model!=null;
                     if(!verified){setConnectionSummary(R.string.identity_unverified);closeQuery();return;}
                     setConnectionSummary(R.string.connected);
-                    page.setModel(model.replace("Xiaomi ",""));
+                    PenSettingsActivity.this.model=model.replace("Xiaomi ","");
+                    if(page!=null)page.setModel(PenSettingsActivity.this.model);
                     addRead(client,"180f","2a19");
                     addRead(client,"180a","2a26");addRead(client,"180a","2a28");
                 } else if(verified && status==0 && c.getUuid().equals(uuid("2a19"))) {
@@ -289,7 +300,7 @@ public final class PenSettingsActivity extends Activity {
                         (c.getUuid().equals(uuid("2a26")) || c.getUuid().equals(uuid("2a28")))) {
                     String revision=PenInfo.revision(value);
                     if(revision!=null) {
-                        PenPageView.Field destination=c.getUuid().equals(uuid("2a26"))?firmware:software;
+                        Field destination=c.getUuid().equals(uuid("2a26"))?firmware:software;
                         destination.setSummary(revision);
                     }
                 }
