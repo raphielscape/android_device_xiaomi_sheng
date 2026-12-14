@@ -2,5 +2,5 @@
     <string name="app_name">电池模式</string>
     <string name="error">未能应用电池模式</string>
     <string name="full">破坏神模式</string>
-    <string name="full_summary">使用原厂游戏温控配置，平板在更高温度下才会限制性能。平板会更热，耗电也更快。温度保护仍然有效。</string>
+    <string name="full_summary">使用原厂游戏温控配置，平板在更高温度下才会限制性能。熄屏充电时，电池温度更高时才会降低充电速度。平板会更热，耗电也更快。温度保护仍然有效。</string>
 </resources>
