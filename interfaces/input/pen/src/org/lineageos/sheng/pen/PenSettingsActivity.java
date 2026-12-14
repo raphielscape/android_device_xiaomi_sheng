@@ -111,6 +111,11 @@ public final class PenSettingsActivity extends CollapsingToolbarBaseActivity {
     }
     void unbind(PenSettingsFragment fragment) { if(page==fragment)page=null; }
     void manageConnection() { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); }
+    void openMenu() {
+        getSupportFragmentManager().beginTransaction().setReorderingAllowed(true)
+                .replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame,new PenMenuFragment(),"menu")
+                .addToBackStack("menu").commit();
+    }
     void reload() { permissionAsked=false;requestRefresh(); }
     @Override public void onStop() {
         // The permission dialog only pauses this page; leaving it ends the visit.

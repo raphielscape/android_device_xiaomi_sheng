@@ -71,4 +71,15 @@
     <string name="keyboard_pointer_fast">快</string>
     <string name="keyboard_dim">暗</string>
     <string name="keyboard_bright">亮</string>
+    <string name="menu_items">菜单项 · %1$d / %2$d</string>
+    <string name="menu_help">握压笔身打开此菜单。点按一项可移动或移除。</string>
+    <string name="menu_add_app">添加应用</string>
+    <string name="menu_add_action">添加系统操作</string>
+    <string name="menu_full">移除一项后可继续添加</string>
+    <string name="menu_move_up">上移</string>
+    <string name="menu_move_down">下移</string>
+    <string name="menu_remove">移除</string>
+    <string name="menu_keep_one">菜单至少保留一项</string>
+    <string name="menu_no_apps">没有其他可添加的应用</string>
+    <string name="menu_search">搜索应用</string>
 </resources>

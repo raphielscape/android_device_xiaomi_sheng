@@ -65,7 +65,8 @@ public final class PenSettingsFragment extends SettingsBasePreferenceFragment {
 
     @Override public void onResume() {
         super.onResume();
-        // Another window or component may have changed the shortcut settings.
+        requireActivity().setTitle(R.string.accessories_title);
+        // Another window, component or the menu page may have changed the shortcut settings.
         refreshSummaries();
     }
 
@@ -170,7 +171,7 @@ public final class PenSettingsFragment extends SettingsBasePreferenceFragment {
         menu.setKey("menu");
         menu.setTitle(R.string.menu_title);
         menu.setOnPreferenceClickListener(p -> {
-            new PenMenuEditor(requireActivity(), zh, this::refreshSummaries).show();
+            host().openMenu();
             return true;
         });
         summaries.add(() -> menu.setSummary(getString(R.string.menu_count, PenMenuEntry.read(

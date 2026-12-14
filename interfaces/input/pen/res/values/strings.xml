@@ -71,4 +71,15 @@
     <string name="keyboard_pointer_fast">Fast</string>
     <string name="keyboard_dim">Dim</string>
     <string name="keyboard_bright">Bright</string>
+    <string name="menu_items">Menu items · %1$d / %2$d</string>
+    <string name="menu_help">Squeeze the pen to open this menu. Tap an item to move or remove it.</string>
+    <string name="menu_add_app">Add app</string>
+    <string name="menu_add_action">Add system action</string>
+    <string name="menu_full">Remove an item to add more</string>
+    <string name="menu_move_up">Move up</string>
+    <string name="menu_move_down">Move down</string>
+    <string name="menu_remove">Remove</string>
+    <string name="menu_keep_one">The menu needs at least one item</string>
+    <string name="menu_no_apps">No more apps to add</string>
+    <string name="menu_search">Search apps</string>
 </resources>
