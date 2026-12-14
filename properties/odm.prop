@@ -31,6 +31,10 @@ vendor.display.idle_time=0
 vendor.display.idle_time_inactive=0
 # External DP modesets are non-seamless: do not downshift on UI inactivity.
 debug.sf.set_idle_timer_ms=0
+# The built-in panel switches modes seamlessly. Drop it to the minimum allowed
+# refresh rate after 1.1 s without updates, as stock does. SurfaceFlinger reads
+# this per-display value before the global one.
+debug.sf.set_idle_timer_ms_4630947038039379843=1100
 persist.vendor.dc_backlight.enable=false
 persist.vendor.dc_backlight.threshold=0
 ro.vendor.all_modes.colorpick_adjust=true
