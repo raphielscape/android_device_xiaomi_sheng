@@ -2,5 +2,5 @@
     <string name="app_name">电池模式</string>
     <string name="error">未能应用电池模式</string>
     <string name="full">破坏神模式</string>
-    <string name="full_summary">解锁红魔同款掉皮掉肉不掉帧的属性，在此模式下，温控成为了滚木，充电功率的限制也成为了滚木，就是平板烫到爆炸也绝对不会掉一帧</string>
+    <string name="full_summary">使用原厂游戏温控配置，平板在更高温度下才会限制性能。平板会更热，耗电也更快。温度保护仍然有效。</string>
 </resources>

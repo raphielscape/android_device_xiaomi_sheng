@@ -2,5 +2,5 @@
     <string name="app_name">Battery modes</string>
     <string name="error">Could not apply battery mode</string>
     <string name="full">Diablo Mode</string>
-    <string name="full_summary">Go full REDMAGIC. Lose skin, lose flesh, never lose a frame. Thermal limits and charging caps can both take a hike. Even if the tablet gets hot enough to explode, it won’t drop a single frame.</string>
+    <string name="full_summary">Uses the stock gaming thermal profile, so performance is limited only at higher temperatures. The tablet runs warmer and uses more battery. Temperature protection stays on.</string>
 </resources>
