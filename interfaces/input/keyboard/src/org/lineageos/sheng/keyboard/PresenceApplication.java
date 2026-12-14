@@ -56,6 +56,8 @@ public final class PresenceApplication extends Application
     private int bootCount = -1;
     private Boolean applied;
     private long nextErrorLog;
+    // Polls run at 2-4 Hz, so warn once per unreadable node, not on every poll.
+    private final java.util.Set<String> warned = new java.util.HashSet<>();
     private long firmwareGeneration = -1;
 
     @Override public void onCreate() {
@@ -228,6 +230,10 @@ public final class PresenceApplication extends Application
                         if (state != null) break;
                     } catch (java.nio.file.NoSuchFileException missing) {
                         // The stock and source kernels expose different real state nodes.
+                    } catch (java.io.IOException | SecurityException unreadable) {
+                        // An unreadable node (SELinux label, driver error) must not hide the
+                        // fallback node.
+                        warnOnce("status " + path, unreadable);
                     }
                 }
             } catch (Exception unavailable) {
@@ -247,6 +253,9 @@ public final class PresenceApplication extends Application
             } catch (NumberFormatException | IllegalStateException invalid) {
                 // A bad value must not stop presence sync. Keep the last known generation.
                 Log.w(TAG, "Ignoring invalid firmware generation", invalid);
+            } catch (java.io.IOException | SecurityException unreadable) {
+                // Nor must an unreadable node: the enable and disable work below still has to run.
+                warnOnce("firmware generation", unreadable);
             }
             if (tabletMode < 0) {
                 tabletMode = input.tabletMode();
@@ -318,5 +327,9 @@ public final class PresenceApplication extends Application
         void enable(int id) throws Exception { enable.invoke(service, id); }
         void disable(int id) throws Exception { disable.invoke(service, id); }
         int tabletMode() throws Exception { return (Integer) tabletMode.invoke(service); }
+    }
+
+    private void warnOnce(String node, Exception error) {
+        if (warned.add(node)) Log.w(TAG, "Unreadable keyboard " + node + ": " + error);
     }
 }
