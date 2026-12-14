@@ -11,7 +11,21 @@ struct DisplayCompositionInput {
   int32_t dataspace;
   bool blends;
   bool protected_content;
+  bool yuv;  // the pipe applies a range-aware YUV-to-RGB CSC (HWDeviceDRM::SelectCscType)
 };
+
+// HAL_DATASPACE_RANGE_MASK and HAL_DATASPACE_RANGE_FULL. The pipe's YUV-to-RGB
+// colour conversion turns full- and limited-range YUV into full-range RGB, so a
+// YUV layer with a range blends as full range: an opaque limited-range video
+// under full-range sRGB UI is not a mix that needs the fallback. RGB layers get
+// no range conversion and keep their range.
+constexpr int32_t kDataspaceRangeMask = 0x38000000;
+constexpr int32_t kDataspaceRangeFull = 0x08000000;
+
+inline int32_t BlendedDataspace(const DisplayCompositionInput &layer) {
+  if (!layer.yuv || !(layer.dataspace & kDataspaceRangeMask)) return layer.dataspace;
+  return (layer.dataspace & ~kDataspaceRangeMask) | kDataspaceRangeFull;
+}
 
 // The condition is derived only from this frame's input, so accepting the
 // previous GPU result cannot turn the fallback off on alternating frames.
@@ -21,9 +35,10 @@ inline bool NeedsMixedDataspaceClientComposition(
   bool mixed = false, blends = false;
   for (const auto &layer : layers) {
     if (layer.protected_content) return false;
-    if (layer.dataspace != 0) {
-      if (first_dataspace == 0) first_dataspace = layer.dataspace;
-      mixed |= layer.dataspace != first_dataspace;
+    const int32_t dataspace = BlendedDataspace(layer);
+    if (dataspace != 0) {
+      if (first_dataspace == 0) first_dataspace = dataspace;
+      mixed |= dataspace != first_dataspace;
     }
     blends |= layer.blends;
   }

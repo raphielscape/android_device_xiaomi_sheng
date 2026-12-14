@@ -974,7 +974,8 @@ void HWCDisplay::BuildLayerStack() {
       composition.push_back({
           hwc_layer->GetLayerDataspace(),
           layer->blending != kBlendingOpaque || layer->plane_alpha != 255,
-          hwc_layer->IsProtected() || bool(layer->input_buffer.flags.secure_display)});
+          hwc_layer->IsProtected() || bool(layer->input_buffer.flags.secure_display),
+          layer->input_buffer.format >= kFormatYCbCr420Planar});
     }
     if (NeedsMixedDataspaceClientComposition(composition)) {
       for (Layer *layer : layer_stack_.layers) {

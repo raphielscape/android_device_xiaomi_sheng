@@ -76,25 +76,47 @@ int main() {
   }
 
   // Mixed dataspace: protected content anywhere disables the fallback; the condition needs two
-  // distinct non-zero dataspaces and one blending layer; layer order does not matter.
-  const int32_t spaces[] = {0, 1, 2};
-  for (int n = 0; n <= 5; ++n) {
-    long total = 1; for (int i = 0; i < n; ++i) total *= 12;
+  // distinct non-zero dataspaces, YUV layers counting as full range, and one blending
+  // layer; layer order does not matter. The set covers unspecified, range-only, and two standards
+  // each in full and limited range, on RGB and YUV layers.
+  const int32_t kFull = 1 << 27, kLimited = 2 << 27, kStd709 = 1 << 16, kStdP3 = 10 << 16;
+  const int32_t spaces[] = {0, kFull, kStd709 | kFull, kStd709 | kLimited, kStdP3 | kFull,
+                            kStdP3 | kLimited};
+  const int kSpaces = sizeof(spaces) / sizeof(spaces[0]), kCodes = kSpaces * 8;
+  for (int n = 0; n <= 4; ++n) {
+    long total = 1; for (int i = 0; i < n; ++i) total *= kCodes;
     for (long code = 0; code < total; ++code) {
       std::vector<DisplayCompositionInput> in;
       long c = code;
-      for (int i = 0; i < n; ++i, c /= 12)
-        in.push_back({spaces[c % 3], bool((c / 3) & 1), bool((c / 3) & 2)});
+      for (int i = 0; i < n; ++i, c /= kCodes)
+        in.push_back({spaces[c % kSpaces], bool((c / kSpaces) & 1), bool((c / kSpaces) & 2),
+                      bool((c / kSpaces) & 4)});
       bool prot = false, blend = false; int32_t a = 0; bool mixed = false;
       for (auto &l : in) {
         prot |= l.protected_content; blend |= l.blends;
-        if (l.dataspace) { if (!a) a = l.dataspace; mixed |= l.dataspace != a; }
+        // Independent model: a YUV layer with a range bit set is converted to full range.
+        const int32_t d = (l.yuv && (l.dataspace & (7 << 27))) ? (l.dataspace & ~(7 << 27)) | (1 << 27)
+                                                               : l.dataspace;
+        if (d) { if (!a) a = d; mixed |= d != a; }
       }
       CHECK(NeedsMixedDataspaceClientComposition(in) == (!prot && mixed && blend));
       auto rev = in; std::reverse(rev.begin(), rev.end());
       CHECK(NeedsMixedDataspaceClientComposition(rev) == NeedsMixedDataspaceClientComposition(in));
     }
   }
+
+  // Traced stacks. YouTube: opaque limited-range BT.709 video (0x10810000) under the full-range
+  // sRGB app window and two blending screen-decoration layers (0x08810000) stays on hardware.
+  CHECK(!NeedsMixedDataspaceClientComposition({{0x10810000, false, false, true},
+                                               {0x08810000, true, false, false},
+                                               {0x08810000, true, false, false},
+                                               {0x08810000, true, false, false}}));
+  // A translucent Display-P3 layer (0x09c60000) over sRGB still takes the fallback.
+  CHECK(NeedsMixedDataspaceClientComposition({{0x08810000, false, false, false},
+                                              {0x09c60000, true, false, false}}));
+  // An RGB layer gets no range conversion, so limited-range RGB under full-range RGB does too.
+  CHECK(NeedsMixedDataspaceClientComposition({{0x10810000, false, false, false},
+                                              {0x08810000, true, false, false}}));
 
   // Toast names: only the two OEM prefixes, and short names must not throw.
   CHECK(IsToastCompositionLayer("VRI[Toast]#12"));
