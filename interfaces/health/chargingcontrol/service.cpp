@@ -76,6 +76,12 @@ class ChargingControl final : public BnChargingControl {
 
     int timerFd() const { return timer_.get(); }
 
+    // Sends the charge hold again (see HoldState::reassert).
+    void reassert() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!hold_.reassert()) PLOG(ERROR) << "Failed to re-send smart_chg";
+    }
+
     // The release timer expired: release the adaptive hold if its time has come.
     void onTimer() {
         uint64_t expirations;
@@ -208,6 +214,10 @@ class HealthMonitor {
     }
 
     int wakeFd() const { return wakeTimer_.get(); }
+
+    // An ADSP restart clears smart_batt and the kernel driver does not restore it (it even
+    // reports success while the link is down), so write it again at the next sample.
+    void forceRewrite() { written_ = -1; }
     int idleFd() const { return idleTimer_.get(); }
 
     // fromWakeTimer: the 30 s charging sample, which also feeds the peak detector.
@@ -278,8 +288,12 @@ class HealthMonitor {
         const int32_t value = smartBattValue(enabled, peak_.on(), longTerm_.on());
         if (value != written_) {
             if (android::base::WriteStringToFile(std::to_string(value), kSmartBatt)) {
-                LOG(INFO) << "smart_batt " << written_ << " -> " << value << " (enabled=" << enabled
-                          << " peak=" << peak_.on() << " long-term=" << longTerm_.on() << ")";
+                if (value != logged_) {
+                    LOG(INFO) << "smart_batt " << logged_ << " -> " << value << " (enabled="
+                              << enabled << " peak=" << peak_.on()
+                              << " long-term=" << longTerm_.on() << ")";
+                    logged_ = value;
+                }
                 written_ = value;
             } else {
                 PLOG(ERROR) << "Failed to write smart_batt";
@@ -307,6 +321,7 @@ class HealthMonitor {
     LongTermDetector longTerm_;
     bool plugged_ = false;
     int32_t written_ = -1;  // Unknown: the first sample always writes.
+    int32_t logged_ = -1;
     int64_t lastSampleNs_ = 0;
     int64_t lastSaveNs_ = 0;
 };
@@ -314,6 +329,9 @@ class HealthMonitor {
 // One thread for all timers: the adaptive release and the health samples.
 [[noreturn]] void runLoop(std::shared_ptr<ChargingControl> control) {
     HealthMonitor health;
+    // Re-send the firmware state every 10 idle samples (10 minutes while awake).
+    constexpr int kReassertTicks = 10;
+    int idleTicks = 0;
     pollfd fds[] = {{control->timerFd(), POLLIN, 0},
                     {health.wakeFd(), POLLIN, 0},
                     {health.idleFd(), POLLIN, 0}};
@@ -325,7 +343,14 @@ class HealthMonitor {
         }
         if (fds[0].revents & POLLIN) control->onTimer();
         if (fds[1].revents & POLLIN) health.onTimer(fds[1].fd, true);
-        if (fds[2].revents & POLLIN) health.onTimer(fds[2].fd, false);
+        if (fds[2].revents & POLLIN) {
+            if (++idleTicks >= kReassertTicks) {
+                idleTicks = 0;
+                control->reassert();
+                health.forceRewrite();
+            }
+            health.onTimer(fds[2].fd, false);
+        }
     }
 }
 

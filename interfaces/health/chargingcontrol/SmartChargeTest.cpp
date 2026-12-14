@@ -106,6 +106,27 @@ void scenarios() {
         h.setDeadline(1000 * kS, INT64_MAX);
         assert(*h.releaseAtNs() == 1000 * kS + kMaxHoldSeconds * kS);
     }
+    // An ADSP restart clears the firmware hold; reassert() restores it and keeps the release.
+    {
+        Node n;
+        HoldState h(n.writer());
+        h.start();
+        h.setDeadline(0, 10 * 3600);
+        n.held = 100;  // restart
+        assert(h.reassert() && n.held == 80 && h.releaseAtNs() == 8 * 3600 * kS);
+        h.setLimit(70);
+        n.held = 100;
+        assert(h.reassert() && n.held == 70 && h.reported() == 70);
+    }
+    // After a failed start the state is unknown; reassert() releases, as start does.
+    {
+        Node n;
+        n.fail = true;
+        HoldState h(n.writer());
+        h.start();
+        n.fail = false;
+        assert(h.reassert() && n.held == 100 && h.reported() == 100);
+    }
     // A failed release keeps the pending release, so the retry still happens.
     {
         Node n;
@@ -133,6 +154,12 @@ void randomized() {
         for (int i = 0; i < 60; ++i) {
             now += static_cast<int64_t>(rng() % 7200) * kS;
             n.fail = rng() % 5 == 0;
+            if (rng() % 7 == 0) {
+                // ADSP restart: the firmware forgets the hold. The service re-sends it until a
+                // write succeeds.
+                n.held = 100;
+                while (!h.reassert()) n.fail = false;
+            }
             switch (rng() % 3) {
                 case 0: {
                     const int32_t t = static_cast<int32_t>(rng() % 101);

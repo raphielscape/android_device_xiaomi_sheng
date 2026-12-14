@@ -80,6 +80,10 @@ class HoldState {
         return true;
     }
 
+    // Sends the reported state again. An ADSP restart clears the firmware hold, and the kernel
+    // driver does not restore it. An unknown state is released, as at start.
+    bool reassert() { return apply(reported_ == kUnknownPercent ? 100 : reported_); }
+
     int32_t reported() const { return reported_; }
     std::optional<int64_t> releaseAtNs() const { return releaseAtNs_; }
 
