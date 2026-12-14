@@ -228,7 +228,7 @@ public final class AtmosApplication extends ContextWrapper {
     getSystemService(AudioManager.class).registerAudioPlaybackCallback(
         new AudioManager.AudioPlaybackCallback() {
           @Override public void onPlaybackConfigChanged(java.util.List<AudioPlaybackConfiguration> configs) {
-            refreshDolbyTone();
+            refreshTone();
             spatial.refresh();
             if (desiredEffect == EFFECT_VIPER && state.cure != null
                 && cureMessage(state.cure, configs) != state.cureMessage) {
@@ -298,7 +298,7 @@ public final class AtmosApplication extends ContextWrapper {
                 availableImplementation(desiredEffect);
                 if (previous != harmanHint) publishState();
               }
-              refreshDolbyTone();
+              refreshTone();
             });
         monitoringRoute = true;
       } catch (RuntimeException error) {
@@ -596,24 +596,27 @@ public final class AtmosApplication extends ContextWrapper {
     return state;
   }
 
-  // Session zero controls the speaker mix. For other outputs bind directly to the playing
-  // media session. A policy route alone cannot establish which player the EQ would process.
-  private void refreshDolbyTone() {
-    if (desiredEffect != EFFECT_DOLBY || state.selectedEffect != EFFECT_DOLBY || !state.ready
-        || state.failed || workerGeneration != requestGeneration) return;
+  // Bind the EQ to the playing media session (see DolbyEqRoute). A policy route alone cannot
+  // establish which player the EQ would process. Without a confirmed route, Dolby drops the EQ
+  // and the other modes keep the output mix.
+  private void refreshTone() {
+    int mode = state.selectedEffect;
+    if (!supportsTone(mode) || desiredEffect != mode || !state.ready
+        || (mode == EFFECT_DOLBY && state.failed) || workerGeneration != requestGeneration) return;
     try {
       AudioManager audio = getSystemService(AudioManager.class);
       var devices = audio.getAudioDevicesForAttributes(MEDIA);
       if (monitoringRoute && devices.size() == 1) {
         AudioDeviceInfo output = devices.get(0);
         int session = DolbyEqRoute.session(output, audio.getActivePlaybackConfigurations());
-        shengTone.activate(EFFECT_DOLBY, output.getId(), session);
+        shengTone.activate(mode, output.getId(), session);
         return;
       }
     } catch (RuntimeException | LinkageError error) {
       Log.w("ShengDolby", "Unable to confirm EQ playback route", error);
     }
-    shengTone.release();
+    if (mode == EFFECT_DOLBY) shengTone.release();
+    else shengTone.activate(mode, 0, 0);
   }
 
   public void setTonePreset(int preset) {
@@ -650,7 +653,7 @@ public final class AtmosApplication extends ContextWrapper {
   }
 
   private boolean toneAllowed(long generation, State source) {
-    if (source.selectedEffect == EFFECT_DOLBY) refreshDolbyTone();
+    refreshTone();
     return generation == requestGeneration
         && workerGeneration == generation
         && state.ready
@@ -972,7 +975,7 @@ public final class AtmosApplication extends ContextWrapper {
     // The selection is already verified and committed before optional EQ setup.
     if (workerGeneration == requestGeneration) {
       if (mode == EFFECT_DOLBY && failed) shengTone.release();
-      else if (mode == EFFECT_DOLBY) refreshDolbyTone();
+      else if (supportsTone(mode) && mode == desiredEffect) refreshTone();
       else shengTone.activate(mode, 0, 0);
     }
   }

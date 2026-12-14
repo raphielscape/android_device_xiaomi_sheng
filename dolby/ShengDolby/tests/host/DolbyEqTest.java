@@ -15,6 +15,55 @@ public final class DolbyEqTest {
     return new AudioPlaybackConfiguration(true, new AudioAttributes(1), List.of(devices), session);
   }
 
+  // Independent statement of the route contract, checked against every list of up to three
+  // players built from the values below.
+  private static int expected(AudioDeviceInfo output, List<AudioPlaybackConfiguration> players) {
+    if (!output.isSink() || output.getId() <= 0) return -1;
+    var sessions = new java.util.HashSet<Integer>();
+    for (var p : players) {
+      if (!p.isActive() || p.getAudioAttributes().getUsage() != AudioAttributes.USAGE_MEDIA) continue;
+      if (!p.getAudioDeviceInfos().equals(List.of(output))) return -1;
+      sessions.add(p.getSessionId());
+    }
+    int only = sessions.size() == 1 ? sessions.iterator().next() : 0;
+    boolean speaker = output.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER;
+    if (only > 0) return only;
+    return speaker ? 0 : -1;
+  }
+
+  private static void exhaustiveRoutes(AudioDeviceInfo speaker, AudioDeviceInfo headset) {
+    var choices = new java.util.ArrayList<AudioPlaybackConfiguration>();
+    for (boolean on : new boolean[] {false, true})
+      for (int usage : new int[] {1, 4})
+        for (var sinks : List.of(List.of(speaker), List.of(headset), List.of(speaker, headset)))
+          for (int session : new int[] {0, 93, 94})
+            choices.add(new AudioPlaybackConfiguration(on, new AudioAttributes(usage), sinks, session));
+    int checks = 0;
+    for (var output : List.of(speaker, headset, new AudioDeviceInfo(0, 2, true), new AudioDeviceInfo(7, 2, false)))
+      for (int n = 0; n <= 3; n++) {
+        int[] index = new int[n];
+        while (true) {
+          var players = new java.util.ArrayList<AudioPlaybackConfiguration>();
+          for (int i : index) players.add(choices.get(i));
+          int got = DolbyEqRoute.session(output, players);
+          if (got != expected(output, players))
+            throw new AssertionError(output + " " + players + " -> " + got);
+          // Never park the EQ on the output mix while exactly one media session plays there.
+          if (got == 0 && expected(output, players) == 0)
+            for (var p : players)
+              if (p.isActive() && p.getAudioAttributes().getUsage() == 1 && p.getSessionId() > 0
+                  && players.stream().filter(q -> q.isActive() && q.getAudioAttributes().getUsage() == 1)
+                      .allMatch(q -> q.getSessionId() == p.getSessionId()))
+                throw new AssertionError("single media session parked on session 0: " + players);
+          checks++;
+          int k = n - 1;
+          while (k >= 0 && ++index[k] == choices.size()) index[k--] = 0;
+          if (k < 0) break;
+        }
+      }
+    System.out.println("route checks: " + checks);
+  }
+
   public static void main(String[] args) {
     var speaker = new AudioDeviceInfo(7, 2, true);
     var headset = new AudioDeviceInfo(14, 22, true);
@@ -30,6 +79,13 @@ public final class DolbyEqTest {
     var paused = new AudioPlaybackConfiguration(false, new AudioAttributes(1), List.of(headset), 2);
     var alert = new AudioPlaybackConfiguration(true, new AudioAttributes(4), List.of(headset), 2);
     assert DolbyEqRoute.session(headset, List.of(paused, alert, active)) == 93;
+    // AudioFlinger suspends session-0 effects while a player session has an enabled effect, so
+    // a single speaker player must get its own session (YouTube trace: session 89, EQ suspended).
+    assert DolbyEqRoute.session(speaker, List.of(player(89, speaker))) == 89;
+    assert DolbyEqRoute.session(speaker, List.of(player(89, speaker), player(90, speaker))) == 0;
+    assert DolbyEqRoute.session(speaker, List.of(player(0, speaker))) == 0;
+    assert DolbyEqRoute.session(speaker, List.of(player(89, headset))) == -1;
+    exhaustiveRoutes(speaker, headset);
 
     var eq = new ShengTone(new Handler(), new SharedPreferences(), () -> {});
     eq.activate(3, 7, 0);
