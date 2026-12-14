@@ -55,6 +55,9 @@ public final class PenSettingsActivity extends Activity {
     private Runnable queryTimeout;
     private boolean observing;
     private boolean profilePending;
+    // Ask once per visit. Asking from onResume again after a denial would reopen the dialog,
+    // which pauses and resumes this page, in a loop.
+    private boolean permissionAsked;
     private final BroadcastReceiver changes=new BroadcastReceiver() {
         @Override public void onReceive(Context context,Intent intent) {
             if(!visible)return;
@@ -76,8 +79,9 @@ public final class PenSettingsActivity extends Activity {
         if(getActionBar()!=null)getActionBar().hide();
         getWindow().setDecorFitsSystemWindows(false);
         page=new PenPageView(this);setContentView(page);
+        if(state!=null && state.getBoolean(KEYBOARD_TAB))page.selectKeyboard(true);
         connection=page.connection;battery=page.battery;firmware=page.firmware;software=page.software;
-        page.setActions(() -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)),this::requestRefresh);
+        page.setActions(() -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)),() -> {permissionAsked=false;requestRefresh();});
         boolean dark=(getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 ==android.content.res.Configuration.UI_MODE_NIGHT_YES;
         WindowInsetsController bars=getWindow().getInsetsController();
@@ -92,8 +96,15 @@ public final class PenSettingsActivity extends Activity {
     @Override public void onStart() {
         super.onStart(); reportPageVisibility(true);
     }
+    private static final String KEYBOARD_TAB="keyboard_tab";
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        // Rotation recreates the page; keep the open tab.
+        out.putBoolean(KEYBOARD_TAB,page!=null && page.keyboardSelected());
+    }
     @Override public void onStop() {
-        reportPageVisibility(false); super.onStop();
+        // The permission dialog only pauses this page; leaving it ends the visit.
+        permissionAsked=false;reportPageVisibility(false); super.onStop();
     }
     private synchronized void reportPageVisibility(boolean shown) {
         pageStarted=shown; sendPageVisibility(shown);
@@ -152,7 +163,8 @@ public final class PenSettingsActivity extends Activity {
     private void requestRefresh() {
         if(checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED) {
             closeQuery();clearInfo();setConnectionSummary(R.string.permission_needed);
-            requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},1);return;
+            if(!permissionAsked) {permissionAsked=true;requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT},1);}
+            return;
         }
         openProfile();
     }

@@ -170,7 +170,9 @@ final class PenPageView extends ScrollView {
         layoutOverview(false);
     }
 
-    private void selectKeyboard(boolean keyboard) {
+    boolean keyboardSelected() { return keyboardPage.getVisibility() == VISIBLE; }
+
+    void selectKeyboard(boolean keyboard) {
         for (View section : penSections) section.setVisibility(keyboard ? GONE : VISIBLE);
         keyboardPage.setVisibility(keyboard ? VISIBLE : GONE);
         penTab.setSelected(!keyboard); keyboardTab.setSelected(keyboard);
