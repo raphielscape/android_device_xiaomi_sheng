@@ -48,3 +48,13 @@ r_dir_file(sheng_midevauth, mnt_vendor_file)
 r_dir_file(sheng_mtdservice, mnt_vendor_file)
 get_prop(sheng_midevauth, vendor_tee_listener_prop)
 get_prop(sheng_mtdservice, vendor_tee_listener_prop)
+
+# mtd@1.3 also runs stock-only side tasks that keyboard authentication does
+# not use: a recursive restorecon of /mnt/vendor/persist, a device-ID
+# attestation key check that clears and reloads the key when it fails, and
+# status properties nothing reads. Each one stops at its first denied step
+# without changing data. Keep them denied and do not log them.
+dontaudit sheng_mtdservice self:capability { dac_override dac_read_search sys_admin };
+dontaudit sheng_mtdservice { vendor_persist_type vendor_persist_display_file vendor_fingerprint_data_file }:dir getattr;
+dontaudit sheng_mtdservice file_contexts_file:file read;
+dontaudit sheng_mtdservice property_socket:sock_file write;
