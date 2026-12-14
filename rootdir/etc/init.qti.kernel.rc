@@ -158,6 +158,7 @@ service vendor.msm_irqbalance /vendor/bin/msm_irqbalance -f /system/vendor/etc/m
     class core
     user root
     group root
+    task_profiles ServiceCapacityLow
     disabled
 
 service gki.modprobe /vendor/bin/system_dlkm_modprobe.sh
