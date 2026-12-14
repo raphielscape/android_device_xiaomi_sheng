@@ -283,8 +283,9 @@ PRODUCT_PACKAGES += \
 
 # Lineage Health
 # The Charging control page appears once a vendor.lineage.health service runs. The
-# sheng service holds charge limits in the charger firmware (smart_chg) and toggles
-# input_suspend; the default HAL cannot express the encoded smart_chg node.
+# sheng service holds the charge limit and the adaptive charging hold in the charger
+# firmware (smart_chg) and toggles input_suspend; the default HAL cannot express the
+# encoded smart_chg node.
 ifneq ($(wildcard hardware/lineage/interfaces/health/aidl/Android.bp),)
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.sheng

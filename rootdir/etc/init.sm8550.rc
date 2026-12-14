@@ -25,6 +25,9 @@ on boot
     wait /sys/class/qcom-battery/input_suspend 10
     chown system system /sys/class/qcom-battery/input_suspend
     chmod 0660 /sys/class/qcom-battery/input_suspend
+    # The charging control HAL (user system) writes the charge hold.
+    chown system system /sys/class/qcom-battery/smart_chg
+    chmod 0660 /sys/class/qcom-battery/smart_chg
 
     # Create persist for camera calibration data
     mkdir /mnt/vendor/persist/camera 0755 system cameraserver

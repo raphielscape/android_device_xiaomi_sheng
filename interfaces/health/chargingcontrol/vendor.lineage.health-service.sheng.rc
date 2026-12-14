@@ -2,3 +2,5 @@ service vendor.lineage_health /vendor/bin/hw/vendor.lineage.health-service.sheng
     class hal
     user system
     group system
+    # The adaptive charging release timer wakes the tablet from suspend.
+    capabilities WAKE_ALARM

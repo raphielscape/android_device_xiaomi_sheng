@@ -3,7 +3,9 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <string>
+#include <functional>
+#include <optional>
+#include <utility>
 
 namespace sheng::health {
 
@@ -15,11 +17,82 @@ constexpr int kSmartChgHold = 0x11;
 constexpr int kSmartChgRelease = 0x10;
 constexpr int kMinLimitPercent = 20;  // The lowest limit HyperOS offers through this function.
 
+// Adaptive charging: hold here, then release so that charging finishes by the deadline.
+constexpr int32_t kAdaptiveHoldPercent = 80;
+constexpr int64_t kAdaptiveFinishSeconds = 2 * 60 * 60;
+// Longest hold that one deadline can start, so the release time cannot overflow.
+constexpr int64_t kMaxHoldSeconds = 7 * 24 * 60 * 60;
+// Reported limit while the firmware state is not known. It equals no request (0..100), so the
+// framework never skips a request because of it.
+constexpr int32_t kUnknownPercent = -1;
+constexpr int64_t kNanosPerSecond = 1000000000;
+
+// The percentage that the firmware holds for a request; 100 means released.
+inline int32_t normPercent(int32_t maxPercent) {
+    if (maxPercent >= 100) return 100;
+    return std::clamp<int32_t>(maxPercent, kMinLimitPercent, 99);
+}
+
 // Value for a charging limit request. A maximum of 100 % or more releases the hold.
 inline int32_t smartChgValue(int32_t maxPercent) {
     if (maxPercent >= 100) return kSmartChgRelease;
-    const int32_t percent = std::clamp<int32_t>(maxPercent, kMinLimitPercent, 99);
-    return (percent << 16) | kSmartChgHold;
+    return (normPercent(maxPercent) << 16) | kSmartChgHold;
 }
+
+// The one smart_chg hold that the limit and adaptive (deadline) requests share. The last
+// successful request wins, and reported() is always what the firmware was last set to. The
+// framework's Limit provider skips a request when the reported maximum already equals it, so a
+// report of anything else could leave a hold in place. A failed write changes nothing.
+// Model and proofs: sheng-charging-invariants.lean, section 3 (workspace root).
+class HoldState {
+  public:
+    using Writer = std::function<bool(int32_t smartChg)>;
+
+    explicit HoldState(Writer write) : write_(std::move(write)) {}
+
+    // A previous instance can have left a hold, so start from a known release.
+    bool start() { return apply(100); }
+
+    bool setLimit(int32_t maxPercent) {
+        if (!apply(maxPercent)) return false;
+        releaseAtNs_.reset();
+        return true;
+    }
+
+    // deadline: seconds from nowNs until the battery should be full; -1 cancels.
+    bool setDeadline(int64_t nowNs, int64_t deadline) {
+        if (deadline <= kAdaptiveFinishSeconds) {
+            if (!apply(100)) return false;
+            releaseAtNs_.reset();
+            return true;
+        }
+        if (!apply(kAdaptiveHoldPercent)) return false;
+        const int64_t holdSeconds = std::min(deadline - kAdaptiveFinishSeconds, kMaxHoldSeconds);
+        releaseAtNs_ = nowNs + holdSeconds * kNanosPerSecond;
+        return true;
+    }
+
+    // The release timer expired. Releases only an adaptive hold whose time has come.
+    bool fire(int64_t nowNs) {
+        if (!releaseAtNs_ || nowNs < *releaseAtNs_) return true;
+        if (!apply(100)) return false;
+        releaseAtNs_.reset();
+        return true;
+    }
+
+    int32_t reported() const { return reported_; }
+    std::optional<int64_t> releaseAtNs() const { return releaseAtNs_; }
+
+  private:
+    bool apply(int32_t maxPercent) {
+        if (!write_(smartChgValue(maxPercent))) return false;
+        reported_ = normPercent(maxPercent);
+        return true;
+    }
+
+    Writer write_;
+    int32_t reported_ = kUnknownPercent;
+    std::optional<int64_t> releaseAtNs_;
+};
 
 }  // namespace sheng::health
