@@ -4,7 +4,10 @@
     <uses-permission android:name="android.permission.DISABLE_INPUT_DEVICE" />
     <uses-permission android:name="android.permission.TABLET_MODE" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
-    <queries><package android:name="com.xiaomi.devauth" /></queries>
+    <queries>
+        <package android:name="com.xiaomi.devauth" />
+        <package android:name="org.lineageos.sheng.pen" />
+    </queries>
     <application android:name=".PresenceApplication"
         android:label="Keyboard connection service"
         android:persistent="true" android:directBootAware="true"

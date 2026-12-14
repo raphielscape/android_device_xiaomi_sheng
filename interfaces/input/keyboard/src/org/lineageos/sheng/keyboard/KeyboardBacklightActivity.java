@@ -35,6 +35,16 @@ public final class KeyboardBacklightActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // The accessory app's keyboard page is the full page (backlight and touchpad). Use it,
+        // and keep this page only as a fallback when that app is missing.
+        try {
+            startActivity(new android.content.Intent().setClassName("org.lineageos.sheng.pen",
+                    "org.lineageos.sheng.pen.KeyboardSettingsActivity"));
+            finish();
+            return;
+        } catch (android.content.ActivityNotFoundException | SecurityException missing) {
+            // Fall through to the built-in page.
+        }
         ActionBar bar = getActionBar();
         if (bar != null) bar.setDisplayHomeAsUpEnabled(true);
         ScrollView scroll = new ScrollView(this);
