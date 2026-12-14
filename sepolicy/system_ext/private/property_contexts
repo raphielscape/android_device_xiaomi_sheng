@@ -9,3 +9,4 @@ sys.sheng.performance u:object_r:sheng_modes_prop:s0 exact int
 sys.sheng.charge u:object_r:sheng_modes_prop:s0 exact int
 sys.sheng.performance.saved u:object_r:sheng_modes_prop:s0 exact string
 sys.sheng.charge.saved u:object_r:sheng_modes_prop:s0 exact string
+sys.sheng.health u:object_r:sheng_modes_prop:s0 exact int

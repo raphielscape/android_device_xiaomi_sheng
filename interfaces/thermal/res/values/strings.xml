@@ -3,4 +3,7 @@
     <string name="error">Could not apply battery mode</string>
     <string name="full">Diablo Mode</string>
     <string name="full_summary">Uses the stock gaming thermal profile, so performance is limited only at higher temperatures. While charging with the screen off, charging slows down only at a higher battery temperature. The tablet runs warmer and uses more battery. Temperature protection stays on.</string>
+    <string name="health">Battery health protection</string>
+    <string name="health_summary">Lowers the charging voltage a little while the battery is hot. After a week with many hours hot or at full charge, also lowers it for at least the next week. A full charge is then slightly lower.</string>
+    <string name="health_error">Could not change battery health protection</string>
 </resources>

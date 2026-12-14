@@ -628,4 +628,5 @@ subsystem mem_buf_vm
 /dev/nanodev0              0664    system  system
 /sys/class/qcom-battery     input_suspend            0660    system  system
 /sys/class/qcom-battery     smart_chg                0660    system  system
+/sys/class/qcom-battery     smart_batt               0660    system  system
 /sys/class/qcom-battery     reverse_chg_mode         0644    system  system

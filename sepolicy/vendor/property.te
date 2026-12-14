@@ -6,5 +6,8 @@ vendor_public_prop(vendor_camera_sensor_prop)
 vendor_public_prop(vendor_fp_prop)
 vendor_public_prop(vendor_thermal_normal_prop)
 
+# Battery health protection switch; vendor_init sets it from sys.sheng.health.
+vendor_internal_prop(vendor_sheng_battery_health_prop)
+
 # Mlipay
 vendor_public_prop(vendor_payment_security_prop)

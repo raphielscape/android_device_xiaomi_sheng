@@ -4,3 +4,4 @@ allow vendor_init vendor_sysfs_sheng_boot_complete:file { open write getattr };
 set_prop(vendor_init, vendor_sheng_dolby_prop)
 # init.sm8550.rc selects the mode consumed by the QCC system service.
 set_prop(vendor_init, vendor_qcc_prop)
+set_prop(vendor_init, vendor_sheng_battery_health_prop)

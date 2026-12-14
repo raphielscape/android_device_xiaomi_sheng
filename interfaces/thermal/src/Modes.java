@@ -25,6 +25,28 @@ public final class Modes extends Application {
         }, filter, RECEIVER_NOT_EXPORTED);
         apply(false, full());
         refresh();
+        applyHealth(health());
+    }
+
+    // On by default. The charging control HAL reads the vendor copy that init makes of this.
+    synchronized boolean health() { return prefs == null || prefs.getBoolean("health", true); }
+
+    synchronized boolean changeHealth(boolean value) {
+        boolean old = health();
+        if (prefs == null || !prefs.edit().putBoolean("health", value).commit()) return false;
+        if (applyHealth(value)) return true;
+        prefs.edit().putBoolean("health", old).apply();
+        return false;
+    }
+
+    private static boolean applyHealth(boolean value) {
+        try {
+            SystemProperties.set("sys.sheng.health", value ? "1" : "0");
+            return true;
+        } catch (RuntimeException e) {
+            Log.e("ShengModes", "Could not request battery health protection", e);
+            return false;
+        }
     }
 
     private synchronized void refresh() {

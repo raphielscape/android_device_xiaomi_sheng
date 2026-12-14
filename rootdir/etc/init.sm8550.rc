@@ -28,6 +28,9 @@ on boot
     # The charging control HAL (user system) writes the charge hold.
     chown system system /sys/class/qcom-battery/smart_chg
     chmod 0660 /sys/class/qcom-battery/smart_chg
+    # It also writes the battery health float voltage reduction.
+    chown system system /sys/class/qcom-battery/smart_batt
+    chmod 0660 /sys/class/qcom-battery/smart_batt
 
     # Create persist for camera calibration data
     mkdir /mnt/vendor/persist/camera 0755 system cameraserver
@@ -109,6 +112,8 @@ on boot
 
 on post-fs-data
     mkdir /data/vendor/misc 01771 system system
+    # Battery health protection long-term totals (charging control HAL).
+    mkdir /data/vendor/sheng_health 0770 system system
     mkdir /data/vendor/misc/mi_fp 0770 system system
     mkdir /persist/mi_fp 0770 system system
     mkdir /mnt/vendor/persist/mi_fp 0770 system system
@@ -270,3 +275,11 @@ on property:sys.sheng.charge=-1
 
 on property:sys.sheng.performance=19
     write /sys/class/thermal/thermal_message/sconfig 19
+
+# Battery health protection switch from the Battery modes app (system) to the charging
+# control HAL (vendor), which cannot read the system property.
+on property:sys.sheng.health=0
+    setprop persist.vendor.sheng.battery_health false
+
+on property:sys.sheng.health=1
+    setprop persist.vendor.sheng.battery_health true
