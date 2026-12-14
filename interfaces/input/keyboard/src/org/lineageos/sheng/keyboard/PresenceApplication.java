@@ -56,7 +56,7 @@ public final class PresenceApplication extends Application
     private int bootCount = -1;
     private Boolean applied;
     private long nextErrorLog;
-    // Polls run at 2-4 Hz, so warn once per unreadable node, not on every poll.
+    // Reconcile runs on every input, display and settings event; warn once per node.
     private final java.util.Set<String> warned = new java.util.HashSet<>();
     private long firmwareGeneration = -1;
 
@@ -249,13 +249,11 @@ public final class PresenceApplication extends Application
                 }
                 firmwareGeneration = nextGeneration;
             } catch (java.io.IOException | NumberFormatException stockKernel) {
-                // The stock transport manages its firmware lifecycle itself.
-            } catch (NumberFormatException | IllegalStateException invalid) {
-                // A bad value must not stop presence sync. Keep the last known generation.
-                Log.w(TAG, "Ignoring invalid firmware generation", invalid);
-            } catch (java.io.IOException | SecurityException unreadable) {
-                // Nor must an unreadable node: the enable and disable work below still has to run.
-                warnOnce("firmware generation", unreadable);
+                // The stock transport manages its firmware lifecycle itself. A missing,
+                // unreadable or malformed node must not stop the sync below either.
+            } catch (IllegalStateException | SecurityException invalid) {
+                // Keep the last known generation; the enable and disable work still runs.
+                warnOnce("firmware generation", invalid);
             }
             if (tabletMode < 0) {
                 tabletMode = input.tabletMode();
