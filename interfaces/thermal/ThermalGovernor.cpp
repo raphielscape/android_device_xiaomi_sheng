@@ -57,6 +57,11 @@ int findZone(const std::unordered_map<std::string, int>& zones, const char* name
     return (it != zones.end()) ? it->second : -1;
 }
 
+// The highest battery cooling level the charger accepts. qti_battery_charger reports max_state 16
+// (num_thermal_levels) but rejects levels >= 16 with -EINVAL, so a write of 16 changes nothing.
+// Stock thermal profiles use at most level 15.
+constexpr int64_t kBatteryMaxLevel = 15;
+
 const std::vector<StepRule>& batteryStepRules() {
     static const std::vector<StepRule> kRules = {
         {33000, 31000, 3},
@@ -68,7 +73,7 @@ const std::vector<StepRule>& batteryStepRules() {
         {42000, 41000, 13},
         {43000, 42000, 14},
         {45000, 43500, 15},
-        {46500, 45000, 16},
+        {46500, 45000, kBatteryMaxLevel},
     };
     return kRules;
 }
@@ -470,7 +475,9 @@ GovernorOutputs ThermalGovernor::stepOnce() {
         state_.batteryCeilingActive = false;
     }
     if (state_.batteryCeilingActive || skinMc >= 46500) {
-        out.batteryCdev = (cdevBattery_.maxState > 0) ? cdevBattery_.maxState : 16;
+        out.batteryCdev = (cdevBattery_.maxState > 0)
+                              ? std::min(cdevBattery_.maxState, kBatteryMaxLevel)
+                              : kBatteryMaxLevel;
     }
     writeCdevIfChanged(cdevBattery_, out.batteryCdev);
 

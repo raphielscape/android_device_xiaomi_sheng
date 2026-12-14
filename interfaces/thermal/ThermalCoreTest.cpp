@@ -314,10 +314,12 @@ void testThermalGovernor() {
     assert(readFile(root / "thermal_message/wifi_limit") == "2");
     assert(readFile(root / "thermal_message/temp_state") == "110100000");
 
-    // USB overheat (conn_therm >= 60 C) forces max battery cdev 16
+    // USB overheat (conn_therm >= 60 C) forces the highest battery level the charger accepts
+    // (15; the driver reports max_state 16 but rejects 16)
     writeFile(root / "thermal_zone57/temp", "60500");
     GovernorOutputs o3 = gov.stepOnce();
-    assert(o3.batteryCdev == 16);
+    assert(o3.batteryCdev == 15);
+    assert(readFile(root / "cooling_device39/cur_state") == "15");
     writeFile(root / "thermal_zone57/temp", "34100");
 
     // Heat further to 52 C -> skin > 51 C: backlight capped (160), cpu0 capped, display-fps=3 (120 Hz)
@@ -331,15 +333,15 @@ void testThermalGovernor() {
     GovernorOutputs o4b = gov.stepOnce();
     assert(o4b.displayFpsCdev == 8 && o4b.tempState == 112520001);
 
-    // Charger thermistor spike (charger_therm0 >= 58 C) forces max battery cdev 16,
+    // Charger thermistor spike (charger_therm0 >= 58 C) forces battery level 15,
     // holds across the 2 C hysteresis band (57.5 C), and releases below 56 C.
     writeFile(root / "thermal_zone51/temp", "34000");
     writeFile(root / "thermal_zone56/temp", "58500");
     GovernorOutputs o4c = gov.stepOnce();
-    assert(o4c.batteryCdev == 16);
+    assert(o4c.batteryCdev == 15);
     writeFile(root / "thermal_zone56/temp", "57500");
     GovernorOutputs o4d = gov.stepOnce();
-    assert(o4d.batteryCdev == 16);
+    assert(o4d.batteryCdev == 15);
     writeFile(root / "thermal_zone56/temp", "37078");
 
     // Cool down to 28 C -> all cooling levels release cleanly to 0
@@ -426,7 +428,7 @@ void testPerformanceModeTables() {
                m.maxBrightness == n.maxBrightness && m.tempState == n.tempState);
         // Mode 19 has no battery steps: the SIC controller limits charging, and the skin
         // clamp at 46.5 C stays.
-        if (i > 0) assert(m.batteryCdev == (skin >= 46500 ? 16 : 0));
+        if (i > 0) assert(m.batteryCdev == (skin >= 46500 ? 15 : 0));
         // The tuned tables' own breakpoints.
         if (skin < 46000) assert(m.cpu3Cdev == 0 && m.cpu7Cdev == 0 && m.gpuCdev == 0);
         if (skin >= 46000) assert(m.cpu3Cdev > 0 && m.cpu7Cdev > 0);
@@ -462,10 +464,26 @@ void testPerformanceModeSwitch() {
     assert(!rig.at(45500).performanceMode);
 }
 
+// The charger accepts battery levels 0..15 only, although the cooling device reports max_state
+// 16. No temperature, mode or overheat input may ask for more.
+void testBatteryLevelWithinChargerRange() {
+    for (const char* sconfig : {static_cast<const char*>(nullptr), "19"}) {
+        for (const char* usb : {"34100", "60500"}) {
+            ModeRig rig(sconfig);
+            writeFile(rig.root / "thermal_zone57/temp", usb);
+            for (int64_t skin = 30000; skin <= 60000; skin += 100) {
+                const GovernorOutputs o = rig.at(skin);
+                assert(o.batteryCdev >= 0 && o.batteryCdev <= 15);
+                if (skin >= 46500) assert(o.batteryCdev == 15);
+            }
+        }
+    }
+}
+
 void testPerformanceModeKeepsOverheatCeiling() {
     ModeRig rig("19");
     writeFile(rig.root / "thermal_zone57/temp", "60500");
-    assert(rig.at(34000).batteryCdev == 16);
+    assert(rig.at(34000).batteryCdev == 15);
 }
 
 std::string chargeNode(const ModeRig& rig) { return (rig.root / "constant_charge_current").string(); }
@@ -768,6 +786,7 @@ int main() {
     testPerformanceModeTables();
     testPerformanceModeSwitch();
     testPerformanceModeKeepsOverheatCeiling();
+    testBatteryLevelWithinChargerRange();
     testSicControllerMath();
     testSicOffsetBands();
     testSicGovernorWrites();
