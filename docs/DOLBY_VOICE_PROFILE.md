@@ -31,11 +31,11 @@ matching Voice-selection application fix. These are references only; no
 application source was transplanted and the original Dolby libraries were
 not modified.
 
-`tools/test_sheng_dolby_profiles.py` compiles the production bridge with a
-model of the two verified native branches. It covers every database ID with
+A host test (removed from the tree; see Git history) compiled the bridge with
+a model of the two verified native branches. It covered every database ID with
 surround off, Voice with nonzero surround values, unchanged parameter/reset
-IDs, and invalid IDs. `ShengDolbyProfileProbe.java` compiles against the same
-bridge and tests the actual tablet without playing audio. All five exposed
+IDs, and invalid IDs. A device probe tested the actual tablet without playing
+audio. All five exposed
 profiles read back correctly; Voice's dialog amount is 9 rather than profile
 4's amount 4. The final probe restores its initial profile. The earlier
 uncorrected probe could not restore a raw spatializer ID through the remapping;
@@ -55,10 +55,6 @@ diagnostic APK. Only the APK changed in system_ext; the complete retained AVB
 chain and inode metadata checks passed. Full product-image compilation was
 not run.
 
-Both r41 partitions were flashed to A and read back with matching hashes.
-Android boot completed with the retained 5.15.220 kernel and enforcing policy.
-The installed APK hash is
-`5b6486ab75dabcb31c91ecca24e9dad4cce4703953c341da0e68404965b6d5ca`.
 Original SystemUI remains byte-identical. A read-only effect observer finds
 the user's current Dynamic profile 0 enabled, without taking control from the
 app. The user confirmed the fix on 2026-11-10 and directed work back

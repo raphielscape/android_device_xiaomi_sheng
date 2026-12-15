@@ -1,11 +1,10 @@
 # sheng Dolby integration
 
-`compat/dolby` supplies the two stock arm64 Dolby clients and a private
+`interfaces/compat/dolby` supplies the two stock arm64 Dolby clients and a private
 foundation ABI. Its foundation-defined Android symbols use a private namespace
 so the old AHandler layout does not conflict with unrelated platform clients.
 The DAP coefficient handling uses the verified four-channel, 128-byte bound;
-FORTIFY remains enabled. Regenerate the blobs with
-`scripts/build_sheng_dolby_foundation_compat.py`.
+FORTIFY remains enabled.
 
 The device extraction hook points the generated arm64 client modules at
 device-owned filegroups and their private foundation dependency. They retain
@@ -46,7 +45,8 @@ Active GEBS, GEON, IEON, DEON and enable values have been read back correctly;
 the user still reported no audible effect while changing EQ during playback.
 A successful control write is not an audibility claim.
 
-`scripts/ShengAgmDapProbe.c` makes read-only queries of a selected live graph.
+The AGM DAP probe (`ShengAgmDapProbe.c`, removed from the tree; see Git
+history) made read-only queries of a selected live graph.
 It uses SPF's actual header order (module, parameter, size, error), bounds the
 tag list and responses, and can query either DAP or an explicitly selected MFC.
 The deep-buffer speaker graph has DAP module 0x100108db; both PSPD and device
@@ -69,12 +69,11 @@ Temporary XML binds must use `vendor_configs_file`, matching the original
 file. Labeling them `vendor_file` prevents AudioPolicyEffects from reading
 the music chain, even when the vendor effects service can load its libraries.
 
-`ShengAcdbGraphProbe.c` queries the original calibration in an independent
+The ACDB graph probe (`ShengAcdbGraphProbe.c`, removed from the tree; see Git
+history) queried the original calibration in an independent
 process, using only GET commands. The stock topology is serial:
 PSPD MFC 0x40b6 -> mixer -> device PP MFC 0x401d -> DAP 0x4615 ->
 speaker processing -> speaker-swap MFC 0x4174 -> hardware endpoint.
-Build it with `SHENG_PROBE_SOURCE=ShengAcdbGraphProbe.c` and
-`SHENG_PROBE_OUTPUT=sheng-acdb-graph-probe` using the AGM probe build script.
 This confirms connections in calibration, not actual processing audibility.
 
 The stereo-stage diagnostic isolated an unsupported input configuration:

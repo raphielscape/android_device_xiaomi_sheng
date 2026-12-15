@@ -50,6 +50,5 @@ paths have unconditional chmod/chown calls. Therefore the unchanged fourth
 file does not establish a continuing capability denial. Its new-file creation
 branch has not been tested; the existing user state was preserved.
 
-See r32-boot-charging-control-20261108.md for the exact recovery scope. Do not
-claim four-file migration, creation-branch acceptance, or a second-boot pass
+Do not claim four-file migration, creation-branch acceptance, or a second-boot pass
 from the first r32 boot.

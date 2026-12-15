@@ -69,7 +69,8 @@ standard timing clock. No class layout or virtual-function signatures changed.
 The corrected DAL rebuilt successfully and was loaded at native 60 Hz; the
 kernel reports an active CRTC and normal device composition after wake.
 
-`scripts/ShengDrmModeProbe.c` queries only DRM resource, connector, property,
+The DRM mode probe (`ShengDrmModeProbe.c`, removed from the tree; see Git
+history) queried only DRM resource, connector, property,
 and property-blob ioctls, using a read-only descriptor. It does not acquire
 DRM master, set modes, access framebuffer pixels, or capture images. Its static
 ARM64 build passed `-Wall -Wextra -Werror`. The live mode-properties blob

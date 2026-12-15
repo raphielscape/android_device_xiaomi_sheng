@@ -61,8 +61,7 @@ bash device/xiaomi/sheng/tools/build_hardware.sh ShengFaceUnlock ShengFaceUnlock
   out/target/product/sheng/vendor/etc/permissions/android.hardware.biometrics.face.xml
 ```
 
-Use `review_sheng_face_unlock.py` for final installed-output, signature, native
-payload, API 1 and synthetic decision checks. A complete product build, installed
-runtime checks and human lock-screen trials are separate acceptance conditions.
+A complete product build, installed runtime checks and human lock-screen trials
+are separate acceptance conditions.
 Agents must not open a camera or collect personal images; human trials remain
 user-operated.

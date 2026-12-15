@@ -8,7 +8,8 @@ unchanged across the framework restarts. The requested live-layer capture
 arrived after the second failure and shows boot animation, not an active
 enrollment preview; it cannot establish the preview's composition strategy.
 
-`tools/ShengProtectedImportProbe.cpp` reproduces the import failure using
+The protected import probe (`ShengProtectedImportProbe.cpp`, removed from the
+tree; see Git history) reproduced the import failure using
 empty offscreen GraphicBuffers. It opens no camera, maps no CPU memory,
 samples no textures, draws nothing and reads no pixels. Each protected test
 uses a protected EGL context, pbuffer and EGLImage attribute. Ordinary RGBA,
@@ -43,13 +44,10 @@ FaceUnlock patch, patch runner, manifests and vendor payload paths. The patch
 changes the co.aospa.sense application's tablet orientation and preview aspect
 ratio; it does not repair protected Xiaomi camera-buffer imports. That app is
 absent from the current sheng LineageOS checkout. No implementation was copied
-and no protected-composition property was changed. See
-[piano-face-reference-review-20261108.md](piano-face-reference-review-20261108.md)
-for the approach and its limits.
+and no protected-composition property was changed.
 
 The additional LineageOS nuwa reference and its sm8550-common dependency were
 also reviewed across their five published branches. They retain miface
 libraries but do not register a stock face HAL. Their camera libui-v34 fixup
 does not target miface, and their reserved-format camera setting is already
-present in sheng. See
-[nuwa-face-reference-review-20261108.md](nuwa-face-reference-review-20261108.md).
+present in sheng.

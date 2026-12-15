@@ -8,7 +8,6 @@
 | Keyboard | `interfaces/input/keyboard`: connection and input state after folding. |
 | Audio | `interfaces/audio`: device audio. `dolby`: effects settings and integration. |
 | Media | `interfaces/compat/codec2`: QTI and Dolby services. Extraction and native dependencies supply decoder libraries. |
-| Location | `interfaces/location`: network positioning and geocoding. |
 | Biometrics | `interfaces/biometrics`: fingerprint and face integration. |
 | Power and sensors | `rootdir`, `properties`, `configs`, and `sepolicy`: devices, services, and access. |
 | Recovery | `rootdir/recovery`: boot, touch, storage, and battery UI. |

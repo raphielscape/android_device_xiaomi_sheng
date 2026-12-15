@@ -15,13 +15,12 @@ Enforcing runtime retains the exact control label and all five wakeup instances'
 50 statistic labels; the real suspend service reads every instance. One print,
 two successful authentications and zero HAL deaths are recorded after reboot,
 and the user confirmed fingerprint works normally. Prolonged standby remains
-unverified. See fingerprint-regression-20261112.md and workspace
+unverified. See workspace
 reports/device/20261112-fingerprint-regression/r62-runtime/runtime.json.
 The remaining text records the original r61 statistics acceptance, whose scope
 does not establish preservation of this control node.
 
-2026-11-12: installed and verified in r61 on ca10ede3 A with the retained
-5.15.220 kernel and Recovery r59. The failure capture below is from r53.
+The failure capture below is from r53.
 All five actual wakeup instances and 50 statistic files now have the intended
 labels; the real suspend service reads and reports their statistics in Enforcing.
 
@@ -88,8 +87,7 @@ wakeup26 (I2C 004c); the instance numbers remain boot-dependent. All ten files
 per instance have `sysfs_wakeup`, while the FPC parent device retains its original
 label. The r61 check did not include `wakeup_enable`; r62 adds that exact check
 and corrects its label. The real `suspend_control_internal` dump includes all five
-names without fresh related read errors or system_suspend AVCs. See
-[DEVICE_CONTINUATION_R61.md](DEVICE_CONTINUATION_R61.md) and workspace
+names without fresh related read errors or system_suspend AVCs. See workspace
 `reports/device/20261112-device-continue/r61-runtime/` for exact results.
 
 Source verification passed: all 50 logged read failures resolve beneath

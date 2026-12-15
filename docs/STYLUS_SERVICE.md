@@ -17,6 +17,6 @@ The app reads the old journal without modifying it or enabling any input device.
 
 ## Runtime verification
 
-[`verify_sheng_stylus_runtime.py`](../tools/verify_sheng_stylus_runtime.py) qualifies only the historical r65 and r66 builds. [`capture_sheng_stylus_runtime.py`](../tools/capture_sheng_stylus_runtime.py) uses that qualification receipt. Both expect the old InputManager journal. Do not use them to qualify the evdev-grab service. Host tests do not verify the installed SELinux policy or physical pen behavior.
+Host tests do not verify the installed SELinux policy or physical pen behavior.
 
 See [Focus Pen integration](FOCUS_PEN_INTEGRATION.md) and [device app layout](PRODUCT_APPS.md).

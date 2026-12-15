@@ -1,9 +1,5 @@
 # sheng tap-sensor capability correction
 
-2026-11-12: installed in r61 on ca10ede3 A, with the retained 5.15.220 kernel
-and separately accepted r59 Recovery. Normal build, packaged/installed resource
-and property checks passed. The user confirmed double-tap wake still works.
-
 ## Observed mismatch
 
 The captured r53 product sets `ro.vendor.sensors.xiaomi.double_tap=true` and
@@ -50,8 +46,7 @@ The manifest-pinned Settings `TapToWakePreferenceController` uses that boolean
 for availability and writes `Settings.Secure.DOUBLE_TAP_TO_WAKE`.
 `ShengTouchApplication` observes that same setting and applies the original
 THP mode 14 through its device-owned native backend. It does not subscribe to
-either generic tap sensor. The previous mode-14 disable/enable trials and r48/r49
-reboot acceptance remain recorded in `bluetooth-touch-batch-20261111.md`.
+either generic tap sensor.
 
 Doze uses distinct `DOZE_TAP_SCREEN_GESTURE` and `DOZE_DOUBLE_TAP_GESTURE`
 settings. `AmbientDisplayConfiguration` derives their availability from the
@@ -81,8 +76,7 @@ r61 subsequently passed the normal build, exact image delta/metadata checks,
 actual split-policy compilation, AVB and all 14 installed partition/dependency
 hash checks. Both generic properties are false, both effective Doze strings
 are empty and neither tap sensor is registered. The standard switch remains 1
-and the user confirmed double-tap to wake. See
-[DEVICE_CONTINUATION_R61.md](DEVICE_CONTINUATION_R61.md) for the test conditions.
+and the user confirmed double-tap to wake.
 
 On 2026-11-12 source checks passed: the overlay XML parses, both generic sensor
 properties are false exactly once, both Doze sensor strings are empty, the

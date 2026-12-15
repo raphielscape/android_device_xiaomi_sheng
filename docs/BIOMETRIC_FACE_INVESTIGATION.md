@@ -157,5 +157,4 @@ Lineage charging-control Binder interface. Its daemon could not access the
 charging class attribute. Correcting only that live attribute's permissions
 allowed boot completion while both face services stayed running. No face HAL
 was stopped and no SystemUI modification was used. The agent did not request
-camera capture, enrollment, or authentication. See
-r32-boot-charging-control-20261108.md; r33 carries the persistent init repair.
+camera capture, enrollment, or authentication. r33 carries the persistent init repair.

@@ -60,26 +60,11 @@ from vendor, SELinux is enforcing and no temporary bind mounts remain. The
 user confirmed normal display, six speakers, immediate Dolby controls and
 correct left/right placement at all four poses after reboot.
 
-`ShengSpeakerFormatProbe.c` can target the earlier or final stock MFC.
-`ShengSpeakerMatrixProbe.c` tests coefficient tables without changing saved
+The speaker format and matrix probes (removed from the tree; see Git history)
+targeted the stock MFC and tested coefficient tables without changing saved
 Dolby settings. Those matrix experiments did not change audible placement
 and are not used by the production candidate. The channel playback probe
 accepts `on|off` and 1..8 rounds and does not alter saved mode or EQ.
-
-The preceding complete hardware build and fresh-fetch public source audit
-passed for 13 audited repositories and 1,243 clean manifest projects. The
-installed permanent image is now r5. The final rotation and native Dolby
-changes are included in that verified image.
-
-`scripts/package_sheng_dolby_followup.py` prepares an optional r5-or-later
-development image over the exact installed r4 vendor/AVB and r2 ODM/system_ext
-bases, preserving the r4 display-startup fix. It includes the compiled PAL,
-rotation adapter, Dolby clients, effect configuration, app and required
-hardware properties. It verifies base hashes, preferred PAL input, APK signer,
-partition sizes, image contents, existing EROFS metadata, installed public
-policy input IDs, signatures and unrelated AVB descriptors. Syntax and base
-hash checks, image readback, signatures and reboot validation passed for r5.
-Ordinary rebuilds use the device's product modules and need no delta packager.
 
 ## Bluetooth headset volume during calls
 

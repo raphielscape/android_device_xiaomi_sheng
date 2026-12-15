@@ -20,5 +20,3 @@ Add apps to `configs/product-apps.json`. Use `system_ext_specific: true` for pri
 Use the normal target-files build for this split layout. The old product-only app migration and flash helpers target a different partition layout.
 
 For a source review, read the app's `Android.bp` and the `PRODUCT_PACKAGES` entries in `device.mk` and the product makefile. Soong enforces the product API boundary in normal builds. For installed paths and permission files, inspect the built target-files archive.
-
-The old app packager and the separate-tree sync tools still use `tools/audit_sheng_product_apps.py` for their input file lists and hashes. The normal build does not run this audit or write its JSON report.

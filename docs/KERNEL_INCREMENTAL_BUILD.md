@@ -12,8 +12,7 @@ recipe still runs and validates its inputs; command errors remain errors.
 This changes no public build rules, kernel sources, configuration or ELF bytes.
 The selective preparation step preserves existing root Make declarations and
 has passed an idempotence check. The full build subsequently passed at 22:49,
-followed by complete package validation at 23:14; see
-[FULL_PRODUCT_VALIDATION_20261113.md](FULL_PRODUCT_VALIDATION_20261113.md).
+followed by complete package validation at 23:14.
 
 A subsequent incremental run stopped earlier at Lineage's build-manifest XML
 recipe. Repo tried to refresh `/root/.repo_.gitconfig.json`, whose timestamp

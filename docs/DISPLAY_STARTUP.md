@@ -43,11 +43,6 @@ preferred first-commit handoff and raw config IDs (setting it to false restricts
 the built-in display to the boot/60 Hz pair). Native 90/144 Hz sleep/wake
 remains to be validated on-device.
 
-`scripts/package_sheng_startup_followup.py` produces startup revisions from the verified r2
-vendor and vbmeta bases. It packages only the compiled composer and both sensor
-init configuration files, verifies every file and inode after EROFS readback,
-and changes only vendor's AVB descriptor. ODM and system_ext remain at r2.
-
 The observed one-to-two-second backlight interval during recovery/Android
 startup remains a separate issue. This migration preserves the existing boot
 fix; it does not claim to eliminate that interval. The r4 startup delta was
