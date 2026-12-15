@@ -116,6 +116,17 @@ public final class PenSettingsActivity extends CollapsingToolbarBaseActivity {
                 .replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame,new PenMenuFragment(),"menu")
                 .addToBackStack("menu").commit();
     }
+    /**
+     * The stylus page is the root fragment and has no back stack entry. SettingsLib's
+     * onNavigateUp() pops the menu page and then finishes the activity when the stack is empty,
+     * so the toolbar arrow left both pages. Pop only, as the Back key does.
+     */
+    @Override public boolean onNavigateUp() {
+        if(getSupportFragmentManager().getBackStackEntryCount()>0) {
+            getSupportFragmentManager().popBackStack();return true;
+        }
+        return super.onNavigateUp();
+    }
     void reload() { permissionAsked=false;requestRefresh(); }
     @Override public void onStop() {
         // The permission dialog only pauses this page; leaving it ends the visit.
