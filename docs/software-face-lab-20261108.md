@@ -82,7 +82,7 @@ explicit collection state and timeout feedback, and replace vendor-dependent
 face localization and the experimental descriptor with a license-reviewed
 open-source engine. The user authorized that dependency while retaining our
 own app and system integration. License obligations apply to code, weights
-and all bundled native dependencies; see OPEN_SOURCE_RELEASE_POLICY.md.
+and all bundled native dependencies.
 
 System integration, credential-token verification, user isolation, persistent
 lockout and presentation-attack/identity testing remain unimplemented or
