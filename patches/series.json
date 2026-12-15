@@ -32,5 +32,10 @@
     "project": "packages/apps/Settings",
     "base_commit": "752694e6e1a32fc744aca9b65f0b4d8ea2a58f01",
     "patch": "04-charging-optimization.patch"
+  },
+  {
+    "project": "frameworks/base",
+    "base_commit": "f376ff5c61fa9d137d8afa304e89c2d715497bf5",
+    "patch": "05-charging-control-provider.patch"
   }
 ]
