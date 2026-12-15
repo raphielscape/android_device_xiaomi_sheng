@@ -1,17 +1,60 @@
 #!/usr/bin/env python3
 """Install sheng inputs and apply the small, pinned ROM patch set."""
 from pathlib import Path
-import argparse, hashlib, json, os, shutil, subprocess, sys
+import argparse, json, os, shutil, subprocess, sys, tempfile
 
-def sha(p):
-    with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+def git_apply_ok(cwd, patch, *options):
+    return subprocess.run(['git', 'apply', '--check', *options, str(patch)], cwd=cwd,
+                          capture_output=True).returncode == 0
 
-def matches_prepared_file(repo, entry):
-    path = repo / entry['path']
-    if not path.is_file():
-        return False
-    # The desktop home-transition patch is staged on top of the embedded-launch fix.
-    return sha(path) in (entry['after_sha256'], entry.get('desktop_home_sha256'))
+def patched_paths(patch):
+    return sorted({line[6:].strip() for line in Path(patch).read_text().splitlines()
+                   if line.startswith(('--- a/', '+++ b/'))})
+
+def applied_under_stack(rom, package, item, patch):
+    """Whether patch is applied below the device patches that later tools stack on it.
+
+    The stacked patches have paths from the ROM root. Undo the ones that are present in a
+    disposable copy of the patched files, then check the patch in reverse there.
+    """
+    project = item['project']
+    with tempfile.TemporaryDirectory(prefix='sheng-patch-state-') as directory:
+        stage = Path(directory)
+        for path in patched_paths(patch):
+            if (rom / project / path).is_file():
+                (stage / project / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(rom / project / path, stage / project / path)
+        include = [f'--include={project}/{p}' for p in patched_paths(patch)]
+        for name in reversed(item['stacked_under']):
+            # The tools that apply stacked patches remove CRLF line ends first; do the same.
+            data = (package / name).read_bytes().replace(b'\r\n', b'\n')
+            command = ['git', 'apply', '-R', *include]
+            if subprocess.run(command + ['--check'], cwd=stage, input=data,
+                              capture_output=True).returncode == 0:
+                subprocess.run(command, cwd=stage, input=data, check=True, capture_output=True)
+        return git_apply_ok(stage / project, patch, '-R')
+
+def patch_state(rom, package, item):
+    """Return ('applied', None), or ('apply', patch) for the patch that takes the source to
+    the prepared state. Stop if the source is neither."""
+    repo = rom / item['project']
+    patch = package / 'patches' / item['patch']
+    if git_apply_ok(repo, patch, '-R'):
+        return 'applied', None
+    if item.get('stacked_under') and applied_under_stack(rom, package, item, patch):
+        return 'applied', None
+    if git_apply_ok(repo, patch):
+        return 'apply', patch
+    # upgrade_from lists patches that take an earlier prepared state to this one.
+    previous = item.get('upgrade_from') or []
+    if isinstance(previous, dict): previous = [previous]
+    for upgrade in previous:
+        candidate = package / 'patches' / upgrade['patch']
+        if git_apply_ok(repo, candidate):
+            return 'apply', candidate
+    raise SystemExit('Source differs from patch baseline: ' + item['project'] + ' (' +
+                     item['patch'] + '); use the matching manifest or rebase this patch '
+                     'explicitly')
 
 def main():
     if sys.version_info < (3,11): raise SystemExit('Python 3.11 or newer is required')
@@ -44,23 +87,10 @@ def main():
     series=json.loads((package/'patches/series.json').read_text())
     pending=[]
     for item in series:
-        repo=rom/item['project']; patch=package/'patches'/item['patch']
-        if all(matches_prepared_file(repo, f) for f in item['files']):
+        state, patch = patch_state(rom, package, item)
+        if state == 'applied':
             print('Already applied:',item['patch']); continue
-        # upgrade_from lists known earlier prepared states; each patch takes its
-        # state directly to after_sha256. A single object is one such state.
-        previous = item.get('upgrade_from') or []
-        if isinstance(previous, dict): previous = [previous]
-        upgrade = next((p for p in previous if all((repo/f['path']).is_file() and
-                sha(repo/f['path']) == p['hashes'].get(f['path'], f['after_sha256'])
-                for f in item['files'])), None)
-        if upgrade:
-            patch = package / 'patches' / upgrade['patch']
-        elif not all((repo/f['path']).is_file() and sha(repo/f['path'])==f['before_sha256'] for f in item['files']):
-            raise SystemExit('Source differs from patch baseline: '+item['project']+
-                '; use the matching manifest or rebase this patch explicitly')
-        subprocess.run(['git','apply','--check',str(patch)],cwd=repo,check=True)
-        pending.append((repo,patch))
+        pending.append((rom/item['project'],patch))
     subprocess.run([sys.executable,package/'tools/prepare_sheng_face_engine.py',
                     '--verify-only'],check=True)
     if args.check:
@@ -75,7 +105,7 @@ def main():
     if not dep_link.exists(): dep_link.symlink_to(deps,target_is_directory=True)
     for repo,patch in pending: subprocess.run(['git','apply',str(patch)],cwd=repo,check=True)
     for item in series:
-        assert all(matches_prepared_file(rom/item['project'], f) for f in item['files'])
+        assert patch_state(rom, package, item)[0] == 'applied', item['patch']
     assert (rom/'kernel/xiaomi/sheng').resolve()==(rom/'kernel/xiaomi/sheng-build/sources/k618/ws/common').resolve()
     print('Ready. Follow BUILD.md to select the ROM product and compile.')
 

@@ -51,7 +51,7 @@ python3.11 device/xiaomi/sheng/tools/prepare_sheng_rom.py --rom "$PWD" --kernel-
 python3.11 device/xiaomi/sheng/tools/prepare_sheng_rom.py --rom "$PWD" --kernel-deps /path/to/kernel-deps
 ```
 
-The script checks dependencies, Git LFS face-engine inputs, and patch baselines. It applies the ROM patch series, copies DTB/DTBO inputs to `device/xiaomi/sheng-kernel`, and creates the `kernel/xiaomi/sheng` and `../diagnostics/kernel618-android-deps` symlinks. A patch baseline mismatch stops preparation; sync the pinned source or rebase the patch.
+The script checks dependencies, Git LFS face-engine inputs, and patch baselines. It applies the ROM patch series, copies DTB/DTBO inputs to `device/xiaomi/sheng-kernel`, and creates the `kernel/xiaomi/sheng` and `../diagnostics/kernel618-android-deps` symlinks. The script uses `git apply --check` to find the state of each patch. It skips a patch that is already applied (the reverse check passes) and applies a patch that applies cleanly. If a patch is neither applied nor applies cleanly, preparation stops; sync the pinned source or rebase the patch.
 
 The kernel rule builds the Qualcomm techpack and tablet modules itself, as Kbuild stages in `interfaces/kernel/6.18/modules`. `tools/generate_sheng_kernel_modules.py` writes the stages from the kernel project's `profiles/techpacks.json` and `profiles/module-sources.json` and from `interfaces/kernel/6.18/module-collection.json`. After you change one of them, run it with `--kernel-project kernel/xiaomi/sheng-build`, then commit the result; `--check` fails when the stages are stale.
 
