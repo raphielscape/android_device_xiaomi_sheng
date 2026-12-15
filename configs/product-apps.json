@@ -33,7 +33,6 @@
     {"path": "etc/permissions/privapp-permissions-org.lineageos.sheng.faceunlock.xml", "module": "privapp-permissions-org.lineageos.sheng.faceunlock.xml", "partition": "system_ext", "blueprint": "interfaces/biometrics/systemface/Android.bp"},
     {"path": "etc/permissions/privapp-permissions-com.xiaomi.sheng.touch.xml", "module": "privapp-permissions-com.xiaomi.sheng.touch.xml", "partition": "system_ext", "blueprint": "interfaces/input/touch/Android.bp"},
     {"path": "etc/permissions/privapp-permissions-org.lineageos.sheng.stylus.xml", "module": "privapp-permissions-org.lineageos.sheng.stylus.xml", "partition": "system_ext", "blueprint": "interfaces/input/stylus/Android.bp"},
-    {"path": "etc/init/init.sheng-keyboard-presence.rc", "module": "init.sheng-keyboard-presence.rc", "partition": "system_ext", "blueprint": "interfaces/input/keyboard/Android.bp"},
-    {"path": "etc/default-permissions/default-permissions-sheng-usb-power.xml", "module": "default-permissions-sheng-usb-power.xml", "partition": "system_ext", "blueprint": "interfaces/usb/power/Android.bp"}
+    {"path": "etc/init/init.sheng-keyboard-presence.rc", "module": "init.sheng-keyboard-presence.rc", "partition": "system_ext", "blueprint": "interfaces/input/keyboard/Android.bp"}
   ]
 }

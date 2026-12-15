@@ -7,11 +7,8 @@
     <string name="switching">正在切换供电方向…</string>
     <string name="unsupported">连接的设备不支持切换供电方向</string>
     <string name="failed">无法切换 USB 供电方向</string>
+    <string name="cannot_receive">无法从此设备取电。请重新连接，或改用 USB-A 转 USB-C 线。</string>
     <string name="page_summary">为手机等 USB-C 设备供电</string>
     <string name="enable">为连接的设备充电</string>
     <string name="help">使用 USB-C 线连接手机后开启。能否切换取决于连接的设备。关闭开关会请求由对方供电；如需完全停止供电，请拔下连接线。</string>
-    <string name="notification_channel">USB 供电连接</string>
-    <string name="notification_receiving">正在通过 USB 为此平板充电</string>
-    <string name="notification_supplying">正在通过 USB 为连接的设备充电</string>
-    <string name="notification_detail">点按可更改 USB 供电方向</string>
 </resources>

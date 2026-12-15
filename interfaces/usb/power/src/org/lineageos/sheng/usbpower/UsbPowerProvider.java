@@ -83,7 +83,8 @@ public final class UsbPowerProvider extends ContentProvider {
                 }
                 result.putBoolean("set_checked_error", !success);
                 if (!success) result.putString("set_checked_error_message",
-                        getContext().getString(connected ? R.string.failed : R.string.connect_device));
+                        getContext().getString(!connected ? R.string.connect_device
+                                : enabled ? R.string.failed : R.string.cannot_receive));
                 Log.i("ShengUsbPower", "Battery switch confirmed=" + success);
                 UsbPowerReceiver.update(getContext());
             } else return null;

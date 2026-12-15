@@ -1,5 +1,0 @@
-<exceptions>
-    <exception package="org.lineageos.sheng.usbpower">
-        <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
-    </exception>
-</exceptions>

@@ -81,7 +81,7 @@ public final class UsbPowerTileService extends TileService {
             // Preserve USB data role, including an active ADB or DP connection.
             int data = status.getCurrentDataRole();
             if (!status.isRoleCombinationSupported(power, data)) {
-                message(R.string.unsupported); update(); return;
+                message(failure(power)); update(); return;
             }
             pendingPort = port.getId();
             pendingRole = power;
@@ -114,7 +114,7 @@ public final class UsbPowerTileService extends TileService {
                     pendingPort = null;
                 } else if (SystemClock.elapsedRealtime() >= deadline) {
                     pendingPort = null;
-                    message(R.string.failed);
+                    message(failure(pendingRole));
                 }
             }
             boolean source = connected
@@ -134,7 +134,16 @@ public final class UsbPowerTileService extends TileService {
         tile.updateTile();
     }
 
+    /**
+     * A non-PD partner cannot swap roles, and this kernel's UCSI port has no port_type to force
+     * a new attach, so a failed switch to sink needs the user to reconnect or use an A-to-C cable.
+     */
+    private static int failure(int requestedPower) {
+        return requestedPower == UsbPortStatus.POWER_ROLE_SINK ? R.string.cannot_receive
+                : R.string.unsupported;
+    }
+
     private void message(int resource) {
-        Toast.makeText(this, resource, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, resource, Toast.LENGTH_LONG).show();
     }
 }
