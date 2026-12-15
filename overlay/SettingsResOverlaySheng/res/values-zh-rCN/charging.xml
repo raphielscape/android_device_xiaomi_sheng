@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="charging_control_title">充电优化</string>
     <string name="charging_control_summary">自适应充电与充电上限</string>
     <string name="charging_control_enable_title">使用充电优化</string>
-    <string name="charging_control_mode_title">优化方式</string>
-    <string name="charging_control_mode_auto_title">自适应充电</string>
-    <string name="charging_control_mode_auto_summary">先保持电量，在下一个闹钟前不久充满</string>
-    <string name="charging_control_mode_custom_title">定时充电</string>
-    <string name="charging_control_mode_custom_summary">先保持电量，在设定的时间前充满</string>
-    <string name="charging_control_mode_limit_title">限制充电</string>
-    <string name="charging_control_mode_limit_summary">充到设定的上限时停止充电</string>
     <string name="charging_control_limit_title">充电上限</string>
-    <string name="charging_control_start_time_title">开始时间</string>
-    <string name="charging_control_target_time_title">充满时间</string>
+    <string name="charging_optimization_mode_adaptive_title">自适应充电</string>
+    <string name="charging_optimization_mode_adaptive_summary">在下一个闹钟响起前充满至 100%</string>
+    <string name="charging_optimization_mode_limit_title">限制为 <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="charging_optimization_mode_limit_summary">设备只会充电至 <xliff:g id="percent">%1$d</xliff:g>%%</string>
+    <string name="charging_optimization_footer_off">开启充电优化，有助于延长电池寿命</string>
+    <string name="charging_optimization_footer_adaptive">为延长电池寿命，自适应充电会先保持电量，并在下一个闹钟响起前充满。如果未设置闹钟，设备会正常充电。</string>
+    <string name="charging_optimization_footer_limit">这有助于延长电池寿命。设备连接充电器时，充电会在上限处停止。</string>
+    <string name="charging_optimization_illustration_description">充电优化动画</string>
 </resources>

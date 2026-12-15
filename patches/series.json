@@ -71,5 +71,32 @@
         "desktop_home_sha256": "67c45101e685abc2b8a3e7c69c3dced76e1475aafdbb4cab660525c51cd2876d"
       }
     ]
+  },
+  {
+    "project": "packages/apps/Settings",
+    "base_commit": "752694e6e1a32fc744aca9b65f0b4d8ea2a58f01",
+    "patch": "04-charging-optimization.patch",
+    "files": [
+      {
+        "path": "res/values/custom_strings.xml",
+        "before_sha256": "125cccf9a889006687d5539c7e529cb4ed0488e159d07eb7963ef38714921577",
+        "after_sha256": "ee841b26d20398ca0d3b29259b585ec274ddd3a242f56bc8abc87b6fb06986c1"
+      },
+      {
+        "path": "res/xml/charging_control_settings.xml",
+        "before_sha256": "653452084a82b082c929e857626dc928de942c61c83d70a5bc656403694a2bee",
+        "after_sha256": "a6c629da3865b3709720af384aefb5ba736fdc137dfe99b20da7a144353e83a6"
+      },
+      {
+        "path": "src/com/android/settings/lineage/health/ChargingControlSettings.java",
+        "before_sha256": "265f9cdada84c2437487784eb65bf0096763c5764a9297aeb5aac8b1ccb28514",
+        "after_sha256": "f2cc84b60bd4214c4d64bf5b8dbd150e965f1b8cdff78681c26f193fcf48285f"
+      },
+      {
+        "path": "src/com/android/settings/lineage/health/ChargingLimitPreference.java",
+        "before_sha256": "54eaacc207b81cd973711d80cdd52a8aad02d3d41fd88ee7b189980be915e668",
+        "after_sha256": "2180caa573e109a020299cbf1662a53b7fa1942925c011d1621744dc76a689b7"
+      }
+    ]
   }
 ]
