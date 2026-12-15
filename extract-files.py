@@ -68,8 +68,16 @@ blob_fixups: blob_fixups_user_type = {
     # The WLAN driver enables the firmware debug log by default. During scans
     # the Wi-Fi HAL then spends about 40 ms of CPU per second on it. Re-enable
     # it here when a bug report needs firmware logs.
+    # Each RX buffer uses a 4 KiB slab object. The stock values keep up to
+    # 16384 + 2047 buffers (72 MiB), but the rings hold 24573 buffers, so the
+    # descriptor pool is the real limit. These values keep 6141 buffers in the
+    # rings, 2051 spare descriptors for reorder queues, and use at most 40 MiB.
+    # The driver loads this ODM copy; /odm/firmware comes before /vendor/firmware.
     'odm/firmware/wlan/qca_cld/kiwi_v2/WCNSS_qcom_cfg.ini' : blob_fixup()
-        .regex_replace('\nEND\n', '\ngEnablefwlog=0\nEND\n'),
+        .regex_replace('\nEND\n', '\ngEnablefwlog=0\nEND\n')
+        .regex_replace('\ndp_rxdma_buf_ring=\\d+\n', '\ndp_rxdma_buf_ring=1024\n')
+        .regex_replace('\ndp_rxdma_refill_ring=\\d+\n', '\ndp_rxdma_refill_ring=4096\n')
+        .regex_replace('\ndp_rx_sw_desc_num=\\d+\n', '\ndp_rx_sw_desc_num=8192\n'),
     'vendor/etc/qcril_database/upgrade/config/6.0_config.sql' : blob_fixup()
         .regex_replace('(persist\\.vendor\\.radio\\.redir_party_num.*)true', '\\1false'),
     'vendor/lib64/libqcodec2_core.so' : blob_fixup()
