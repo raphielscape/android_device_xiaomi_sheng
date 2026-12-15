@@ -19,6 +19,13 @@ PRODUCT_SOURCE_ROOT_DIRS += \
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
+# Memory
+# The kernel makes a 16 GiB zram disk. With a ratio of 1, lmkd thinks that
+# swap is low when free plus inactive file memory is below 1.6 GiB, and then
+# kills cached and previous apps. zram compresses app memory about 3:1 or more.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.lmk.swap_compression_ratio=3
+
 # A/B
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 

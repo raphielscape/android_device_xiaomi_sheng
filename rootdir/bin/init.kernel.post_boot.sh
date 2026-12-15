@@ -128,7 +128,10 @@ function configure_memory_parameters() {
 
 	configure_zram_parameters
 	configure_read_ahead_kb_values
-	echo 100 > /proc/sys/vm/swappiness
+	# A file refault costs about 250 us on UFS; a zram swap-in and swap-out
+	# cost about 10 us. MGLRU balances at 200 * c_file / (c_file + c_anon),
+	# so prefer anon pages. Keep the value below 200 (anon only).
+	echo 180 > /proc/sys/vm/swappiness
 
 	# Disable periodic kcompactd wakeups. We do not use THP, so having many
 	# huge pages is not as necessary.
