@@ -31,7 +31,7 @@ Check that `hardware/qcom-caf/common`, SM8550 CAF, `device/qcom/sepolicy_vndr`, 
 
 ## Kernel toolchain
 
-The kernel repository lists pinned toolchains in `provenance/toolchains.json` and setup in `docs/BUILD.zh-CN.md`. Build elfutils 0.193 with zstd enabled:
+The kernel repository lists pinned toolchains in `toolchains.json` and setup in `docs/BUILD.zh-CN.md`. Build elfutils 0.193 with zstd enabled:
 
 ```text
 /path/to/kernel-deps/
