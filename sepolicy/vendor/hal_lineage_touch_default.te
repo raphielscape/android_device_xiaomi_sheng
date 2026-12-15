@@ -14,6 +14,8 @@ r_dir_file(vendor_sheng_touch_report, vendor_sysfs_touch)
 allow vendor_sheng_touch_report vendor_sysfs_touch:file rw_file_perms;
 r_dir_file(vendor_sheng_touch_report, vendor_firmware_file)
 write_logd(vendor_sheng_touch_report)
+# At start, the service writes its version for the touch driver to show.
+allow vendor_sheng_touch_report vendor_proc_sheng_touch_version:file w_file_perms;
 
 # libtouchsensor keeps the screen-protector film state (0, 1 or 2) here. It
 # sends the state to the touch firmware again at start.

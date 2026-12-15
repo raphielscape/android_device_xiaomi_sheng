@@ -20,6 +20,7 @@ genfscon sysfs /devices/virtual/touch/touch_dev/bump_sample_rate u:object_r:vend
 genfscon sysfs /devices/virtual/touch/touch_dev u:object_r:vendor_sysfs_touch:s0
 genfscon proc /last_touch_events u:object_r:vendor_proc_sheng_touch:s0
 genfscon proc /nvt_fw_version u:object_r:vendor_proc_sheng_touch:s0
+genfscon proc /tp_fw_version u:object_r:vendor_proc_sheng_touch_version:s0
 genfscon sysfs /devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/card0-DSI-1/dpms u:object_r:vendor_sysfs_sheng_touch_dpms:s0
 genfscon proc /xm_htc_gesture_switch u:object_r:vendor_proc_sheng_touch_gesture:s0
 
