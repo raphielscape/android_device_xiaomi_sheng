@@ -14,3 +14,8 @@ r_dir_file(vendor_sheng_touch_report, vendor_sysfs_touch)
 allow vendor_sheng_touch_report vendor_sysfs_touch:file rw_file_perms;
 r_dir_file(vendor_sheng_touch_report, vendor_firmware_file)
 write_logd(vendor_sheng_touch_report)
+
+# libtouchsensor keeps the screen-protector film state (0, 1 or 2) here. It
+# sends the state to the touch firmware again at start.
+vendor_internal_prop(vendor_touch_hostprocess_prop)
+set_prop(vendor_sheng_touch_report, vendor_touch_hostprocess_prop)
