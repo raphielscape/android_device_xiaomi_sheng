@@ -7,12 +7,12 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-workspace = Path(__file__).resolve().parents[4]
+device = Path(__file__).resolve().parents[1]
 os.environ.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
-source = workspace/'device/xiaomi/sheng/interfaces/input/pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java'
+source = device/'interfaces/input/pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java'
 acquisition_source = source.with_name('ChargeAcquisition.java')
-session_source = workspace/'device/xiaomi/sheng/interfaces/input/stylus/app/org/lineageos/sheng/stylus/PenChargeSession.java'
-work = Path(tempfile.mkdtemp(prefix='charge-state-test-', dir=workspace/'reports/device/20261114-stylus-service'))
+session_source = device/'interfaces/input/stylus/app/org/lineageos/sheng/stylus/PenChargeSession.java'
+work = Path(tempfile.mkdtemp(prefix='charge-state-test-'))
 test = work/'ChargeStateTest.java'
 test.write_text('''package org.lineageos.sheng.stylus;
 import org.lineageos.sheng.pen.charge.ChargeStatus;

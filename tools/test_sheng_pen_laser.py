@@ -55,7 +55,7 @@ actual = [source / 'app/org/lineageos/sheng/stylus/PenLaserView.java',
           source.parent / 'pen/common/org/lineageos/sheng/pen/controls/PenAppOverrides.java',
           source.parent / 'pen/common/org/lineageos/sheng/pen/controls/PenMenuEntry.java',
           source / 'tests/PenLaserViewTest.java', source / 'tests/PenShortcutControllerTest.java']
-framework = java.parents[4] / ('out-clean-ota-20261116/soong/.intermediates/frameworks/base/'
+framework = java.parents[4] / os.environ.get('OUT_DIR', 'out') / ('soong/.intermediates/frameworks/base/'
                              'framework-minus-apex/android_common/combined/framework.jar')
 classpath = os.pathsep.join(map(str, [work / 'classes', framework]))
 receipt = {'passed': False, 'hardware_tested': False, 'android_compositor_tested': False,
