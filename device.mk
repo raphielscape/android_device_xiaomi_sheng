@@ -209,7 +209,8 @@ PRODUCT_PACKAGES += \
 
 # Face unlock uses the PixelOS Sense provider (ro.face.sense_service=true).
 # FaceService then ignores IFace HALs, so ShengFaceUnlock and its sheng-face
-# HAL are not installed: the HAL ran an idle ART runtime (about 50 MB PSS).
+# HAL are not installed here: the HAL ran an idle ART runtime (about 50 MB PSS).
+# lineage_sheng.mk installs them, because LineageOS has no Sense provider.
 PRODUCT_PACKAGES += \
     sheng-face-retired-fragment \
     sheng-miface-retired-fragment
