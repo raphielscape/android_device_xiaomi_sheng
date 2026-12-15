@@ -102,6 +102,11 @@ static int finish_boot(const char *value, const struct kernel_param *param)
     if (!boot_complete && enabled && snapshot)
         capture_snapshot();
     WRITE_ONCE(boot_complete, true);
+    /* After boot, capture_snapshot() and the fault path return before they
+     * use the buffer. Release its 5 MiB.
+     */
+    vfree(snapshot);
+    snapshot = NULL;
     mutex_unlock(&snapshot_lock);
     return 0;
 }
