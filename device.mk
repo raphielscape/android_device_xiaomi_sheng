@@ -207,10 +207,10 @@ PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.xiaomi \
     sheng_fingerprint_fpc_default_symlink
 
-# Source-owned native IFace/ISession backend. Native Settings and Keyguard own
-# enrollment and authentication; the RGB engine is CONVENIENCE, not STRONG.
+# Face unlock uses the PixelOS Sense provider (ro.face.sense_service=true).
+# FaceService then ignores IFace HALs, so ShengFaceUnlock and its sheng-face
+# HAL are not installed: the HAL ran an idle ART runtime (about 50 MB PSS).
 PRODUCT_PACKAGES += \
-    ShengFaceUnlock \
     sheng-face-retired-fragment \
     sheng-miface-retired-fragment
 
