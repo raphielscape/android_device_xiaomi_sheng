@@ -20,7 +20,7 @@ long-duration screen-off unlock and suspend/resume endurance remain follow-up
 tests. The stock QSEECOMPAT logger still emits `invalid fd:0`; successful capture
 and authentication do not establish this log as a blocking error.
 
-Evidence is indexed by `runtime-r13-20261107.json` and retained in the workspace
+Evidence is retained in the workspace
 `reports/device/r13-runtime/fingerprint-*`. No biometric images or template data
 were extracted.
 

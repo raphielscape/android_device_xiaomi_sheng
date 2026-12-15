@@ -36,5 +36,4 @@ Dolby process PIDs remained stable, and the crash buffer was empty.
 
 This establishes the tested clear-stream decode recovery. It does not establish
 HDR color accuracy, protected playback or encoder-stream correctness. No camera
-was activated and decoded frames were neither displayed nor saved. See
-runtime-r31-thermal-format-20261108.json for evidence hashes and remaining limits.
+was activated and decoded frames were neither displayed nor saved.

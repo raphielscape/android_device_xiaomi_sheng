@@ -5,7 +5,7 @@ review assumed r24 system_ext. After the user prohibited SystemUI changes,
 review_sheng_r25_restored_chain.py independently checked the seven pinned images,
 parent signatures, three changed/preserved child trees, unchanged root
 descriptors and the accepted r22 system-parent key against the r25 root chain.
-The supplemental receipt is r25-restored-chain-20261108.json. The unchanged
+The unchanged
 system descriptor matches r24; accepted system_ext matches its r22 parent.
 
 The first review attempt used avbtool verify_image on a standalone parent. That

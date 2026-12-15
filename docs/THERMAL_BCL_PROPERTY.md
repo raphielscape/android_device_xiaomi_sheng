@@ -24,4 +24,3 @@ are running and sconfig remains 19. No manual setprop was used.
 
 Separate mi_thermald chown capability denials remain in the boot log; this narrow
 property correction neither resolves them nor grants broader permissions.
-See runtime-r31-thermal-format-20261108.json for exact evidence hashes.

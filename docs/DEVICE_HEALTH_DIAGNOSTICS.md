@@ -71,4 +71,4 @@ r19 booted with all six installed partition hashes matching. The running
 Sheng health process returns SOH=93 through the same standard battery property
 used by DeviceDiagnostics. The user confirmed 93% in the diagnostics page and
 normal picture/touch. Manufacturing and first-use dates remain zero/unknown;
-storage retains its original 100% bin mapping. See runtime-r19-20261107.json.
+storage retains its original 100% bin mapping.

@@ -39,8 +39,7 @@ blackout path; that is a sheng crash mitigation, not a nuwa-derived face fix.
 It does not establish that the separate enrollment stall is repaired.
 
 Nine immutable files passed Git blob identity checks. Branch commits, search
-results and SHA256s are recorded in
-`nuwa-face-reference-review-20261108.json`; raw snapshots remain outside Git
+results and SHA256s are not kept in Git; raw snapshots remain outside Git
 under `reports/device/nuwa-face-reference-20261108`. No foreign vendor blob was
 imported, no public source was patched, no camera was opened and no image was
 flashed during this comparison.

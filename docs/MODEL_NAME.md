@@ -27,7 +27,7 @@ readback confirms `ro.product.model=Xiaomi Pad 6S Pro 12.4` while system,
 vendor and ODM scoped models remain `24018RPACC`. The r6 vendor and vbmeta
 hashes are retained, SurfaceFlinger reports actual 144 Hz, and boot completes.
 On 2026-11-07 the user confirmed the correct name in Settings and normal display
-and touch. Evidence is in `model-name-r7-validation.json`.
+and touch.
 
 The flash guard reads system/vendor dynamic partitions through
 `/dev/block/mapper`, verified on the running device, and physical AVB partitions

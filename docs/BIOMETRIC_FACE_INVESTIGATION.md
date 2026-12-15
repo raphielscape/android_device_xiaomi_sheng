@@ -74,8 +74,7 @@ list and failed. The rebuilt library actually declares that dependency; adding t
 existing current vendor provider to the check resolved it. Both the failed initial
 report and the complete passing report are retained without disabling ELF checks.
 
-Exact inputs, output hashes, command logs and audit hashes are recorded in
-face-v2-candidate-build-20261108.json. These libraries remain uninstalled. Normal
+These libraries remain uninstalled. Normal
 product module integration, precise SELinux policy, service registration, linker
 namespace behavior and runtime ABI still require validation. No service, camera,
 enrollment or authentication was started by this candidate build.
@@ -137,7 +136,6 @@ the generated system matrix. The generated global packaging contexts include
 the two new executable labels. Fresh pre/post upstream audits passed for 22
 public repositories with all 1243 project statuses clean.
 
-See r32-face-assembly-build-review-20261108.json for exact hashes and limitations.
 Full product and normal product module builds have not passed. No candidate was
 installed on the device, no service or camera was started, and no enrollment or
 authentication was attempted. Namespace behavior, startup and runtime ABI still

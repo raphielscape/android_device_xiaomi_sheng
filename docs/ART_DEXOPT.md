@@ -48,6 +48,6 @@ artd PID 6301 logged `/apex/com.android.art/bin/dex2oat64` with the correspondin
 APK paths and returned code zero for each: Settings at 06:44:45.719 UTC and
 ShengDolby at 06:44:46.006 UTC.
 
-Evidence is indexed by `runtime-r13-20261107.json` and retained in the workspace
+Evidence is retained in the workspace
 `reports/device/r13-runtime/art-*`. This verifies these two compilation paths;
 full application startup and other application crashes remain independent tests.

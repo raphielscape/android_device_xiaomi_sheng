@@ -19,5 +19,5 @@ appearance remains subject to user acceptance after installation.
 r30 was installed on ca10ede3 slot b on 2026-11-08. The user confirmed both
 titles now have the normal color. Seven partition hashes, the installed overlay
 hash, original SystemUI and installed Chinese/English resource probes passed;
-the crash buffer was empty. See runtime-r30-identity-titles-20261108.json.
+the crash buffer was empty.
 This scoped overlay build does not establish a full product build result.

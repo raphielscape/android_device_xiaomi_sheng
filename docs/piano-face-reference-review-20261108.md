@@ -63,8 +63,7 @@ also affect other protected GPU composition, including video; it would not
 establish that face enrollment works.
 
 Eight downloaded source blobs were checked against their Git blob SHA1s.
-Exact commits, trees, SHA256s, checked scope and limits are in
-`piano-face-reference-review-20261108.json`. Raw API responses and immutable
+Raw API responses and immutable
 source snapshots remain outside Git in
 `reports/device/r38-face-runtime-20261108`. This review changed no production
 configuration, public source, SystemUI or device image and opened no camera.

@@ -36,5 +36,4 @@ r33 partition hashes and original SystemUI were checked before writing odm_b
 and vbmeta_b. r34 was written and rebooted; actual postboot readback and user
 enrollment/authentication are still pending. Full product build has not passed.
 
-Build: r34-face-preview-build-review-20261108.json; package: r34-packaging-20261108.json.
 Flash operations: reports/device/r34-20261108-125225.

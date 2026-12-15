@@ -97,7 +97,5 @@ also contains a 1080x2400 display shape; that shape is not the 3048x2032 sheng
 panel geometry and is not imported. The working display/touch orientation is
 preserved.
 
-Build, resource-resolution and hardware-validation results are recorded in
-`system-hardware-followup-r10.json` and `overlay-geometry-r10-validation.json`.
 Until hardware validation is recorded, these source values are not a claim of
 verified corner-mask alignment or portrait/landscape visual appearance.
