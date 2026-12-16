@@ -621,6 +621,7 @@ actual = [SOURCE/'app/org/lineageos/sheng/stylus/PenGattSession.java',
           SOURCE/'src/org/lineageos/sheng/stylus/MippProfile.java',
           SOURCE/'src/org/lineageos/sheng/stylus/PenWakeGate.java',
           SOURCE/'src/org/lineageos/sheng/stylus/PenFeatureCommands.java',
+          SOURCE/'src/org/lineageos/sheng/stylus/PenFrequencyRequests.java',
           SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java',
           SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/PenDockPeer.java']
 with tempfile.TemporaryDirectory(prefix='sheng-actor-') as workdir:
