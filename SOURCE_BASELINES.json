@@ -1,8 +1,11 @@
 {
   "pal": {
-    "upstream": "hardware/qcom-caf/sm8550/audio/pal",
-    "revision": "c4949689ac552ce13edc13265ff16c0735994e00",
-    "patch_sha256": "58b49d024bf2fa320eb6e2d4396c6e3f5cd6e2cdbfb6f221b12b32deb2454154"
+    "upstream": "helluvaOS/vendor_qcom_opensource_arpal-lx",
+    "path": "hardware/qcom-caf/sm8550/audio/pal",
+    "revision": "e2030c0c680e1e21b219455a9f53284a13463cce",
+    "tag": "AUDIO.LA.9.0.r1-09200-lanai.0",
+    "patch": "patches/06-audio-pal-sheng.patch",
+    "patch_sha256": "35561775bde8014fc2c0b48e4d8da0611003ee55b150955c9aa55de2f3bb2a0b"
   },
   "sensors": {
     "upstream": "hardware/xiaomi",

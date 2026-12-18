@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Host test: g++ -std=c++17 -I../pal/inc rotation/ShengSpeakerRotationTest.cpp -o /tmp/ssrt && /tmp/ssrt
+// Host test: g++ -std=c++17 -I. ShengSpeakerRotationTest.cpp -o /tmp/ssrt && /tmp/ssrt
 #include <array>
 #include <cstdint>
 #include <cstdio>

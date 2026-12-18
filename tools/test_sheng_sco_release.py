@@ -7,8 +7,21 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-source = Path(__file__).resolve().parents[1] / 'interfaces/audio/pal/stream/src/Stream.cpp'
-text = source.read_text()
+patch = Path(__file__).resolve().parents[1] / 'patches/06-audio-pal-sheng.patch'
+
+
+def patched_text(patch_text, name):
+    """Return the context and added lines of the hunks that change the file name."""
+    lines, inside = [], False
+    for line in patch_text.splitlines():
+        if line.startswith('diff --git '):
+            inside = line.endswith(' b/' + name)
+        elif inside and line[:1] in (' ', '+') and not line.startswith('+++'):
+            lines.append(line[1:])
+    return '\n'.join(lines) + '\n'
+
+
+text = patched_text(patch.read_text(), 'stream/src/Stream.cpp')
 start = text.index('    // A NONE request releases the old SCO route;')
 end = text.index('    for (int i = 0; i < mDevices.size(); i++)', start)
 branch = text[start:end]

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Take the SM8550 audio stack from the helluvaOS repos (AUDIO.LA.9.0.r1-09200-lanai.0 from
+  CodeLinaro, plus build files and fixes) in place of the LineageOS copies. Put this file in
+  .repo/local_manifests/. The ROM patch series adds the Sheng changes to the PAL checkout
+  (patches/06-audio-pal-sheng.patch).
+-->
+<manifest>
+  <remote name="helluva" fetch="https://github.com/helluvaOS/" />
+
+  <remove-project path="hardware/qcom-caf/sm8550/audio/agm" base-rev="6651285685a74501f26d47d84963230c1f7d8d3c" />
+  <project name="vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8550/audio/agm" remote="helluva" revision="46a5d57636cad9e60301b398d9d61f7cf8adc66d" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />
+
+  <remove-project path="hardware/qcom-caf/sm8550/audio/pal" base-rev="c4949689ac552ce13edc13265ff16c0735994e00" />
+  <project name="vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8550/audio/pal" remote="helluva" revision="e2030c0c680e1e21b219455a9f53284a13463cce" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />
+</manifest>

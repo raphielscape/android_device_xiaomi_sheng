@@ -37,5 +37,10 @@
     "project": "frameworks/base",
     "base_commit": "f376ff5c61fa9d137d8afa304e89c2d715497bf5",
     "patch": "05-charging-control-provider.patch"
+  },
+  {
+    "project": "hardware/qcom-caf/sm8550/audio/pal",
+    "base_commit": "e2030c0c680e1e21b219455a9f53284a13463cce",
+    "patch": "06-audio-pal-sheng.patch"
   }
 ]
