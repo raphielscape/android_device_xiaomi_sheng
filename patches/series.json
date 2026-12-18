@@ -45,7 +45,7 @@
   },
   {
     "project": "hardware/qcom-caf/sm8550/display",
-    "base_commit": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "base_commit": "2b029ecb282b429f865ed36ef1b89da7536cc138",
     "patch": "07-display-sheng.patch"
   }
 ]

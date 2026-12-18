@@ -15,14 +15,14 @@
   "display": {
     "upstream": "helluvaOS/hardware_qcom_display",
     "path": "hardware/qcom-caf/sm8550/display",
-    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "revision": "2b029ecb282b429f865ed36ef1b89da7536cc138",
     "tag": "DISPLAY.LA.3.11.r1-02500-KAILUA.0",
     "patch": "patches/07-display-sheng.patch",
     "patch_sha256": "8a2243e5cf462ce5fd86a879b74aab2197b67e4cbcd2b6f51048a130db281e68"
   },
   "display_dal": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "revision": "2b029ecb282b429f865ed36ef1b89da7536cc138",
     "source_directory": "sdm/libs/dal",
     "patch": "patches/07-display-sheng.patch",
     "header_source": "libdrmutils/drm_interface.h",
@@ -33,7 +33,7 @@
   },
   "display_core": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "revision": "2b029ecb282b429f865ed36ef1b89da7536cc138",
     "source_directory": "sdm/libs/core",
     "device_directory": "interfaces/display/core",
     "changes": ["owned stock PPHWAttributes ABI view with native-layout restoration at CreateColorInterface", "device module identity and preferred installation", "explicit state cleanup loops for current libc++ nodiscard compatibility"],
@@ -45,7 +45,7 @@
   },
   "display_sde_drm": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "revision": "2b029ecb282b429f865ed36ef1b89da7536cc138",
     "source_directory": "sde-drm",
     "patch": "patches/07-display-sheng.patch",
     "changes": ["pixel_clk_khz mode property", "exact submode prefix matching"]
