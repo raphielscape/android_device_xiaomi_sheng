@@ -8,10 +8,14 @@ original Binder interfaces and init service names, and exact original HAL
 execution labels. This prevents duplicate installation rules from the public
 service modules while preserving Android's service discovery.
 
-The implementation sources and their upstream notices are under `display/`.
-`SOURCE_BASELINES.json` and the historical diff record the upstream revision
-and the two changed service entry points. The public display repository is
-byte-identical to the freshly fetched upstream commit.
+The display sources come from the helluvaOS repo `hardware_qcom_display`
+(CodeLinaro DISPLAY.LA.3.11.r1-02500-KAILUA.0 plus build files and
+device-independent fixes). `patches/07-display-sheng.patch` adds the Sheng
+changes in the ROM tree, and `SOURCE_BASELINES.json` records the commit. The
+composer and allocator services keep their Sheng AIDL classes in
+`interfaces/display/composer` and `interfaces/display/gralloc` and build the
+CAF sources of the repo through the file groups `qti_display_composer_srcs`
+and `qti_display_allocator_srcs`.
 
 r2 boot exposed 144 Hz before framework refresh-rate overlays took effect.
 At that mode SDM exhausted composition strategies and returned invalid present

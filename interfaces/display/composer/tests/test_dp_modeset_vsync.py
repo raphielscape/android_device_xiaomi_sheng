@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Exercise production SetActiveConfig with a fake modesetting backend."""
 import pathlib
+import sys
 import subprocess
 import tempfile
 
-source = (pathlib.Path(__file__).resolve().parents[2] / 'core/display_base.cpp').read_text()
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / 'tools'))
+from sheng_rom_source import rom_source  # noqa: E402
+
+source = rom_source('hardware/qcom-caf/sm8550/display/sdm/libs/core/display_base.cpp')
 start = source.index('DisplayError DisplayBase::SetActiveConfig(uint32_t index)')
 opening = source.index('{', start)
 end, depth = opening + 1, 1

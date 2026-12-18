@@ -42,5 +42,10 @@
     "project": "hardware/qcom-caf/sm8550/audio/pal",
     "base_commit": "e2030c0c680e1e21b219455a9f53284a13463cce",
     "patch": "06-audio-pal-sheng.patch"
+  },
+  {
+    "project": "hardware/qcom-caf/sm8550/display",
+    "base_commit": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "patch": "07-display-sheng.patch"
   }
 ]

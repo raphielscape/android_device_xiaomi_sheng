@@ -13,15 +13,18 @@
     "patch_sha256": "9000a43d1ad27b3e26b51746dbb3f0df40e9fa79e52e8f181ce10b7e956037fc"
   },
   "display": {
-    "upstream": "hardware/qcom-caf/sm8550/display",
-    "revision": "d679d895cd1e35d088b67bfd19d9141c76da5207",
-    "patch_sha256": "81ea03de6d583cc795809cdf7fdb38cc9a65605c55664ab66eb5fbe390f5c545"
+    "upstream": "helluvaOS/hardware_qcom_display",
+    "path": "hardware/qcom-caf/sm8550/display",
+    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
+    "tag": "DISPLAY.LA.3.11.r1-02500-KAILUA.0",
+    "patch": "patches/07-display-sheng.patch",
+    "patch_sha256": "8a2243e5cf462ce5fd86a879b74aab2197b67e4cbcd2b6f51048a130db281e68"
   },
   "display_dal": {
-    "upstream": "hardware/qcom-caf/sm8550/display",
-    "revision": "d679d895cd1e35d088b67bfd19d9141c76da5207",
+    "upstream": "helluvaOS/hardware_qcom_display",
+    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
     "source_directory": "sdm/libs/dal",
-    "device_directory": "interfaces/display/dal",
+    "patch": "patches/07-display-sheng.patch",
     "header_source": "libdrmutils/drm_interface.h",
     "stock_dal_sha256": "bf509c5f550abfa3e5bd981d4d6a1a1322057c4e8e76b55f394e6ac43b755263",
     "stock_submode_size_lp64": 48,
@@ -29,8 +32,8 @@
     "changes": ["DRMSubModeInfo LP64 layout", "PopulateDisplayAttributes pixel clock"]
   },
   "display_core": {
-    "upstream": "hardware/qcom-caf/sm8550/display",
-    "revision": "d679d895cd1e35d088b67bfd19d9141c76da5207",
+    "upstream": "helluvaOS/hardware_qcom_display",
+    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
     "source_directory": "sdm/libs/core",
     "device_directory": "interfaces/display/core",
     "changes": ["owned stock PPHWAttributes ABI view with native-layout restoration at CreateColorInterface", "device module identity and preferred installation", "explicit state cleanup loops for current libc++ nodiscard compatibility"],
@@ -41,10 +44,10 @@
     "stock_pp_version_offset_lp64": 1352
   },
   "display_sde_drm": {
-    "upstream": "hardware/qcom-caf/sm8550/display",
-    "revision": "d679d895cd1e35d088b67bfd19d9141c76da5207",
+    "upstream": "helluvaOS/hardware_qcom_display",
+    "revision": "2c82cadc03fa1054a67f4bd1d66db775d3a585b0",
     "source_directory": "sde-drm",
-    "device_directory": "interfaces/display/sde-drm",
+    "patch": "patches/07-display-sheng.patch",
     "changes": ["pixel_clk_khz mode property", "exact submode prefix matching"]
   },
   "gsl": {

@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Exercise production UpdateConfigs with sparse raw IDs and duplicate modes."""
 from pathlib import Path
+import sys
 import subprocess
 import tempfile
 
-source = (Path(__file__).resolve().parents[1] / 'hwc_display.cpp').read_text()
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'tools'))
+from sheng_rom_source import rom_source  # noqa: E402
+
+source = rom_source('hardware/qcom-caf/sm8550/display/composer/hwc_display.cpp')
 start = source.index('void HWCDisplay::UpdateConfigs()')
 opening = source.index('{', start)
 end, depth = opening + 1, 1

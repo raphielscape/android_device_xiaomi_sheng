@@ -4,10 +4,14 @@
 Uses a fake display interface, not a substitute for linked/device DP tests.
 """
 import pathlib
+import sys
 import subprocess
 import tempfile
 
-source = (pathlib.Path(__file__).resolve().parents[1] / "hwc_display.cpp").read_text()
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / 'tools'))
+from sheng_rom_source import rom_source  # noqa: E402
+
+source = rom_source('hardware/qcom-caf/sm8550/display/composer/hwc_display.cpp')
 
 
 def body(signature):

@@ -17,7 +17,6 @@ from datetime import datetime, timezone
 OWNED_PUBLIC_REPOS = [
     'frameworks/base', 'frameworks/native', 'frameworks/av',
     'packages/apps/Settings', 'system/sepolicy', 'hardware/xiaomi',
-    'hardware/qcom-caf/sm8550/display',
     'hardware/qcom-caf/sm8550/audio/graphservices',
     'hardware/qcom-caf/sm8550/audio/primary-hal',
     'kernel/xiaomi/sm8550', 'kernel/xiaomi/sm8550-modules',

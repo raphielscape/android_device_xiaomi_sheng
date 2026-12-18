@@ -38,12 +38,17 @@ cc_binary {
     cflags: [
         "-DLOG_TAG=\"qdgralloc\"",
         "-D__QTI_DISPLAY_GRALLOC__",
+        "-Wno-format",
+        "-Wno-sign-conversion",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
     ],
+    // The allocator service of the display repository (patches/07-display-sheng.patch changes it).
     srcs: [
+        ":qti_display_allocator_srcs",
         "AllocatorAidl.cpp",
-        "QtiAllocator.cpp",
-        "service.cpp",
     ],
+    include_dirs: ["hardware/qcom-caf/sm8550/display/gralloc"],
     init_rc: ["vendor.qti.hardware.display.allocator-service-sheng.rc"],
     vintf_fragments: ["vendor.qti.hardware.display.allocator-service-sheng.xml"],
 }

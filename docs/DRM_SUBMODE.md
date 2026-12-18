@@ -34,16 +34,15 @@ field (40-byte stride) and CAF DAL uses `drmModeModeInfo::clock` instead.
 Stock sheng has a burst video panel with separate timing and submode clocks.
 Both the producer and consumer must carry the stock pixel clock field.
 
-`display/dal` retains the CAF sources and notices at the revision recorded in
-`SOURCE_BASELINES.json`. Only the local DRM header and pixel clock assignment
-are adapted. Device-owned `display/sde-drm` also retains the CAF sources and
-public DRM API, adding parsing of the kernel's `pixel_clk_khz=` mode property.
-Exact submode-prefix matching prevents `preferred_submode_idx=` from creating
-a spurious submode. A static assertion requires the stock LP64 size. Missing stock
-clock data returns an error instead of bypassing resource limits. Public CAF
-sources remain unchanged. The preferred device-compiled `libsdmdal` follows
-and `libsdedrm` follow the same source/prebuilt selection pattern as device PAL; normal product
-builds install it without a patch runner.
+The display repo (`hardware/qcom-caf/sm8550/display`, commit in
+`SOURCE_BASELINES.json`) keeps the CAF sources and notices. `patches/07-display-sheng.patch`
+adds the `clock_khz` field to `DRMSubModeInfo` in `libdrmutils/drm_interface.h` and assigns
+the pixel clock in the DAL. It also adds parsing of the kernel's `pixel_clk_khz=` mode
+property to `sde-drm`. Exact submode-prefix matching prevents `preferred_submode_idx=` from
+creating a spurious submode. A static assertion requires the stock LP64 size, so the
+patch builds `libsdmcore`, `libsdmdal` and `libsdedrm` for 64 bits only. Missing stock clock
+data returns an error instead of bypassing resource limits. The ROM patch series applies the
+patch, and normal product builds install the libraries without a patch runner.
 
 Composer's native-mode gate originally remained opt-in during diagnostics.
 With the corrected stock clock ABI, it now defaults on for native-resolution

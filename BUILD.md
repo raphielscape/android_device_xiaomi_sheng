@@ -86,7 +86,7 @@ The device HAL manifests declare target FCM `8` and shipping API `34`. Compatibi
 - **Gatekeeper (`interfaces/biometrics/gatekeeper/`):** Serves AIDL `IGatekeeper/default` v1 over the stock QTI TEE backend, preserving password handles, secure user IDs, retry timeouts, and signed hardware auth tokens.
 - **Bluetooth Audio (`interfaces/bluetooth/audio/`):** Serves AIDL `IBluetoothAudioProviderFactory/default` v3 from the audio HAL service, forwarding to the QTI v2 offload provider while filtering v3-only latency modes and rejecting v3-only LE codecs.
 - **Graphics Allocator (`interfaces/display/gralloc/`):** Serves AIDL `IAllocator/default` v1 over `QtiAllocator` and provides a passthrough `vendor.qti.hardware.display.allocator@4.0` shim for legacy camera and sensor clients without declaring HIDL `IAllocator` 4.0.
-- **Graphics Composer (`interfaces/display/composer/`):** Serves Composer3 AIDL `IComposer/default` v2 over Sheng's `HWCSession` backend alongside `DisplayConfigAIDL` v4 and the vendor display HIDL services.
+- **Graphics Composer (`interfaces/display/composer/`):** Serves Composer3 AIDL `IComposer/default` v2 over Sheng's `HWCSession` backend alongside `DisplayConfigAIDL` v14 and the vendor display HIDL services.
 
 Verify assembled target-files with `check_target_files_vintf` during a full ROM build. On hardware, test PIN unlock and throttling, A2DP offload playback, camera capture, and display rotation and refresh-rate switching.
 

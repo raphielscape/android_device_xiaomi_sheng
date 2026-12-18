@@ -8,14 +8,14 @@ physical slots for the current display angle.
 
 PAL and AGM come from the helluvaOS repos `vendor_qcom_opensource_arpal-lx` and
 `vendor_qcom_opensource_agm`. They hold CodeLinaro `AUDIO.LA.9.0.r1-09200-lanai.0` with
-the build files and the device-independent fixes. `patches/local_manifests/sheng-audio.xml`
+the build files and the device-independent fixes. `patches/local_manifests/sheng-qcom-caf.xml`
 puts them in place of the LineageOS copies. The Sheng changes to PAL are in
 `patches/06-audio-pal-sheng.patch`, which the ROM patch series applies to the PAL
 checkout. The patch has the speaker rotation, quad coefficients, SCO release and
 master-gain changes. `libar-pal` is built from that checkout, and no second module
 replaces it. The patch adds the rotation table `ShengSpeakerRotation.h` to PAL, because
 the PAL module cannot see the device-tree Soong namespace. `audio/rotation` keeps a copy
-for the host tests, and `tools/test_sheng_pal_patch.py` checks that both are equal. Matching
+for the host tests, and `tools/test_sheng_rom_patches.py` checks that both are equal. Matching
 GSL API headers live in `audio/gsl` and are attached during vendor extraction.
 The kernel's normal UAPI export uses `interfaces/kernel/uapi`, a header-only BSP snapshot;
 only the Cirrus kernel-private declarations are guarded from userspace. Header
