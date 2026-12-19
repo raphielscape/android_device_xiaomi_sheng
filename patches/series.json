@@ -42,5 +42,10 @@
     "project": "hardware/xiaomi",
     "base_commit": "c3de4412ad6317b820c8cef7c5e80b7cceb4acda",
     "patch": "08-xiaomi-fingerprint-includes.patch"
+  },
+  {
+    "project": "frameworks/base",
+    "base_commit": "a7e593dce62c1c0698829e4a746e07ba0ddcd133",
+    "patch": "09-display-pen-refresh-span.patch"
   }
 ]
