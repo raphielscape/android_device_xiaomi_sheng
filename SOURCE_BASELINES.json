@@ -2,7 +2,7 @@
   "pal": {
     "upstream": "helluvaOS/vendor_qcom_opensource_arpal-lx",
     "path": "hardware/qcom-caf/sm8550/audio/pal",
-    "revision": "e2030c0c680e1e21b219455a9f53284a13463cce",
+    "revision": "03b397d92355ed1596f2cc5c9018611e0b2b157b",
     "tag": "AUDIO.LA.9.0.r1-09200-lanai.0",
     "patch": "patches/06-audio-pal-sheng.patch",
     "patch_sha256": "35561775bde8014fc2c0b48e4d8da0611003ee55b150955c9aa55de2f3bb2a0b"
@@ -15,14 +15,14 @@
   "display": {
     "upstream": "helluvaOS/hardware_qcom_display",
     "path": "hardware/qcom-caf/sm8550/display",
-    "revision": "0b7609ae0beae840bad04fa102910cb4dd4e39ef",
+    "revision": "ef23671f9931f838c39e76fc5e4fd9eed7dd9b44",
     "tag": "DISPLAY.LA.3.11.r1-02500-KAILUA.0",
     "patch": "patches/07-display-sheng.patch",
     "patch_sha256": "8a2243e5cf462ce5fd86a879b74aab2197b67e4cbcd2b6f51048a130db281e68"
   },
   "display_dal": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "0b7609ae0beae840bad04fa102910cb4dd4e39ef",
+    "revision": "ef23671f9931f838c39e76fc5e4fd9eed7dd9b44",
     "source_directory": "sdm/libs/dal",
     "patch": "patches/07-display-sheng.patch",
     "header_source": "libdrmutils/drm_interface.h",
@@ -33,7 +33,7 @@
   },
   "display_core": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "0b7609ae0beae840bad04fa102910cb4dd4e39ef",
+    "revision": "ef23671f9931f838c39e76fc5e4fd9eed7dd9b44",
     "source_directory": "sdm/libs/core",
     "device_directory": "interfaces/display/core",
     "changes": ["owned stock PPHWAttributes ABI view with native-layout restoration at CreateColorInterface", "device module identity and preferred installation", "explicit state cleanup loops for current libc++ nodiscard compatibility"],
@@ -45,7 +45,7 @@
   },
   "display_sde_drm": {
     "upstream": "helluvaOS/hardware_qcom_display",
-    "revision": "0b7609ae0beae840bad04fa102910cb4dd4e39ef",
+    "revision": "ef23671f9931f838c39e76fc5e4fd9eed7dd9b44",
     "source_directory": "sde-drm",
     "patch": "patches/07-display-sheng.patch",
     "changes": ["pixel_clk_khz mode property", "exact submode prefix matching"]

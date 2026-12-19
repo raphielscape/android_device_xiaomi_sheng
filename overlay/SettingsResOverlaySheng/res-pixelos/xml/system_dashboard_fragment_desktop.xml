@@ -57,6 +57,7 @@
             android:summary="@*com.android.settings:string/languages_setting_summary"
             android:icon="@*com.android.settings:drawable/ic_settings_languages"
             android:fragment="com.android.settings.language.LanguageAndRegionSettings"
+            settings:keywords="@*com.android.settings:string/keywords_language_and_region"
             settings:controller="com.android.settings.language.LanguageAndRegionPreferenceController"/>
 
     </PreferenceCategory>
@@ -89,7 +90,7 @@
         <SwitchPreferenceCompat
             android:key="search_gesture_press_hold"
             android:title="@*com.android.settings:string/search_gesture_feature_title"
-            android:summary="@*com.android.settings:string/search_gesture_feature_summary"
+            android:summary="@*com.android.settings:string/search_gesture_feature_summary_desktop"
             android:icon="@*com.android.settings:drawable/ic_gesture_24px"
             settings:controller="com.android.settings.gestures.NavigationSettingsContextualSearchController" />
     </PreferenceCategory>

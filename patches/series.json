@@ -30,12 +30,17 @@
   },
   {
     "project": "hardware/qcom-caf/sm8550/audio/pal",
-    "base_commit": "e2030c0c680e1e21b219455a9f53284a13463cce",
+    "base_commit": "03b397d92355ed1596f2cc5c9018611e0b2b157b",
     "patch": "06-audio-pal-sheng.patch"
   },
   {
     "project": "hardware/qcom-caf/sm8550/display",
-    "base_commit": "0b7609ae0beae840bad04fa102910cb4dd4e39ef",
+    "base_commit": "ef23671f9931f838c39e76fc5e4fd9eed7dd9b44",
     "patch": "07-display-sheng.patch"
+  },
+  {
+    "project": "hardware/xiaomi",
+    "base_commit": "c3de4412ad6317b820c8cef7c5e80b7cceb4acda",
+    "patch": "08-xiaomi-fingerprint-includes.patch"
   }
 ]
