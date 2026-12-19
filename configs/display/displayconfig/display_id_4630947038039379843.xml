@@ -40,6 +40,38 @@
             <nits>900.0</nits>
         </point>
     </screenBrightnessMap>
+    <!--
+        Stock caps the panel in nits by skin temperature (multi_factor_thermal_brightness_control.xml,
+        default condition: 550 nits from 37 C, 400 from 41 C, 330 from 43 C, 260 from 46 C; the
+        thermal profile adds a 160 nit cap above 51 C). The framework caps normalized brightness, so
+        each value below is that nit target mapped through screenBrightnessMap with the framework's
+        monotone cubic spline. Skin severity thresholds of the thermal HAL: light 38 C, moderate 41 C,
+        severe 45 C, critical 49 C, emergency 53 C.
+    -->
+    <thermalThrottling>
+        <brightnessThrottlingMap>
+            <brightnessThrottlingPoint>
+                <thermalStatus>light</thermalStatus>
+                <brightness>0.3672</brightness> <!-- 550 nits -->
+            </brightnessThrottlingPoint>
+            <brightnessThrottlingPoint>
+                <thermalStatus>moderate</thermalStatus>
+                <brightness>0.2625</brightness> <!-- 400 nits -->
+            </brightnessThrottlingPoint>
+            <brightnessThrottlingPoint>
+                <thermalStatus>severe</thermalStatus>
+                <brightness>0.2169</brightness> <!-- 330 nits -->
+            </brightnessThrottlingPoint>
+            <brightnessThrottlingPoint>
+                <thermalStatus>critical</thermalStatus>
+                <brightness>0.1721</brightness> <!-- 260 nits -->
+            </brightnessThrottlingPoint>
+            <brightnessThrottlingPoint>
+                <thermalStatus>emergency</thermalStatus>
+                <brightness>0.1081</brightness> <!-- 160 nits -->
+            </brightnessThrottlingPoint>
+        </brightnessThrottlingMap>
+    </thermalThrottling>
     <!-- Temporary slider updates already bypass ramps. Keep the stock slow rates. -->
     <screenBrightnessRampFastDecrease>8.0</screenBrightnessRampFastDecrease>
     <screenBrightnessRampFastIncrease>8.0</screenBrightnessRampFastIncrease>
