@@ -15,5 +15,5 @@
   <project name="vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8550/audio/pal" remote="helluva" revision="e2030c0c680e1e21b219455a9f53284a13463cce" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />
 
   <remove-project path="hardware/qcom-caf/sm8550/display" base-rev="49c62a596a6cce794d5965bf03d5f60c41714537" />
-  <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8550/display" remote="helluva" revision="2b029ecb282b429f865ed36ef1b89da7536cc138" upstream="main" dest-branch="main" groups="qcom" />
+  <project name="hardware_qcom_display" path="hardware/qcom-caf/sm8550/display" remote="helluva" revision="0b7609ae0beae840bad04fa102910cb4dd4e39ef" upstream="main" dest-branch="main" groups="qcom" />
 </manifest>
