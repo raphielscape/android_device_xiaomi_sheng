@@ -6,6 +6,21 @@ Open Settings → System → Interactive → Desktop mode. The main switch contr
 
 Add the Desktop mode and Dolby Atmos tiles from the Quick Settings editor. They show the current feature state and are not added automatically.
 
+## Framework configuration
+
+The tablet follows the AOSP profile "desktop windowing-first large screen" ([desktop windowing](https://source.android.com/docs/core/display/multi-window#desktop-windowing)). `overlay/FrameworkResOverlaySheng/res/values/tablet-mode.xml` sets these keys:
+
+| Key | Value | Reason |
+| --- | --- | --- |
+| `config_isDesktopModeSupported` | `true` | Master switch. When it is off, the system ignores the other keys. |
+| `config_canInternalDisplayHostDesktops` | `true` | The built-in display can host a desktop. |
+| `config_enterDesktopByDefaultOnFreeformDisplay` | `true` | A display whose windowing mode is freeform enters desktop at once. The release flag `enable_desktop_first_based_default_to_desktop_bugfix` also forces this on. |
+| `config_isDesktopModeDevOptionSupported` | `false` | The Settings switch is the only control. |
+
+The ROM defaults stay: multi-window is on, the `android.software.freeform_window_management` feature is present, `config_maxDesktopWindowingActiveTasks` is 0 (no limit) and `config_maxDesktopWindowingDesks` is 4. The display is 956 dp wide (the minimum is 600 dp) and the device is not low-RAM. On build 20261219-0154 every `com.android.window.flags` desktop flag is enabled and read-only.
+
+`properties/system.prop` also sets `persist.wm.debug.desktop_mode_enforce_device_restrictions=false`. It is a workaround for the bundled launcher, which reads the wrong resource ID. The override has a side effect: SystemUI and the launcher then treat every display as desktop capable and skip the per-display eligibility check of the window manager. Test an external monitor in mirror mode when one is available. `tools/test_sheng_desktop_config.py` checks that the overlay keys stay set, so the override never hides a missing key.
+
 ## Build and test
 
 Device code lives in `interfaces/display/desktop`. The [build guide](../BUILD.md#build-pixelos) runs `prepare_sheng_desktop_settings.py` and `prepare_sheng_desktop_shell.py` before compilation. Rebuild Settings for pages and tiles, SystemUI for Shell changes, and the Sheng composer service for composition changes.
