@@ -665,7 +665,8 @@ ScopedAStatus AidlComposerClient::setDisplayedContentSamplingEnabled(
 
 ScopedAStatus AidlComposerClient::setPowerMode(int64_t in_display, PowerMode in_mode) {
   if (in_display < 0) return toBinderStatus(HWC2_ERROR_BAD_DISPLAY);
-  if (in_mode == PowerMode::ON_SUSPEND) {
+  // The display capabilities have no SUSPEND, so both suspend modes are not supported.
+  if (in_mode == PowerMode::ON_SUSPEND || in_mode == PowerMode::DOZE_SUSPEND) {
     return toBinderStatus(HWC2_ERROR_UNSUPPORTED);
   }
   auto error = hwc_session_->SetPowerMode(static_cast<hwc2_display_t>(in_display),
@@ -1201,6 +1202,11 @@ void AidlComposerClient::CommandEngine::executeSetLayerComposition(
     int64_t display, int64_t layer, const ParcelableComposition &composition) {
   if (display < 0) {
     writeError(__FUNCTION__, HWC2_ERROR_BAD_DISPLAY);
+    return;
+  }
+  // getDisplayDecorationSupport returns nothing: there is no decoration hardware.
+  if (composition.composition == Composition::DISPLAY_DECORATION) {
+    writeError(__FUNCTION__, HWC2_ERROR_UNSUPPORTED);
     return;
   }
   auto err = mClient.hwc_session_->SetLayerCompositionType(
