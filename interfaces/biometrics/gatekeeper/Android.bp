@@ -12,7 +12,7 @@ cc_binary {
     shared_libs: [
         "android.hardware.gatekeeper-V1-ndk",
         "android.hardware.gatekeeper@1.0",
-        "android.hardware.security.keymint-V5-ndk",
+        "android.hardware.security.keymint-V6-ndk",
         "libbinder_ndk",
         "libdl",
         "libhidlbase",
