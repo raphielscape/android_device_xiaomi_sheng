@@ -1387,7 +1387,6 @@ vendor/gpu/kbc/unified_kbcs_64.bin
 vendor/gpu/kbc/unified_ksqs.bin
 vendor/lib/libGPTEE_vendor.so
 vendor/lib/libQSEEComAPI.so
-vendor/lib/libagm.so
 vendor/lib/libagmmixer.so
 vendor/lib/libar-acdb.so
 vendor/lib/libar-gpr.so
@@ -1546,7 +1545,6 @@ vendor/lib64/libadreno_app_profiles.so
 vendor/lib64/libadreno_utils.so
 vendor/lib64/libadsp_default_listener.so
 vendor/lib64/libadsprpc.so
-vendor/lib64/libagm.so
 vendor/lib64/libagmmixer.so
 vendor/lib64/libaodoptfeature.so
 vendor/lib64/libar-acdb.so

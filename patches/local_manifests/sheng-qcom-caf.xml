@@ -9,7 +9,7 @@
   <remote name="helluva" fetch="https://github.com/helluvaOS/" />
 
   <remove-project path="hardware/qcom-caf/sm8550/audio/agm" base-rev="6651285685a74501f26d47d84963230c1f7d8d3c" />
-  <project name="vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8550/audio/agm" remote="helluva" revision="46a5d57636cad9e60301b398d9d61f7cf8adc66d" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />
+  <project name="vendor_qcom_opensource_agm" path="hardware/qcom-caf/sm8550/audio/agm" remote="helluva" revision="da3aba742cbfca1e72d598ca70897177a79667db" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />
 
   <remove-project path="hardware/qcom-caf/sm8550/audio/pal" base-rev="c4949689ac552ce13edc13265ff16c0735994e00" />
   <project name="vendor_qcom_opensource_arpal-lx" path="hardware/qcom-caf/sm8550/audio/pal" remote="helluva" revision="e2030c0c680e1e21b219455a9f53284a13463cce" upstream="main" dest-branch="main" groups="kailua-audio,qcom" />

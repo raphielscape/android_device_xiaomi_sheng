@@ -13,7 +13,11 @@ puts them in place of the LineageOS copies. The Sheng changes to PAL are in
 `patches/06-audio-pal-sheng.patch`, which the ROM patch series applies to the PAL
 checkout. The patch has the speaker rotation, quad coefficients, SCO release and
 master-gain changes. `libar-pal` is built from that checkout, and no second module
-replaces it. The patch adds the rotation table `ShengSpeakerRotation.h` to PAL, because
+replaces it. `libagm` is built from the AGM checkout as well: `proprietary-files.txt` does not
+list the stock `libagm.so`, so `tools/postprocess_vendor.py` removes its prebuilt from the
+vendor declarations. The source library exports the same 188 symbols as the stock library,
+except 7 stock-only helpers (log level setters and the Xiaomi silent-observer report) that no
+stock file imports. The patch adds the rotation table `ShengSpeakerRotation.h` to PAL, because
 the PAL module cannot see the device-tree Soong namespace. `audio/rotation` keeps a copy
 for the host tests, and `tools/test_sheng_rom_patches.py` checks that both are equal. Matching
 GSL API headers live in `audio/gsl` and are attached during vendor extraction.
