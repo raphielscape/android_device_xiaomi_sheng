@@ -20,6 +20,7 @@ REQUIRED = {
     "config_canInternalDisplayHostDesktops": "true",
     "config_enterDesktopByDefaultOnFreeformDisplay": "true",
     "config_isDesktopModeDevOptionSupported": "false",
+    "config_maxDesktopWindowingActiveTasks": "6",
 }
 
 

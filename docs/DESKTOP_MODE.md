@@ -16,8 +16,9 @@ The tablet follows the AOSP profile "desktop windowing-first large screen" ([des
 | `config_canInternalDisplayHostDesktops` | `true` | The built-in display can host a desktop. |
 | `config_enterDesktopByDefaultOnFreeformDisplay` | `true` | A display whose windowing mode is freeform enters desktop at once. The release flag `enable_desktop_first_based_default_to_desktop_bugfix` also forces this on. |
 | `config_isDesktopModeDevOptionSupported` | `false` | The Settings switch is the only control. |
+| `config_maxDesktopWindowingActiveTasks` | `6` | At most six desktop windows are visible. The system minimizes the oldest one when a seventh opens. This bounds the memory of visible apps on 8 GB. |
 
-The ROM defaults stay: multi-window is on, the `android.software.freeform_window_management` feature is present, `config_maxDesktopWindowingActiveTasks` is 0 (no limit) and `config_maxDesktopWindowingDesks` is 4. The display is 956 dp wide (the minimum is 600 dp) and the device is not low-RAM. On build 20261219-0154 every `com.android.window.flags` desktop flag is enabled and read-only.
+The ROM defaults stay: multi-window is on, the `android.software.freeform_window_management` feature is present and `config_maxDesktopWindowingDesks` is 4. The display is 956 dp wide (the minimum is 600 dp) and the device is not low-RAM. On build 20261219-0154 every `com.android.window.flags` desktop flag is enabled and read-only.
 
 `properties/system.prop` also sets `persist.wm.debug.desktop_mode_enforce_device_restrictions=false`. It is a workaround for the bundled launcher, which reads the wrong resource ID. The override has a side effect: SystemUI and the launcher then treat every display as desktop capable and skip the per-display eligibility check of the window manager. Test an external monitor in mirror mode when one is available. `tools/test_sheng_desktop_config.py` checks that the overlay keys stay set, so the override never hides a missing key.
 

@@ -6,4 +6,7 @@
     <bool name="config_isDesktopModeSupported">true</bool>
     <bool name="config_isDesktopModeDevOptionSupported">false</bool>
     <bool name="config_enterDesktopByDefaultOnFreeformDisplay">true</bool>
+    <!-- Visible desktop windows at one time. The oldest one is minimized when a
+         new one opens. Keeps the memory of visible apps bounded on 8 GB. -->
+    <integer name="config_maxDesktopWindowingActiveTasks">6</integer>
 </resources>
