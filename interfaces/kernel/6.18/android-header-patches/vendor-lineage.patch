@@ -49,7 +49,7 @@ index c70ef5f..c743058 100644
 +				ctx.ModuleErrorf("invalid supplemental UAPI root %q", root)
 +				return
 +			}
-+			paths, err := ctx.GlobWithDeps(filepath.Join(root, "**/*.h"), nil)
++			paths, err := ctx.Glob(pathtools.GlobArgs{Pattern: filepath.Join(root, "**/*.h")})
 +			if err != nil || len(paths) == 0 {
 +				ctx.ModuleErrorf("supplemental UAPI root %q has no headers: %v", root, err)
 +				return

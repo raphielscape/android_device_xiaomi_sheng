@@ -6,7 +6,7 @@ Link a worker with `shared_libs: ["libsheng_histen_direct"]` and include `direct
 
 ## Build
 
-After `lunch custom_sheng-cp2a-userdebug` with a clean, isolated `OUT_DIR`, build `m libsheng_histen_direct`. For the local ABI build use `OUT_DIR=/path/to/empty-out ANDROID_LIB64=/path/to/bionic/lib64 bash build.sh`. Set `ANDROID_BUILD_TOP` and `CRT_ROOT` when using a different checkout or baseline CRT directory. The local harness `replay` consumes whole blocks on stdin. The build uses the tracked assets in `../service/runtime`, exposed as a directory symlink. No host report is a product build input.
+After `lunch custom_sheng-cp4a-userdebug` with a clean, isolated `OUT_DIR`, build `m libsheng_histen_direct`. For the local ABI build use `OUT_DIR=/path/to/empty-out ANDROID_LIB64=/path/to/bionic/lib64 bash build.sh`. Set `ANDROID_BUILD_TOP` and `CRT_ROOT` when using a different checkout or baseline CRT directory. The local harness `replay` consumes whole blocks on stdin. The build uses the tracked assets in `../service/runtime`, exposed as a directory symlink. No host report is a product build input.
 
 `assets.py` serves both build paths. Its `tables` operation checks the fixed scalar identity and the full SHA-256 of eight PRMs, then emits standalone assembly with the original byte counts. Its `core` operation verifies and copies the original ELF. `stock.sha256` is the nine-entry subset of `../stock.sha256` for this backend. `../service/image-paths.txt` maps the originals to their partition paths, and `../service/prepare-runtime.py` reconstructs the stock bundle. Keep the checks enabled when rebuilding. For a different source image, capture and validate a new profile first.
 

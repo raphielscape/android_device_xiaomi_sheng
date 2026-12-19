@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Sync the Android 17 ROM sources and their Qualcomm CAF and SELinux dependencies onto a native Linux filesystem. The recorded PixelOS `seventeen` baseline is pinned in [`patches/rom-manifest.xml`](patches/rom-manifest.xml). Install the ROM's host dependencies plus Python 3.11+, Git LFS, rsync, ccache, make, gcc, flex, bison, bc, cpio, kmod, jq, zstd, libssl-dev, libelf-dev, and zlib1g-dev.
+Sync the Android 17 ROM sources and their Qualcomm CAF and SELinux dependencies onto a native Linux filesystem. The recorded PixelOS `seventeen-qpr2` baseline (Android 17 QPR2, `android-17.0.0_r2`, build `CP4A.261205.010`) is pinned in [`patches/rom-manifest.xml`](patches/rom-manifest.xml). Install the ROM's host dependencies plus Python 3.11+, Git LFS, rsync, ccache, make, gcc, flex, bison, bc, cpio, kmod, jq, zstd, libssl-dev, libelf-dev, and zlib1g-dev.
 
 ## Device, vendor, and kernel trees
 
@@ -61,7 +61,7 @@ The kernel rule builds the Qualcomm techpack and tablet modules itself, as Kbuil
 export OUT_DIR=out-sheng-pixelos
 export USE_CCACHE=1 CCACHE_EXEC=/usr/bin/ccache
 source build/envsetup.sh
-lunch custom_sheng-cp2a-userdebug
+lunch custom_sheng-cp4a-userdebug
 python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_shell.py --rom "$PWD"
 python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_settings.py --rom "$PWD"
 ```
@@ -71,11 +71,11 @@ python3 device/xiaomi/sheng/tools/prepare_sheng_desktop_settings.py --rom "$PWD"
 **WSL wrapper:** `build_hardware.sh` requires the `Ubuntu-22.04` distro on Windows C: and `[wsl2] swap=0` in `.wslconfig`. The wrapper allocates and activates a 32 GiB swap file by default when no approved file exists. `SHENG_BUILD_SWAP_GIB=0` disables allocation, not validation or activation of existing files.
 
 ```sh
-SHENG_LUNCH=custom_sheng-cp2a-userdebug SHENG_BUILD_JOBS=4 \
+SHENG_LUNCH=custom_sheng-cp4a-userdebug SHENG_BUILD_JOBS=4 \
     bash device/xiaomi/sheng/tools/build_hardware.sh --full
 ```
 
-LineageOS uses `lineage_sheng-cp2a-userdebug` with a separate source and output tree. Port any incompatible ROM patches before building. OTA and `boot`, `init_boot`, `vendor_boot`, and `recovery` images land in `$OUT_DIR/target/product/sheng/`.
+LineageOS uses `lineage_sheng-cp4a-userdebug` with a separate source and output tree. Port any incompatible ROM patches before building. OTA and `boot`, `init_boot`, `vendor_boot`, and `recovery` images land in `$OUT_DIR/target/product/sheng/`.
 
 ## VINTF
 

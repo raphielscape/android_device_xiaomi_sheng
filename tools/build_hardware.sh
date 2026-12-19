@@ -15,9 +15,9 @@ fi
 if [[ -n ${SHENG_LUNCH:-} ]]; then
     lunch_choice=$SHENG_LUNCH
 elif [[ -f vendor/custom/config/common_full_tablet_wifionly.mk ]]; then
-    lunch_choice=custom_sheng-cp2a-userdebug
+    lunch_choice=custom_sheng-cp4a-userdebug
 else
-    lunch_choice=lineage_sheng-cp2a-userdebug
+    lunch_choice=lineage_sheng-cp4a-userdebug
 fi
 [[ "$lunch_choice" =~ ^(lineage_sheng|custom_sheng)-[a-z0-9_]+-(user|userdebug|eng)$ ]] || {
     echo 'SHENG_LUNCH must select a sheng product, release and build variant' >&2; exit 1;

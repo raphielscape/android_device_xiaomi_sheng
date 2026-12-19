@@ -4,8 +4,8 @@ Both products share the hardware configuration in `device.mk` and the device ide
 
 | ROM | Product file | Lunch target | Full build |
 | --- | --- | --- | --- |
-| LineageOS | `lineage_sheng.mk` | `lineage_sheng-cp2a-userdebug` | `m bacon` |
-| PixelOS | `custom_sheng.mk` | `custom_sheng-cp2a-userdebug` | `m pixelos` |
+| LineageOS | `lineage_sheng.mk` | `lineage_sheng-cp4a-userdebug` | `m bacon` |
+| PixelOS | `custom_sheng.mk` | `custom_sheng-cp4a-userdebug` | `m pixelos` |
 
 PixelOS uses the tablet configuration in `vendor/custom` and inherits the matching `vendor/lineage` configuration from its manifest. Both ROMs use the same device kernel, board DT, and module inputs. Keep their source trees and output directories separate.
 

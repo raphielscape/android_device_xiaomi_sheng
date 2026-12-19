@@ -1,6 +1,6 @@
 --- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
 +++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
-@@ -4413,8 +4413,7 @@
+@@ -5301,8 +5301,7 @@ class DesktopTasksController(
                  // The tablet switch also governs restored freeform tasks. These bypass
                  // the fullscreen-launch path and may still belong to a remembered desk.
                  android.os.Build.DEVICE == "sheng" && targetDisplayId == DEFAULT_DISPLAY ->
@@ -10,7 +10,7 @@
                  // TODO: b/456091097 - Check if we can remove this by merging TO_FRONT and lock task
                  // transitions.
                  Flags.enablePreventDesktopInLocktaskmodeBugfix() &&
-@@ -4753,8 +4752,7 @@
+@@ -5805,8 +5804,7 @@ class DesktopTasksController(
  
      private fun shouldFreeformTaskLaunchSwitchToFullscreen(task: RunningTaskInfo): Boolean =
          (android.os.Build.DEVICE == "sheng" && task.displayId == DEFAULT_DISPLAY &&
@@ -20,7 +20,7 @@
              !isAnyDeskActive(task.displayId, task.userId)
  
      private fun shouldFullscreenTaskLaunchSwitchToDesktop(
-@@ -4764,8 +4762,7 @@
+@@ -5816,8 +5814,7 @@ class DesktopTasksController(
          // sheng's live switch owns the internal display. Shell must not infer
          // the user's choice from a stale desk or a restored task's window mode.
          if (android.os.Build.DEVICE == "sheng" && task.displayId == DEFAULT_DISPLAY) {
@@ -30,24 +30,12 @@
          }
          if (isDesktopFirstLegacy(task.displayId)) {
              // We're in desktop-first mode.
---- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/common/CaptionVisibilityHelper.kt
-+++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/common/CaptionVisibilityHelper.kt
-@@ -64,8 +64,7 @@
-         if (android.os.Build.DEVICE == "sheng" && display.type == Display.TYPE_INTERNAL &&
-             taskInfo.windowingMode != WINDOWING_MODE_FREEFORM) {
-             val context = displayController.getDisplayContext(taskInfo.displayId) ?: return false
--            if (android.provider.Settings.Global.getInt(
--                    context.contentResolver, "sheng_desktop_enabled", 0) == 0) return false
-+            if (!com.android.wm.shell.desktopmode.desktopfirst.isShengInternalDesktopRequested(context)) return false
-         }
- 
-         if (!ENABLE_PROJECTED_DISPLAY_DESKTOP_MODE.isTrue) {
 --- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktopfirst/DesktopDisplayModeController.kt
 +++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktopfirst/DesktopDisplayModeController.kt
-@@ -238,12 +238,8 @@
-     // Do not directly use this method to check the state of desktop-first mode. Use
-     // [isDisplayDesktopFirst] instead.
-     private fun canDesktopFirstModeBeEnabledOnDefaultDisplay(): Boolean {
+@@ -322,12 +322,8 @@ class DesktopDisplayModeController(
+     private fun canDesktopFirstModeBeEnabledOnDefaultDisplay(
+         displayToExclude: Int? = null
+     ): Boolean {
 -        // Input devices are re-announced on wake. The tablet's explicit choice
 -        // must take priority over automatic keyboard/touchpad and dock policy.
          if (android.os.Build.DEVICE == "sheng") {
@@ -58,7 +46,7 @@
          }
  
          if (FORCE_DESKTOP_FIRST_ON_DEFAULT_DISPLAY) {
-@@ -393,3 +389,9 @@
+@@ -469,3 +465,9 @@ class DesktopDisplayModeController(
          private const val TAG = "DesktopDisplayModeController"
      }
  }
@@ -68,3 +56,15 @@
 +        context.contentResolver, "sheng_desktop_enabled", 0
 +    ) == 1
 +}
+--- a/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/common/CaptionVisibilityHelper.kt
++++ b/frameworks/base/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/common/CaptionVisibilityHelper.kt
+@@ -64,8 +64,7 @@ class CaptionVisibilityHelper(
+         if (android.os.Build.DEVICE == "sheng" && display.type == Display.TYPE_INTERNAL &&
+             taskInfo.windowingMode != WINDOWING_MODE_FREEFORM) {
+             val context = displayController.getDisplayContext(taskInfo.displayId) ?: return false
+-            if (android.provider.Settings.Global.getInt(
+-                    context.contentResolver, "sheng_desktop_enabled", 0) == 0) return false
++            if (!com.android.wm.shell.desktopmode.desktopfirst.isShengInternalDesktopRequested(context)) return false
+         }
+ 
+         if (!ENABLE_PROJECTED_DISPLAY_DESKTOP_MODE.isTrue) {

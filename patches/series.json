@@ -1,12 +1,12 @@
 [
   {
     "project": "bionic",
-    "base_commit": "5d705964bdc742639dd256871119209f1c65d688",
+    "base_commit": "fbb5135a0fbcadb22e23b215cc6d99c1f71309d0",
     "patch": "01-kernel-header-tools.patch"
   },
   {
     "project": "vendor/lineage",
-    "base_commit": "2904d731d438cf6aa12f9ee39670ad0d0907c96a",
+    "base_commit": "56e1f4a867db7d388958fb69d2a0eb41dfba0f4f",
     "patch": "02-kernel-header-generator.patch",
     "upgrade_from": [
       {
@@ -22,21 +22,11 @@
   },
   {
     "project": "frameworks/base",
-    "base_commit": "f376ff5c61fa9d137d8afa304e89c2d715497bf5",
+    "base_commit": "a7e593dce62c1c0698829e4a746e07ba0ddcd133",
     "patch": "03-embedded-launch-transition.patch",
     "stacked_under": [
       "interfaces/display/desktop/home-transition.patch"
     ]
-  },
-  {
-    "project": "packages/apps/Settings",
-    "base_commit": "752694e6e1a32fc744aca9b65f0b4d8ea2a58f01",
-    "patch": "04-charging-optimization.patch"
-  },
-  {
-    "project": "frameworks/base",
-    "base_commit": "f376ff5c61fa9d137d8afa304e89c2d715497bf5",
-    "patch": "05-charging-control-provider.patch"
   },
   {
     "project": "hardware/qcom-caf/sm8550/audio/pal",

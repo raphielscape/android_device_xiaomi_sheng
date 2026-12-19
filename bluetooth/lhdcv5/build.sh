@@ -30,5 +30,5 @@ done
 cd "$root"
 set +u
 source build/envsetup.sh
-lunch custom_sheng-cp2a-userdebug
+lunch custom_sheng-cp4a-userdebug
 if [[ $mode == full ]]; then m; else m com.android.bt ShengDolby vendorimage; fi
