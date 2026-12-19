@@ -2,7 +2,7 @@
   "pal": {
     "upstream": "helluvaOS/vendor_qcom_opensource_arpal-lx",
     "path": "hardware/qcom-caf/sm8550/audio/pal",
-    "revision": "03b397d92355ed1596f2cc5c9018611e0b2b157b",
+    "revision": "ed8f6a293e1f081c46c10650e5cbd7ed25e90cd8",
     "tag": "AUDIO.LA.9.0.r1-09200-lanai.0",
     "patch": "patches/06-audio-pal-sheng.patch",
     "patch_sha256": "35561775bde8014fc2c0b48e4d8da0611003ee55b150955c9aa55de2f3bb2a0b"

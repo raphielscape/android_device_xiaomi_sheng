@@ -30,7 +30,7 @@
   },
   {
     "project": "hardware/qcom-caf/sm8550/audio/pal",
-    "base_commit": "03b397d92355ed1596f2cc5c9018611e0b2b157b",
+    "base_commit": "ed8f6a293e1f081c46c10650e5cbd7ed25e90cd8",
     "patch": "06-audio-pal-sheng.patch"
   },
   {
