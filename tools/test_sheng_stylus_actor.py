@@ -216,7 +216,7 @@ public interface IPenController{int APPLIED=0,DEFERRED=1,BUSY=2,INVALID=3,ERROR=
 'org/lineageos/sheng/stylus/DisplayRateLease.java': '''package org.lineageos.sheng.stylus;
 import android.content.Context;
 public class DisplayRateLease{static android.view.Display display;private boolean held;
- public DisplayRateLease(Context c){}public static void recover(Context c){}public void acquire(float rate){held=true;display.rate=rate;}public void close(){if(held){display.rate=144;held=false;}}}
+ public DisplayRateLease(Context c){}public void acquire(float rate){held=true;display.rate=rate;}public void close(){if(held){display.rate=144;held=false;}}}
 ''',
 'org/lineageos/sheng/stylus/PenInputCutover.java': '''package org.lineageos.sheng.stylus;
 final class PenInputCutover {

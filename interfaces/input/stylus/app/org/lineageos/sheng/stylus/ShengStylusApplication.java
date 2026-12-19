@@ -59,9 +59,6 @@ public final class ShengStylusApplication extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
-        // A process that died while holding the pen's refresh-rate floor left the user's peak
-        // setting raised. Undo that before any session can start.
-        DisplayRateLease.recover(this);
         HandlerThread thread = new HandlerThread("ShengStylusActor");
         thread.start(); actor = new Handler(thread.getLooper());
         displays = getSystemService(DisplayManager.class);
