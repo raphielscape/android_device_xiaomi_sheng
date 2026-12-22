@@ -6,8 +6,8 @@ LOCAL_PATH := device/xiaomi/sheng
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
+# Snapdragon 8 Gen 2
+$(call inherit-product, hardware/qcom-caf/common/kalama/product.mk)
 
 # sheng uses the SM8550 CAF BSP; these legacy AOSP Qualcomm namespaces
 # reference interfaces removed from Android 17 and are not this board's HALs.
@@ -83,8 +83,6 @@ PRODUCT_PACKAGES += \
     libqcomvisualizer \
     libqcomvoiceprocessing \
     libvolumelistener
-
-$(call soong_config_set, android_hardware_audio, run_64bit, true)
 
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/a2dp_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration.xml \
@@ -316,9 +314,9 @@ PRODUCT_PACKAGES += \
 
 # Partitions
 PRODUCT_PACKAGES += \
-    vendor_bt_firmware_mountpoint \
-    vendor_dsp_mountpoint \
-    vendor_firmware_mnt_mountpoint
+    sheng_bt_firmware_mountpoint \
+    sheng_dsp_mountpoint \
+    sheng_firmware_mnt_mountpoint
 
 # Power
 PRODUCT_PACKAGES += \

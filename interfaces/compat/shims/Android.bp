@@ -1,0 +1,168 @@
+//
+// Copyright (C) 2022-2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// Libraries that the stock Xiaomi and Qualcomm binaries need on this release. extract-files.py names
+// the binary that uses each of them; remove a library here when its last user goes.
+
+cc_library {
+    name: "libbase_shim",
+    shared_libs: ["libbase"],
+    srcs: [
+        "libbase/file.cpp",
+        "libbase/logging.cpp",
+        "libbase/strings.cpp",
+    ],
+    vendor: true,
+}
+
+cc_library_shared {
+    name: "libcodec2_shim",
+    shared_libs: [
+        "libcodec2_hidl@1.0",
+        "libcodec2_vndk",
+    ],
+    include_dirs: [
+        "frameworks/av/media/codec2/core/include",
+        "hardware/libhardware/include",
+    ],
+    srcs: [
+        "libcodec2/C2Buffer.cpp",
+        "libcodec2/C2Fence.cpp",
+        "libcodec2/C2PlatformStorePluginLoader.cpp",
+        "libcodec2/WorkBundle.cpp",
+    ],
+    vendor: true,
+}
+
+cc_prebuilt_library_shared {
+    name: "libcrypto-v33",
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["vndk/v33/arm/libcrypto-v33.so"],
+        },
+        android_arm64: {
+            srcs: ["vndk/v33/arm64/libcrypto-v33.so"],
+        },
+    },
+    compile_multilib: "both",
+}
+
+cc_library {
+    name: "libhidlbase_shim",
+    srcs: [
+        "libhidlbase/gBnsConstructorMap.cpp",
+        "libhidlbase/Parcel.cpp",
+    ],
+    shared_libs: ["libhidlbase"],
+    compile_multilib: "both",
+    vendor: true,
+}
+
+cc_library_shared {
+    name: "libprocessgroup_shim",
+    srcs: [
+        "libprocessgroup/processgroup.cpp",
+    ],
+    shared_libs: [
+        "libprocessgroup",
+    ],
+    vendor: true,
+}
+
+cc_prebuilt_library_shared {
+    name: "libprotobuf-cpp-full-21.7",
+    system_ext_specific: true,
+    vendor_available: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "libc++",
+        "liblog",
+        "libz",
+    ],
+    target: {
+        android_arm: {
+            srcs: ["libprotobuf/arm/libprotobuf-cpp-full-21.7.so"],
+        },
+        android_arm64: {
+            srcs: ["libprotobuf/arm64/libprotobuf-cpp-full-21.7.so"],
+        },
+    },
+    compile_multilib: "both",
+}
+
+cc_prebuilt_library_shared {
+    name: "libprotobuf-cpp-full-3.9.1-vendorcompat",
+    stem: "libprotobuf-cpp-full-3.9.1",
+    ignore_max_page_size: true,
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "libc++",
+        "liblog",
+        "libz",
+    ],
+    target: {
+        android_arm64: {
+            srcs: ["libprotobuf/arm64/libprotobuf-cpp-full-3.9.1.so"],
+        },
+        android_arm: {
+            srcs: ["libprotobuf/arm/libprotobuf-cpp-full-3.9.1.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libprotobuf-cpp-lite-3.9.1-vendorcompat",
+    stem: "libprotobuf-cpp-lite-3.9.1",
+    ignore_max_page_size: true,
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "libc++",
+        "liblog",
+    ],
+    target: {
+        android_arm64: {
+            srcs: ["libprotobuf/arm64/libprotobuf-cpp-lite-3.9.1.so"],
+        },
+        android_arm: {
+            srcs: ["libprotobuf/arm/libprotobuf-cpp-lite-3.9.1.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libtinyxml2-v34",
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    shared_libs: [
+        "liblog",
+        "libc++",
+        "libc",
+        "libm",
+        "libdl",
+    ],
+    target: {
+        android_arm: {
+            srcs: ["vndk/v34/arm/libtinyxml2-v34.so"],
+        },
+        android_arm64: {
+            srcs: ["vndk/v34/arm64/libtinyxml2-v34.so"],
+        },
+    },
+    compile_multilib: "both",
+}

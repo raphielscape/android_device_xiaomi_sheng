@@ -14,6 +14,30 @@ soong_namespace {
     ],
 }
 
+// fstab mounts partitions on these directories of the read-only vendor image. Soong has no module
+// for an empty directory, so each one holds a link that the mount hides. PRODUCT_COPY_FILES does not
+// work: Soong takes each vendor path that starts with "firmware" as a firmware file.
+install_symlink {
+    name: "sheng_bt_firmware_mountpoint",
+    vendor: true,
+    installed_location: "bt_firmware/.mountpoint",
+    symlink_target: "/dev/null",
+}
+
+install_symlink {
+    name: "sheng_dsp_mountpoint",
+    vendor: true,
+    installed_location: "dsp/.mountpoint",
+    symlink_target: "/dev/null",
+}
+
+install_symlink {
+    name: "sheng_firmware_mnt_mountpoint",
+    vendor: true,
+    installed_location: "firmware_mnt/.mountpoint",
+    symlink_target: "/dev/null",
+}
+
 install_symlink {
     name: "sheng_firmware_wlanmdsp.otaupdate_symlink",
     vendor: true,
