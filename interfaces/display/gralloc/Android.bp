@@ -43,7 +43,7 @@ cc_binary {
         "-Wno-unused-parameter",
         "-Wno-unused-variable",
     ],
-    // The allocator service of the display repository (patches/07-display-sheng.patch changes it).
+    // The allocator service of the display repository.
     srcs: [
         ":qti_display_allocator_srcs",
         "AllocatorAidl.cpp",

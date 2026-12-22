@@ -88,8 +88,8 @@ cc_binary {
     static_libs: [
         "libaidlcommonsupport",
     ],
-    // The sources of the CAF composer come from the display repository (patches/07-display-sheng.patch
-    // changes them); the AIDL composer classes are in this directory.
+    // The sources of the CAF composer come from the display repository.
+    // The AIDL composer classes are in this directory.
     srcs: [
         ":qti_display_composer_srcs",
         "AidlComposer*.cpp",
