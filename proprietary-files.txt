@@ -607,7 +607,6 @@ odm/lib/com.xiaomi.camhal.submodel.camxfrag.so
 odm/lib/com.xiaomi.camhal.submodel.chifrag.so
 odm/lib/com.xiaomi.drivermqs.so
 odm/lib/com.xiaomi.immunesystem.so
-odm/lib/hw/displayfeature.default.so
 odm/lib/hw/fingerprint.fpc.so
 odm/lib/hw/vendor.xiaomi.hw.touchfeature@1.0-impl.so
 odm/lib/libAF.so
@@ -840,7 +839,6 @@ odm/lib64/hw/camera.qcom.so
 odm/lib64/hw/camera.xiaomi.so
 odm/lib64/hw/com.qti.chi.offline.so
 odm/lib64/hw/com.qti.chi.override.so
-odm/lib64/hw/displayfeature.default.so
 odm/lib64/hw/fingerprint.fpc.so
 odm/lib64/hw/vendor.xiaomi.hw.touchfeature@1.0-impl.so
 odm/lib64/libAF.so
@@ -1036,7 +1034,6 @@ odm/lib64/vendor.xiaomi.hardware.otrpagent@2.0.so
 odm/lib64/vendor.xiaomi.hardware.tidaservice@1.0.so
 odm/lib64/vendor.xiaomi.hardware.tidaservice@1.1.so
 odm/lib64/vendor.xiaomi.hardware.tidaservice@1.2.so
-system/etc/sysconfig/qti_whitelist.xml
 system_ext/app/QCC/QCC.apk
 system_ext/bin/qccsyshal@1.2-service
 system_ext/etc/init/qspa_system.rc
@@ -1557,7 +1554,6 @@ vendor/lib64/libbitmlenginev2.so
 vendor/lib64/libbluetooth_audio_session_aidl_qti.so
 vendor/lib64/libbluetooth_audio_session_qti.so
 vendor/lib64/libbluetooth_audio_session_qti_2_1.so
-vendor/lib64/libbt-hidlclient.so
 vendor/lib64/libbtnv.so
 vendor/lib64/libc++_shared.so
 vendor/lib64/libcacertclient.so

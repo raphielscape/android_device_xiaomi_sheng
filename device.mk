@@ -1,7 +1,7 @@
 LOCAL_PATH := device/xiaomi/sheng
-# Adapted for sheng from the official LineageOS common product.
 #
 # Copyright (C) 2024-2026 The LineageOS Project
+# Copyright (C) 2026 The helluvaOS Project
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -18,6 +18,10 @@ PRODUCT_SOURCE_ROOT_DIRS += \
 
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
+
+# Kernel. The platform does not build it; see device/xiaomi/sheng-kernels.
+SHENG_KERNEL_DIR ?= device/xiaomi/sheng-kernels/6.18
+PRODUCT_COPY_FILES += $(SHENG_KERNEL_DIR)/Image:kernel
 
 # Memory
 # The kernel makes a 16 GiB zram disk. With a ratio of 1, lmkd thinks that
@@ -214,10 +218,8 @@ PRODUCT_PACKAGES += \
     android.hardware.biometrics.fingerprint-service.xiaomi \
     sheng_fingerprint_fpc_default_symlink
 
-# Face unlock uses the PixelOS Sense provider (ro.face.sense_service=true).
-# FaceService then ignores IFace HALs, so ShengFaceUnlock and its sheng-face
-# HAL are not installed here: the HAL ran an idle ART runtime (about 50 MB PSS).
-# lineage_sheng.mk installs them, because LineageOS has no Sense provider.
+# The stock face services are retired. Face unlock is not installed: ShengFaceUnlock still
+# needs a human enrollment and Keyguard test.
 PRODUCT_PACKAGES += \
     sheng-face-retired-fragment \
     sheng-miface-retired-fragment
@@ -225,8 +227,7 @@ PRODUCT_PACKAGES += \
 # Retire the failed hardware enrollment path, including residual OTA payloads.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/interfaces/biometrics/systemface/retired/face-service.rc:$(TARGET_COPY_OUT_ODM)/etc/init/android.hardware.biometrics.face-aidl-service.rc \
-    $(LOCAL_PATH)/interfaces/biometrics/systemface/retired/face-service.rc:$(TARGET_COPY_OUT_ODM)/etc/init/vendor.xiaomi.hardware.miface@1.0-service.rc \
-    $(LOCAL_PATH)/interfaces/biometrics/systemface/native/permissions.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
+    $(LOCAL_PATH)/interfaces/biometrics/systemface/retired/face-service.rc:$(TARGET_COPY_OUT_ODM)/etc/init/vendor.xiaomi.hardware.miface@1.0-service.rc
 
 ifeq ($(TARGET_HAS_UDFPS),true)
 PRODUCT_PACKAGES += \
@@ -257,10 +258,6 @@ PRODUCT_PACKAGES += \
     android.hardware.health-service.sheng \
     android.hardware.health-service.qti_recovery
 
-# IFAA
-PRODUCT_PACKAGES += \
-    IFAAService
-
 # Init
 PRODUCT_PACKAGES += \
     init.qcom.rc \
@@ -289,24 +286,22 @@ PRODUCT_PACKAGES += \
     IPACM_Filter_cfg.xml \
     IPACM_cfg.xml
 
-# Lineage Health
-# The Charging control page appears once a vendor.lineage.health service runs. The
-# sheng service holds the charge limit and the adaptive charging hold in the charger
-# firmware (smart_chg) and toggles input_suspend; the default HAL cannot express the
-# encoded smart_chg node.
-ifneq ($(wildcard hardware/lineage/interfaces/health/aidl/Android.bp),)
-PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.sheng
-endif
-
 # Network
 PRODUCT_PACKAGES += \
     libnetfilter_conntrack \
     libnfnetlink
 
+# Desktop windows. SystemUI stops at the start if desktop mode is on without this feature.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.freeform_window_management.xml
+
 # Large-screen window compatibility (upstream DeviceConfig bootstrap).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/device-config-defaults:$(TARGET_COPY_OUT_SYSTEM)/etc/device-config-defaults
+
+# DeviceConfig reads this file only from the system partition.
+PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+    system/etc/device-config-defaults
 
 # Overlay
 # Keep the upstream SystemUI APK: output transforms were withdrawn by the user.
@@ -319,12 +314,6 @@ PRODUCT_PACKAGES += \
     SettingsResOverlaySheng \
     WifiResOverlaySheng
 
-# The Lineage platform resource package is absent from PixelOS.
-ifneq ($(wildcard lineage-sdk/Android.bp),)
-PRODUCT_PACKAGES += \
-    LineageResOverlaySheng
-endif
-
 # Partitions
 PRODUCT_PACKAGES += \
     vendor_bt_firmware_mountpoint \
@@ -332,13 +321,8 @@ PRODUCT_PACKAGES += \
     vendor_firmware_mnt_mountpoint
 
 # Power
-ifneq ($(wildcard hardware/lineage/interfaces/power-libperfmgr/Android.bp),)
-PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr
-else ifneq ($(wildcard hardware/google/pixel/power-libperfmgr/Android.bp),)
 PRODUCT_PACKAGES += \
     android.hardware.power-service.pixel-libperfmgr
-endif
 
 PRODUCT_PACKAGES += \
     libqti-perfd-client
@@ -417,7 +401,6 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
     hardware/google/pixel/power-libperfmgr \
-    hardware/lineage/interfaces/power-libperfmgr \
     hardware/xiaomi \
     vendor/qcom/opensource/usb/etc
 
@@ -428,11 +411,6 @@ PRODUCT_PACKAGES += \
     android.hardware.thermal-service.sheng
 
 # Touchscreen
-ifneq ($(and $(filter lineage pixelos,$(SHENG_ROM)),$(wildcard hardware/lineage/interfaces/touch/Android.bp)),)
-PRODUCT_PACKAGES += \
-    vendor.lineage.touch-service.sheng
-endif
-
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
 

@@ -242,6 +242,12 @@ ndk::ScopedAStatus Fingerprint::getSensorProps(std::vector<SensorProps>* out) {
 ndk::ScopedAStatus Fingerprint::createSession(int32_t /*sensorId*/, int32_t userId,
                                               const std::shared_ptr<ISessionCallback>& cb,
                                               std::shared_ptr<ISession>* out) {
+    if (mDevice == nullptr) {
+        // The framework reports the sensor as unavailable. A session without a device would crash.
+        ALOGE("No fingerprint device, cannot create a session");
+        return ndk::ScopedAStatus::fromServiceSpecificError(
+                static_cast<int32_t>(Error::HW_UNAVAILABLE));
+    }
     CHECK(mSession == nullptr || mSession->isClosed()) << "Open session already exists!";
 
     mSession = SharedRefBase::make<Session>(mDevice, mUdfpsHandler, userId, cb, mLockoutTracker);

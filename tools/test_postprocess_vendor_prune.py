@@ -104,6 +104,14 @@ PRODUCT_PACKAGES += \\
         self.assertEqual(prune_unlisted_blobs(BP, MK, everything), (BP, MK))
 
 
+class InputOnlyBlobsTest(unittest.TestCase):
+    def test_vendor_makefile_does_not_install_the_inputs(self):
+        blob = 'odm/etc/audio/misound_res_spk.bin'
+        line = f'    vendor/xiaomi/sheng/proprietary/{blob}:$(TARGET_COPY_OUT_ODM)/etc/audio/misound_res_spk.bin'
+        mk = 'PRODUCT_COPY_FILES += \\\n' + line + '\n'
+        self.assertNotIn(blob, prune_unlisted_blobs(BP, mk, LISTED | {blob})[1])
+
+
 class ListedBlobsTest(unittest.TestCase):
     def test_parses_destinations_flags_and_comments(self):
         with tempfile.TemporaryDirectory() as directory:

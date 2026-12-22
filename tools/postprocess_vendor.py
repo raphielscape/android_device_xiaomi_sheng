@@ -127,6 +127,14 @@ def listed_blobs(proprietary_files: Path):
     return listed
 
 
+# configs/audio/harman builds the installed files from these blobs.
+INPUT_ONLY_BLOBS = {
+    'odm/etc/acdbdata/Forte/Forte_acdb_cal.acdb',
+    'odm/etc/audio/misound_res_headphone.bin',
+    'odm/etc/audio/misound_res_spk.bin',
+}
+
+
 def prune_unlisted_blobs(bp_text, mk_text, listed):
     """Remove vendor declarations of blobs that proprietary-files.txt does not list.
 
@@ -164,7 +172,7 @@ def prune_unlisted_blobs(bp_text, mk_text, listed):
     def keep(line):
         copy = re.match(r'^\s+vendor/xiaomi/sheng/proprietary/([^:\s]+):', line)
         if copy:
-            return copy.group(1) in listed
+            return copy.group(1) in listed and copy.group(1) not in INPUT_ONLY_BLOBS
         package = re.match(r'^    (\S+)( \\)?$', line)
         return not (package and package.group(1) in removed)
 

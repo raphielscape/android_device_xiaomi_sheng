@@ -38,14 +38,6 @@ TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := generic
 
 # Audio
-# The custom product installs the calibrated Harman files through device ETC modules.
-ifneq ($(filter custom_sheng aospa_sheng,$(TARGET_PRODUCT)),)
-PRODUCT_COPY_FILES := $(filter-out \
-    %:$(TARGET_COPY_OUT_ODM)/etc/acdbdata/Forte/Forte_acdb_cal.acdb \
-    %:$(TARGET_COPY_OUT_ODM)/etc/audio/misound_res_headphone.bin \
-    %:$(TARGET_COPY_OUT_ODM)/etc/audio/misound_res_spk.bin,$(PRODUCT_COPY_FILES))
-endif
-
 AUDIO_FEATURE_ENABLED_PROXY_DEVICE := true
 AUDIO_FEATURE_ENABLED_DTS_EAGLE := false
 AUDIO_FEATURE_ENABLED_PAL_HIDL := true
@@ -73,8 +65,8 @@ BOARD_USES_QCOM_HARDWARE := true
 BOARD_KERNEL_BASE        := 0x00000000
 BOARD_KERNEL_PAGESIZE    := 4096
 
-# Use the active ROM's build label for kernel crash records.
-SHENG_ROM_BUILD_LABEL := $(or $(CUSTOM_VERSION),$(LINEAGE_VERSION),$(BUILD_ID))
+# Name the build in kernel crash records.
+SHENG_ROM_BUILD_LABEL := $(BUILD_ID)
 BOARD_KERNEL_CMDLINE := \
     mtdoops.fingerprint=$(SHENG_ROM_BUILD_LABEL) \
     swinfo.fingerprint=$(SHENG_ROM_BUILD_LABEL)
@@ -97,24 +89,6 @@ BOARD_MKBOOTIMG_INIT_ARGS += --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_KERNEL_IMAGE_NAME := Image
 
-
-# Kernel (modules)
-TARGET_KERNEL_EXT_MODULE_ROOT := kernel/xiaomi/sm8550-modules
-# Stock BSP selected by module-plan.json; the kernel core stays LineageOS.
-TARGET_KERNEL_EXT_MODULES := ../../../device/xiaomi/sheng/interfaces/kernel/stock-modules
-SYSTEM_KERNEL_MODULES := zsmalloc.ko zram.ko
-BOARD_SYSTEM_KERNEL_MODULES_LOAD := zsmalloc.ko zram.ko
-
-# A/B recovery ramdisk is prepended to vendor_boot. Its module metadata can be
-# overwritten by vendor_boot, so vendor_boot needs both dependency sets. The
-# first-stage set includes qrng_dlkm, which is not in the Recovery set.
-# The normal-boot modules.load remains restricted to the first-stage list.
-BOOT_KERNEL_MODULES := $(sort $(shell cat $(DEVICE_PATH)/configs/modules/modules.list.boot $(DEVICE_PATH)/configs/modules/modules.list.recovery))
-RECOVERY_KERNEL_MODULES := $(strip $(shell cat $(DEVICE_PATH)/configs/modules/modules.list.recovery))
-BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/configs/modules/modules.load.recovery))
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/configs/modules/modules.load.vendor_dlkm))
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/configs/modules/modules.load.first_stage))
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD  := $(strip $(shell cat $(DEVICE_PATH)/configs/modules/modules.load.recovery))
 
 # Partitions
 
@@ -141,10 +115,6 @@ $(foreach p, $(call to-upper, $(BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST)), \
     $(eval TARGET_COPY_OUT_$(p) := $(call to-lower, $(p))))
 
 BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := false
-# PixelOS inherits the Lineage partition sizing policy as well.
-ifneq ($(wildcard vendor/lineage/config/BoardConfigReservedSize.mk),)
-include vendor/lineage/config/BoardConfigReservedSize.mk
-endif
 
 # Platform
 TARGET_BOARD_PLATFORM := kalama
@@ -164,11 +134,7 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # SEPolicy
 include device/qcom/sepolicy_vndr/SEPolicy.mk
-ifneq ($(wildcard device/lineage/sepolicy/libperfmgr/sepolicy.mk),)
-include device/lineage/sepolicy/libperfmgr/sepolicy.mk
-else ifneq ($(wildcard hardware/google/pixel-sepolicy/power/libperfmgr/sepolicy.mk),)
-include hardware/google/pixel-sepolicy/power/libperfmgr/sepolicy.mk
-endif
+include hardware/google/pixel-sepolicy/power-libperfmgr/sepolicy.mk
 
 # System properties
 
@@ -176,7 +142,6 @@ endif
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
-    hardware/xiaomi/vintf/xiaomi_framework_compatibility_matrix.xml \
     $(DEVICE_PATH)/configs/vintf/framework_dolby_matrix.xml \
     $(DEVICE_PATH)/configs/vintf/framework_face_matrix.xml \
     $(DEVICE_PATH)/configs/vintf/framework_keyboard_matrix.xml \
@@ -230,25 +195,11 @@ BOARD_RECOVERYIMAGE_PARTITION_SIZE := 104857600
 BOARD_SUPER_PARTITION_SIZE := 11811160064
 BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 11800674304
 
-# The kernel remains the official LineageOS SM8550 source. The sheng fragment,
-# board DT and device-only modules still require integration and validation.
-TARGET_KERNEL_SOURCE := kernel/xiaomi/sm8550
-TARGET_KERNEL_CONFIG := gki_defconfig vendor/kalama_GKI.config
-TARGET_KERNEL_CONFIG_EXT := $(DEVICE_PATH)/configs/kernel/sheng.config
-# Kernel 5.15's C90 UAPI tests need POSIX timespec declarations from host libc.
-# Keep the header tests enabled and retain the original UAPI layouts.
-TARGET_KERNEL_ADDITIONAL_FLAGS += USERCFLAGS=-D_POSIX_C_SOURCE=200809L
-# Header-only BSP snapshot keeps kernel declarations out of the userspace ABI.
-# The normal headers_install and C90 header tests remain enabled.
-TARGET_KERNEL_ADDITIONAL_FLAGS += ext-mod-dir=../../../device/xiaomi/sheng/interfaces/kernel/uapi
-TARGET_AUTO_COLLECT_KERNEL_MODULE_DEPS := false
 
 
 # Reuse the supplied sheng hardware descriptions for the initial 5.15 port.
 BOARD_USES_QCOM_MERGE_DTBS_SCRIPT := false
 TARGET_NEEDS_DTBOIMAGE := false
-BOARD_PREBUILT_DTBIMAGE_DIR := device/xiaomi/sheng-kernel/dtb
-BOARD_PREBUILT_DTBOIMAGE := device/xiaomi/sheng-kernel/dtbo.img
 BOARD_KERNEL_CMDLINE += video=vfb:640x400,bpp=32,memsize=3072000 disable_dma32=on
 
 ENABLE_VENDOR_RIL_SERVICE := false
@@ -284,4 +235,4 @@ DEVICE_MANIFEST_FILE := \
 
 include vendor/xiaomi/sheng/BoardConfigVendor.mk
 
-include $(DEVICE_PATH)/interfaces/kernel/6.18/BoardConfig.mk
+include $(DEVICE_PATH)/BoardConfig-kernel.mk

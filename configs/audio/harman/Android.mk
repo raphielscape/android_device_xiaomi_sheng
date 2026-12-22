@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 LOCAL_PATH := $(call my-dir)
 
-ifneq ($(filter custom_sheng aospa_sheng,$(TARGET_PRODUCT)),)
 # Reconstruct the calibrated files from the extracted stock sheng ODM inputs.
 include $(CLEAR_VARS)
 LOCAL_MODULE := sheng_harman_speaker_forte
@@ -23,4 +22,3 @@ sheng_speaker_file := audio/misound_res_headphone.bin
 sheng_speaker_parent := 5790b53a623e9bbca874795d5a62e2feada3a25cd22ecdcf4235f7eb64b426aa
 sheng_speaker_child := e64f1d27734461c6448043dc8cf5e17ac05f0d8cbd7f1b1d503218b3e703381b
 include $(LOCAL_PATH)/speaker-file.mk
-endif

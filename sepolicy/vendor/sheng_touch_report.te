@@ -1,6 +1,4 @@
-allow hal_lineage_touch_default vendor_sysfs_touch:file rw_file_perms;
-
-# The stock THP host processor is separate from the Lineage polling-rate HAL.
+# The stock THP host processor.
 type vendor_sheng_touch_report, domain;
 type vendor_sheng_touch_report_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(vendor_sheng_touch_report)
