@@ -1,6 +1,0 @@
-# Power-button and SFPS unlock animations
-
-Rotation 0 is portrait (`2032×3048`, USB-C at the bottom). In that orientation, the power button with the FPC fingerprint sensor is on the top edge, 201 px from the right corner: `(1831, 0)` px. In landscape with USB-C on the right, it is on the left edge near the top.
-
-- **Fingerprint unlock ripple (`AuthRippleController` / `CircleReveal`)**: Configured via RRO without modifying `SystemUI.apk`. `overlay/SystemUIResOverlaySheng/res/values/dimens.xml` sets `physical_fingerprint_sensor_center_screen_location_x=1831px`, `physical_fingerprint_sensor_center_screen_location_y=0px`, and `physical_power_button_center_screen_location_y=0px`; `overlay/FrameworkResOverlaySheng/res/values/config.xml` sets `config_is_powerbutton_fps=true`.
-- **Power-button screen-on/off reveal (`PowerButtonReveal` / `WakefulnessLifecycle`)**: Unmodified upstream `SystemUI` hardcodes the edge of the button in `LightRevealScrim.kt` and `WakefulnessLifecycle.getPowerButtonOrigin()`: the right edge in portrait. An overlay can set only the distance along that edge, so `0px` starts the reveal at the corner next to the button. Do not replace `SystemUI.apk` via `ShengSystemUI` or APK transforms; `interfaces/systemui/src/com/android/systemui/sheng/ShengPowerButtonGeometry.java` stays unbuilt reference code unless adopted upstream in `frameworks/base`.
