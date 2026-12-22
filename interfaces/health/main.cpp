@@ -27,13 +27,17 @@
 #include <string_view>
 #include <vector>
 
+#include "ChargeController.h"
 #include "HealthMath.h"
 
+using aidl::android::hardware::health::BatteryChargingPolicy;
+using aidl::android::hardware::health::BatteryChargingState;
 using aidl::android::hardware::health::BatteryStatus;
 using aidl::android::hardware::health::HalHealthLoop;
 using aidl::android::hardware::health::Health;
 using aidl::android::hardware::health::HealthInfo;
 using sheng::health::BatteryStatusCode;
+using sheng::health::ChargeController;
 
 static_assert(static_cast<int32_t>(BatteryStatus::UNKNOWN) ==
               static_cast<int32_t>(BatteryStatusCode::UNKNOWN));
@@ -212,6 +216,36 @@ class ShengHealth final : public Health {
         return status;
     }
 
+    ndk::ScopedAStatus setChargingPolicy(BatteryChargingPolicy policy) override {
+        ChargeController::Policy wanted;
+        switch (policy) {
+            case BatteryChargingPolicy::DEFAULT:
+            case BatteryChargingPolicy::FORCE_FULL_CHARGE:
+                wanted = ChargeController::Policy::kDefault;
+                break;
+            case BatteryChargingPolicy::LONG_LIFE:
+                wanted = ChargeController::Policy::kLongLife;
+                break;
+            default:
+                // ADAPTIVE needs a prediction of the unplug time, which the firmware does not have.
+                return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+        }
+        if (!charge_.setPolicy(wanted)) {
+            return ndk::ScopedAStatus::fromStatus(STATUS_INVALID_OPERATION);
+        }
+        return ndk::ScopedAStatus::ok();
+    }
+
+    ndk::ScopedAStatus getChargingPolicy(BatteryChargingPolicy* out) override {
+        *out = charge_.policy() == ChargeController::Policy::kLongLife
+                       ? BatteryChargingPolicy::LONG_LIFE
+                       : BatteryChargingPolicy::DEFAULT;
+        return ndk::ScopedAStatus::ok();
+    }
+
+    // Not for charger mode: /data is not mounted there, and the firmware keeps the hold.
+    void startChargeController() { charge_.start(); }
+
   protected:
     void UpdateHealthInfo(HealthInfo* health_info) override {
         if (health_info == nullptr) {
@@ -244,6 +278,13 @@ class ShengHealth final : public Health {
 
         health_info->batteryChargeCounterUah = sheng::health::normalizeChargeCounterUah(
             health_info->batteryChargeCounterUah, effectiveFull, health_info->batteryLevel);
+
+        // The framework reads these two fields, not getChargingPolicy(), to show the hold.
+        const bool longLife = charge_.policy() == ChargeController::Policy::kLongLife;
+        health_info->chargingPolicy =
+            longLife ? BatteryChargingPolicy::LONG_LIFE : BatteryChargingPolicy::DEFAULT;
+        health_info->chargingState = longLife && connected ? BatteryChargingState::LONG_LIFE
+                                                           : BatteryChargingState::NORMAL;
     }
 
   private:
@@ -252,6 +293,7 @@ class ShengHealth final : public Health {
     std::atomic<int32_t> lastNormalizedStatus_{static_cast<int32_t>(BatteryStatus::UNKNOWN)};
     // Touched only on the health loop thread: binder calls are polled by that loop.
     std::vector<std::string> chargerOnlinePaths_;
+    ChargeController charge_;
 };
 
 void waitForBatteryCapacity(struct healthd_config* hc) {
@@ -304,6 +346,7 @@ int main(int argc, char** argv) {
         KLOG_INFO(LOG_TAG, "Starting charger mode without UI.");
     } else {
         KLOG_INFO(LOG_TAG, "Starting health HAL.");
+        binder->startChargeController();
     }
 
     auto hal_health_loop = std::make_shared<HalHealthLoop>(binder, binder);

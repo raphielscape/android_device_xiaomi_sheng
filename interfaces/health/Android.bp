@@ -10,7 +10,10 @@ cc_binary {
     relative_install_path: "hw",
     vendor: true,
     defaults: ["libhealth_aidl_impl_user"],
-    static_libs: ["libhealth_aidl_impl"],
+    static_libs: [
+        "libhealth_aidl_impl",
+        "libsheng_charge_controller",
+    ],
     srcs: ["main.cpp"],
     include_dirs: [
         "system/core/healthd",

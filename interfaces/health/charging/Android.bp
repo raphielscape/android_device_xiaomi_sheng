@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_static {
+    name: "libsheng_charge_controller",
+    vendor: true,
+    srcs: ["ChargeController.cpp"],
+    export_include_dirs: ["."],
+    shared_libs: ["libbase"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_test_host {
+    name: "sheng_charge_policy_test",
+    srcs: ["ChargePolicyTest.cpp"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_test_host {
+    name: "sheng_smart_charge_test",
+    srcs: ["SmartChargeTest.cpp"],
+    cflags: ["-Wall", "-Werror"],
+}
+
+cc_test_host {
+    name: "sheng_battery_health_test",
+    srcs: ["BatteryHealthTest.cpp"],
+    cflags: ["-Wall", "-Werror"],
+}
