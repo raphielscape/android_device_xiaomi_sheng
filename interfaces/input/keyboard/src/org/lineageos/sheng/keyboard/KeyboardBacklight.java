@@ -14,6 +14,12 @@ final class KeyboardBacklight {
         return tabletMode == 0 && angleBlocked ? 1 : tabletMode;
     }
 
+    /** The level for the settings page, or -1. The effective level is old after a disconnection. */
+    static int reportedLevel(boolean automatic, boolean connected, int manual, int effective) {
+        int level = !automatic ? manual : connected ? effective : -1;
+        return level < 0 || level > 100 ? -1 : level;
+    }
+
     void update(Boolean connected, int percent, int tabletMode) {
         target = !Boolean.TRUE.equals(connected) || percent < 0 || percent > 100
                 || (tabletMode != 0 && tabletMode != 1) ? -1 : tabletMode == 1 ? 0 : percent;

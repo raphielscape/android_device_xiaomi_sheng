@@ -52,6 +52,7 @@ public final class PresenceApplication extends Application
     private SharedPreferences journal;
     private InputAccess input;
     private KeyboardController controller;
+    final KeyboardStatus status = new KeyboardStatus();
     private Set<String> owned = new HashSet<>();
     private int bootCount = -1;
     private Boolean applied;
@@ -69,11 +70,10 @@ public final class PresenceApplication extends Application
         HandlerThread worker = new HandlerThread("sheng-keyboard-presence");
         worker.start();
         handler = new Handler(worker.getLooper());
-        controller = new KeyboardController(this, handler, this::reconcile);
+        controller = new KeyboardController(this, handler, status, this::reconcile);
         fold = controller.hinge.fold;
         fold.awaitingOpen = journal.contains("imeBeforeFold");
         screenOn = power.isInteractive();
-        KeyboardPointerReceiver.register(this, handler);
         IntentFilter screenFilter = new IntentFilter();
         screenFilter.addAction(Intent.ACTION_SCREEN_ON);
         screenFilter.addAction(Intent.ACTION_SCREEN_OFF);
@@ -284,6 +284,7 @@ public final class PresenceApplication extends Application
         }
         try { syncIme(); }
         catch (RuntimeException error) { Log.w(TAG, "IME preference pending", error); }
+        status.connection(state);
         controller.update(state, !blocked && tabletMode == 0 && Settings.System.getInt(
                 getContentResolver(), "touchpad_enabled", 1) != 0,
                 Settings.Secure.getInt(getContentResolver(), KeyboardBacklight.SETTING, -1),

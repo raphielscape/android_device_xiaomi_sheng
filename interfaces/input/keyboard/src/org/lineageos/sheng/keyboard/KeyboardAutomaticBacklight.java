@@ -12,7 +12,7 @@ import android.provider.Settings;
 /** Read-only ambient sensing; never writes sensor or persist calibration data. */
 final class KeyboardAutomaticBacklight implements SensorEventListener {
     static final String AUTO = "sheng_keyboard_backlight_auto";
-    private static final String EFFECTIVE = "sheng_keyboard_backlight_effective_percent";
+    static final String EFFECTIVE = "sheng_keyboard_backlight_effective_percent";
     private final Context context;
     private final Handler worker;
     private final SensorManager sensors;

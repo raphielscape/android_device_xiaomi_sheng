@@ -19,6 +19,7 @@ final class KeyboardController implements KeyboardHal.Listener {
     private final MiDevAuthClient auth;
     final KeyboardHinge hinge;
     private final Runnable changed;
+    private final KeyboardStatus status;
     private final Runnable retry = this::retryLink;
     private boolean interactive;
 
@@ -66,8 +67,10 @@ final class KeyboardController implements KeyboardHal.Listener {
         if (next != 0) worker.postAtTime(refreshLight, next);
     }
     private final KeyboardBacklightWake backlightWake = new KeyboardBacklightWake();
-    KeyboardController(Context context, Handler handler, Runnable changed) {
+    KeyboardController(Context context, Handler handler, KeyboardStatus status,
+            Runnable changed) {
         worker = handler;
+        this.status = status;
         this.changed = changed;
         hinge = new KeyboardHinge(context, worker, changed);
         automaticBacklight = new KeyboardAutomaticBacklight(context, worker, changed);
@@ -195,6 +198,8 @@ final class KeyboardController implements KeyboardHal.Listener {
             int nextType = KeyboardProtocol.keyboardType(reply);
             if (nextType != keyboardType) backlight.invalidate();
             keyboardType = nextType;
+            status.identified(KeyboardProtocol.hasBacklight(nextType),
+                    KeyboardProtocol.keyboardVersion(reply));
             featuresDirty = true;
         }
         if (fromKeyboard && reply[1] == 0x31 && reply[5] == 1) {

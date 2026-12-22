@@ -2,6 +2,7 @@
 package org.lineageos.sheng.keyboard;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 /** Wire contract shared by sheng's original keyboard HAL and accessory MCU. */
 final class KeyboardProtocol {
@@ -59,6 +60,13 @@ final class KeyboardProtocol {
         if (!validReply(reply) || reply[1] != 0x30 || reply[2] != KEYBOARD
                 || reply[4] != VERSION || (reply[5] & 0xff) < 8) return -1;
         return reply[13] & 0xff;
+    }
+
+    /** The firmware version of the keyboard as stock shows it, or null. */
+    static String keyboardVersion(byte[] reply) {
+        if (!validReply(reply) || reply[1] != 0x30 || reply[2] != KEYBOARD
+                || reply[4] != VERSION || (reply[5] & 0xff) < 2) return null;
+        return String.format(Locale.ROOT, "%02x%02x", reply[7], reply[6]);
     }
 
     static boolean hasTouchpad(int type) { return type == 16 || type == 32 || type == 33; }

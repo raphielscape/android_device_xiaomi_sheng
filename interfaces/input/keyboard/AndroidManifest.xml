@@ -6,19 +6,17 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <queries>
         <package android:name="com.xiaomi.devauth" />
-        <package android:name="org.lineageos.sheng.pen" />
     </queries>
     <application android:name=".PresenceApplication"
         android:label="Keyboard connection service"
         android:persistent="true" android:directBootAware="true"
         android:allowBackup="false">
-        <activity android:name=".KeyboardBacklightActivity"
-            android:label="@string/sheng_keyboard_backlight_title" android:theme="@style/ShengKeyboardSettings"
-            android:exported="true">
+        <service android:name=".KeyboardSettingsService"
+            android:exported="true"
+            android:permission="com.helluva.accessory.permission.CONTROL_ACCESSORY">
             <intent-filter>
-                <action android:name="org.lineageos.settings.device.ADVANCED_KEYBOARD_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="com.helluva.accessory.KEYBOARD" />
             </intent-filter>
-        </activity>
+        </service>
     </application>
 </manifest>

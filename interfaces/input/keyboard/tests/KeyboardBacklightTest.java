@@ -48,6 +48,11 @@ public final class KeyboardBacklightTest {
         control.screenOff(send);
         control.apply(true, send); // Restore the unchanged manual setting.
         check(sent, List.of(0, 0, 60));
+        check(List.of(KeyboardBacklight.reportedLevel(false, false, 40, 75),
+                KeyboardBacklight.reportedLevel(true, true, 40, 75),
+                KeyboardBacklight.reportedLevel(true, false, 40, 75), // Old value.
+                KeyboardBacklight.reportedLevel(false, true, -1, 75),
+                KeyboardBacklight.reportedLevel(false, true, 101, 75)), List.of(40, 75, -1, -1, -1));
         System.out.println("PASS keyboard backlight submission lifecycle");
     }
 

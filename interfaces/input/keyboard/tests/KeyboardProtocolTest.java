@@ -69,6 +69,8 @@ public final class KeyboardProtocolTest {
         for (int type = -1; type <= 255; ++type) {
             check(KeyboardProtocol.hasBacklight(type) == (type == 16 || type == 32 || type == 33));
         }
+        check("0141".equals(KeyboardProtocol.keyboardVersion(info)));
+        check(KeyboardProtocol.keyboardVersion(response) == null);
         info[5] = 5;
         info[11] = KeyboardProtocol.sum(info,0,11);
         check(KeyboardProtocol.keyboardType(info) == -1);
