@@ -1,12 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-cc_library_static {
-    name: "librecovery_ui_sheng",
-    recovery_available: true,
-    defaults: ["recovery_defaults"],
-    srcs: ["ShengRecoveryUI.cpp"],
-    shared_libs: ["librecovery_ui"],
-}
-
 // The stock NVT processor is required to turn this board's touch frames into
 // input events. Its unchanged ELF comes from the standard blob extraction.
 cc_prebuilt_binary {

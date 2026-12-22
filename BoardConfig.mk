@@ -111,7 +111,6 @@ BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 # A device with two slots does not make recovery from boot.
 BOARD_USES_FULL_RECOVERY_IMAGE := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
-TARGET_RECOVERY_UI_LIB := librecovery_ui_sheng
 # Test the available Qualcomm atomic backend for sheng's dual-DSI DSC panel.
 # The legacy backend renders a valid framebuffer but the panel scanout fails.
 $(call soong_config_set_bool,recovery,target_recovery_uses_qti_drm,true)
