@@ -27,6 +27,10 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 SHENG_KERNEL_DIR ?= device/xiaomi/sheng-kernels/6.18
 PRODUCT_COPY_FILES += $(SHENG_KERNEL_DIR)/Image:kernel
 
+# Privileged apps get only the permissions of their allowlist. A missing entry stops the start of
+# Android, so run vendor/helluva/tools/check_build.py before an installation.
+PRODUCT_VENDOR_PROPERTIES += ro.control_privapp_permissions=enforce
+
 # Memory
 # The kernel makes a 16 GiB zram disk. With a ratio of 1, lmkd thinks that
 # swap is low when free plus inactive file memory is below 1.6 GiB, and then
