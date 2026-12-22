@@ -16,3 +16,7 @@ allow recovery vendor_sysfs_touch:file w_file_perms;
 allow recovery vendor_proc_sheng_touch:file rw_file_perms;
 allow recovery self:global_capability_class_set sys_nice;
 ')
+
+# fstab.qcom mounts /odm/etc/camera over /vendor/etc/camera. The camera nodes
+# load models and settings from both paths, and the vendor directory is empty.
+allow init vendor_configs_file:dir mounton;

@@ -1,0 +1,3 @@
+# kdevtmpfs makes and removes nodes in the kernel's own devtmpfs. Nothing mounts
+# that instance: /dev is a tmpfs, and ueventd makes the nodes there.
+dontaudit kernel device:dir write;

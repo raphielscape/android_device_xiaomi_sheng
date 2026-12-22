@@ -1,0 +1,4 @@
+# At idle maintenance vold opens each writable fstab mount point to trim it.
+# The common policy keeps core domains out of qmcs (neverallow), and this small
+# vfat partition does not need a trim.
+dontaudit vold vendor_qmcs_file:dir read;

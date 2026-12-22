@@ -1,0 +1,7 @@
+# libats, the server for the audio tuning tool, looks for codec registers in
+# debugfs. Normal playback and recording do not use it.
+dontaudit hal_audio_default debugfs:dir read;
+
+# libbinder reads sys.boot_completed to choose its retry interval while it waits
+# for a service. Without the property it uses the short interval (100 ms).
+dontaudit hal_audio_default boot_status_prop:file read;

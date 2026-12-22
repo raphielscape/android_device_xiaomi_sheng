@@ -30,3 +30,9 @@ allow hal_power_default vendor_sysfs_kgsl:dir r_dir_perms;
 allow hal_power_default vendor_sysfs_kgsl:file rw_file_perms;
 allow hal_power_default vendor_sysfs_devfreq:dir r_dir_perms;
 allow hal_power_default vendor_sysfs_devfreq:file rw_file_perms;
+# GPUMinFreq goes through the link /sys/class/kgsl/kgsl-3d0/devfreq.
+allow hal_power_default vendor_sysfs_kgsl:lnk_file read;
+
+# The Pixel HAL connects to the composer's pps socket to switch FOSS in battery
+# saver. This device has no FOSS configuration. The HAL continues without it.
+dontaudit hal_power_default vendor_pps_socket:sock_file write;
