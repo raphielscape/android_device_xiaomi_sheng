@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # One conditional bind, not a USB reset/retry loop. Common Recovery still owns
 # gadget construction, FunctionFS and configuration changes.
+# The init trigger checks sys.usb.ffs.ready; SELinux keeps it from this script.
+# If FunctionFS stopped since then, the kernel refuses the bind.
 exec >> /dev/sheng-recovery-usb.log 2>&1
 [ "$(getprop ro.product.device)" = sheng ] || exit 1
 [ "$(getprop vendor.sheng.recovery.usb_role_ready)" = 1 ] || exit 1
 [ "$(getprop sys.usb.configfs)" = 1 ] || exit 1
-[ "$(getprop sys.usb.ffs.ready)" = 1 ] || exit 1
 controller=$(getprop sys.usb.controller)
 [ "$controller" = a600000.dwc3 ] || exit 1
 [ -r "/sys/class/udc/$controller/state" ] || exit 1
@@ -27,7 +28,6 @@ fi
 target=$(readlink -f "$gadget/configs/b.1/f1") || exit 1
 [ "$target" = "$gadget/functions/$function" ] || exit 1
 [ "$(getprop sys.usb.config)" = "$config" ] || exit 1
-[ "$(getprop sys.usb.ffs.ready)" = 1 ] || exit 1
 if echo "$controller" > "$gadget/UDC"; then
     echo "Deferred $config gadget bound to $controller after UDC publication"
 else

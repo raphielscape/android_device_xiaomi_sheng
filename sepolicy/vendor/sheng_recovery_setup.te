@@ -1,0 +1,64 @@
+# The start scripts of our recovery: USB role and gadget, ADSP, touch, oops
+# logger. The recovery program itself keeps the AOSP rules.
+recovery_only(`
+type sheng_recovery_setup, domain;
+type sheng_recovery_log_file, file_type;
+
+# Files in the recovery ramdisk have the label rootfs, also sh and toybox.
+domain_trans(init, rootfs, sheng_recovery_setup)
+allow sheng_recovery_setup rootfs:file { r_file_perms execute_no_trans };
+# toybox opens its own directory at the start.
+allow sheng_recovery_setup rootfs:dir r_dir_perms;
+
+# On a debug build, a missing rule must not stop the repair of a device.
+userdebug_or_eng(`permissive sheng_recovery_setup;')
+
+# Logs: /dev/sheng-recovery-*.log and /tmp/sheng-touch-runtime.log
+type_transition sheng_recovery_setup { device tmpfs }:file sheng_recovery_log_file;
+allow sheng_recovery_setup { device tmpfs }:dir { search write add_name };
+allow sheng_recovery_setup sheng_recovery_log_file:file create_file_perms;
+
+# Common reads. Links in /sys/class and /sys/bus lead to the device nodes.
+allow sheng_recovery_setup { proc_cmdline proc_modules proc_uptime }:file r_file_perms;
+allow sheng_recovery_setup sysfs:lnk_file r_file_perms;
+
+# usb-readiness.sh: read the CC state, set the peripheral role, wait for the UDC.
+allow sheng_recovery_setup vendor_sysfs_battery_supply:dir search;
+allow sheng_recovery_setup vendor_sysfs_battery_supply:file r_file_perms;
+allow sheng_recovery_setup vendor_sysfs_usb_device:file w_file_perms;
+r_dir_file(sheng_recovery_setup, sysfs_udc)
+get_prop(sheng_recovery_setup, bootloader_prop)
+set_prop(sheng_recovery_setup, vendor_sheng_recovery_usb_ready_prop)
+
+# usb-bind.sh: bind the gadget that init made.
+get_prop(sheng_recovery_setup, usb_control_prop)
+allow sheng_recovery_setup configfs:dir search;
+allow sheng_recovery_setup configfs:lnk_file r_file_perms;
+allow sheng_recovery_setup configfs:file rw_file_perms;
+
+# hardware.sh: start the ADSP from the firmware that init mounted.
+allow sheng_recovery_setup vendor_sysfs_sheng_firmware_path:file r_file_perms;
+r_dir_file(sheng_recovery_setup, firmware_file)
+r_dir_file(sheng_recovery_setup, vendor_sysfs_ssr)
+allow sheng_recovery_setup vendor_sysfs_sheng_recovery_adsp:dir search;
+allow sheng_recovery_setup vendor_sysfs_sheng_recovery_adsp:file rw_file_perms;
+
+# late-modules.sh: compare the device with the oops partition, load block2mtd.
+allow sheng_recovery_setup block_device:dir search;
+allow sheng_recovery_setup block_device:blk_file getattr;
+allow sheng_recovery_setup self:capability sys_module;
+allow sheng_recovery_setup rootfs:system module_load;
+
+# touch.sh: the same touch processor as vendor_sheng_touch_report.
+allow sheng_recovery_setup self:capability sys_nice;
+allow sheng_recovery_setup self:unix_stream_socket create_stream_socket_perms;
+allow sheng_recovery_setup self:unix_dgram_socket create_socket_perms;
+allow sheng_recovery_setup input_device:dir r_dir_perms;
+allow sheng_recovery_setup input_device:chr_file rw_file_perms;
+allow sheng_recovery_setup touchfeature_device:chr_file rw_file_perms;
+allowxperm sheng_recovery_setup touchfeature_device:chr_file ioctl { 0x5400-0x54ff };
+r_dir_file(sheng_recovery_setup, vendor_sysfs_touch)
+allow sheng_recovery_setup vendor_sysfs_touch:file w_file_perms;
+allow sheng_recovery_setup vendor_proc_sheng_touch_version:file w_file_perms;
+set_prop(sheng_recovery_setup, vendor_touch_hostprocess_prop)
+')

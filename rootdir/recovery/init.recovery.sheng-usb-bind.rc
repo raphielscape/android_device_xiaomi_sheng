@@ -15,5 +15,6 @@ service sheng-recovery-usb-bind /system/bin/sh /system/bin/sheng-recovery-usb-bi
     disabled
     oneshot
     user root
-    group root system
-    seclabel u:r:recovery:s0
+    # init gives the gadget directories to the group shell, mode 0770.
+    group root system shell
+    seclabel u:r:sheng_recovery_setup:s0

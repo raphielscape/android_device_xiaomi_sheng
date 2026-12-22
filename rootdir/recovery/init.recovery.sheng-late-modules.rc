@@ -8,4 +8,4 @@ service sheng-recovery-late-modules /system/bin/sh /system/bin/sheng-recovery-la
     group root system
     disabled
     oneshot
-    seclabel u:r:recovery:s0
+    seclabel u:r:sheng_recovery_setup:s0

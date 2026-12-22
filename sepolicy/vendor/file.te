@@ -18,4 +18,5 @@ type vendor_sysfs_sheng_hid, fs_type, sysfs_type;
 type vendor_sysfs_sheng_boot_complete, fs_type, sysfs_type;
 recovery_only(`
 type vendor_sysfs_sheng_firmware_path, fs_type, sysfs_type;
+type vendor_sysfs_sheng_recovery_adsp, fs_type, sysfs_type;
 ')

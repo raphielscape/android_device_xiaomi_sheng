@@ -26,9 +26,6 @@
 #
 
 on early-init
-    # Default to the same ADB mode as Recovery's "Enable ADB" action.
-    # This property is read only by the Recovery build of adbd.
-    setprop ro.adb.secure.recovery 0
     write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
     # Match the accepted sheng standalone Recovery firmware path. Retry the
     # mount in fs after coldboot if the modem partition is not available yet.
@@ -41,6 +38,8 @@ on init
     write /sys/class/backlight/panel0-backlight/brightness 200
     setprop sys.usb.configfs 1
     symlink /dev/sheng-recovery-hardware.log /tmp/sheng-recovery-hardware.log
+    # The kernel log of the boot before this one, for a system that does not start.
+    mount pstore pstore /sys/fs/pstore nodev noexec nosuid
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
@@ -51,7 +50,7 @@ service sheng-recovery-usb /system/bin/sh /system/bin/sheng-recovery-usb-readine
     group root system
     disabled
     oneshot
-    seclabel u:r:recovery:s0
+    seclabel u:r:sheng_recovery_setup:s0
 
 on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
@@ -69,7 +68,7 @@ service sheng-recovery-hardware /system/bin/sh /system/bin/sheng-recovery-hardwa
     group root system
     disabled
     oneshot
-    seclabel u:r:recovery:s0
+    seclabel u:r:sheng_recovery_setup:s0
 
 on property:init.svc.fastbootd=running
     umount /firmware

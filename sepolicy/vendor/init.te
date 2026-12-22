@@ -4,17 +4,15 @@ recovery_only(`
 # Firmware is mounted at /firmware/image before the recovery ADSP starter.
 # The generic sysfs label is intentionally unwritable by init.
 allow init vendor_sysfs_sheng_firmware_path:file { open write };
-allow recovery vendor_sysfs_sheng_firmware_path:file r_file_perms;
+# The kernel reads the ADSP firmware from that path itself. For the touch
+# firmware in the ramdisk, init turns on the fallback through ueventd.
+allow kernel firmware_file:system firmware_load;
+allow init proc_firmware_config:file w_file_perms;
+# fastbootd must be able to write the modem partition.
+allow init firmware_file:filesystem unmount;
 allow init init:capability { sys_module };
 allow init proc:file w_file_perms;
 allow init rootfs:system { module_load };
-allow recovery touchfeature_device:chr_file { rw_file_perms map };
-allowxperm recovery touchfeature_device:chr_file ioctl { 0x5400-0x54ff };
-allow recovery input_device:chr_file rw_file_perms;
-r_dir_file(recovery, vendor_sysfs_touch)
-allow recovery vendor_sysfs_touch:file w_file_perms;
-allow recovery vendor_proc_sheng_touch:file rw_file_perms;
-allow recovery self:global_capability_class_set sys_nice;
 ')
 
 # fstab.qcom mounts /odm/etc/camera over /vendor/etc/camera. The camera nodes

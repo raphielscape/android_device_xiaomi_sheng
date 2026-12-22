@@ -10,4 +10,4 @@ service sheng-recovery-touch /system/bin/sh /system/bin/sheng-recovery-touch
     user root
     group root system input uhid
     disabled
-    seclabel u:r:recovery:s0
+    seclabel u:r:sheng_recovery_setup:s0
