@@ -40,6 +40,8 @@ allow sheng_devauth_app { sheng_midevauth_hwservice sheng_mtd_hwservice }:hwserv
 
 # The original libraries perform real TEE operations through QSEECom.
 allow { sheng_midevauth sheng_mtdservice } tee_device:chr_file rw_file_perms;
+# The crypto engine of Qualcomm, as in the stock policy.
+allow sheng_mtdservice vendor_qce_device:chr_file rw_file_perms;
 allow { sheng_midevauth sheng_mtdservice } ion_device:chr_file rw_file_perms;
 allow { sheng_midevauth sheng_mtdservice } { vendor_dmabuf_qseecom_heap_device vendor_dmabuf_qseecom_ta_heap_device }:chr_file r_file_perms;
 r_dir_file(sheng_midevauth, firmware_file)
