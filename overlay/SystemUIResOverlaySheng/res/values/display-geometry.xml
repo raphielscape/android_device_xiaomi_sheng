@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stock sheng SystemUI dimensions and the matching upstream layout mapping.
-     Sources and qualifier precedence are recorded in docs/OVERLAY_GEOMETRY.md. -->
+<!-- Stock sheng SystemUI dimensions and the matching upstream layout mapping. -->
 <resources>
     <dimen name="rounded_corner_content_padding">45px</dimen>
     <dimen name="status_bar_padding_top">12px</dimen>

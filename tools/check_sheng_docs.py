@@ -18,7 +18,6 @@ SCRIPT_EXT = (".py", ".sh", ".ps1")
 CODE = re.compile(r"`[^`]*`")
 # Paths of other repositories that share a top-level name with this tree.
 EXTERNAL = {
-    "docs/BUILD.zh-CN.md",  # kernel repository
     "tools/extract-utils",  # ROM tree
 }
 

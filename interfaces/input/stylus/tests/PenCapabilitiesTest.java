@@ -44,7 +44,7 @@ public final class PenCapabilitiesTest {
             refused(() -> PenCapabilities.setting(PenModel.FOCUS, gesture), "Focus: fixed or missing");
         refused(() -> PenCapabilities.setting(null, PenGesture.SQUEEZE), "no pen");
         check(PenCapabilities.setting(PenModel.PRO, PenGesture.SQUEEZE) == Gesture.SQUEEZE, "squeeze");
-        // PEN_CONTROLS.md: button 1 takes a screenshot, button 2 opens the menu.
+        // Default: button 1 takes a screenshot, button 2 opens the menu.
         check(PenCapabilities.setting(PenModel.FOCUS, PenGesture.BUTTON_1).fallback
                 == Action.SCREENSHOT, "button 1");
         check(PenCapabilities.setting(PenModel.FOCUS, PenGesture.BUTTON_2).fallback

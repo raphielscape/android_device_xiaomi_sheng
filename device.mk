@@ -527,7 +527,7 @@ PRODUCT_COPY_FILES += \
     vendor/xiaomi/sheng/proprietary/odm/etc/acdbdata/Forte/Forte_workspaceFileXml.qwsp:$(TARGET_COPY_OUT_VENDOR)/etc/acdbdata/kalama_mtp/Forte_workspaceFileXml.qwsp
 
 # Device-specific HALs, input, audio and overlays are populated from the
-# read-only stock extraction during bring-up; see docs/BRINGUP.md.
+# read-only stock extraction.
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/idc/NVTCapacitivePenM80p.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/NVTCapacitivePenM80p.idc \

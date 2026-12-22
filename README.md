@@ -1,6 +1,6 @@
 # Xiaomi Pad 6S Pro 12.4 (`sheng`) device tree
 
-Android 17 device tree with PixelOS and LineageOS product targets. See the [build guide](BUILD.md) and [Focus Pen integration](docs/FOCUS_PEN_INTEGRATION.md).
+Android 17 device tree for helluvaOS, on AOSP. See the [build guide](BUILD.md).
 
 ## [Hardware specifications](https://www.mi.com/global/product/xiaomi-pad-6s-pro-124/specs/)
 
@@ -25,4 +25,4 @@ Android 17 device tree with PixelOS and LineageOS product targets. See the [buil
 
 - This tree: `device/xiaomi/sheng`
 - Proprietary files: `vendor/xiaomi/sheng`
-- ACK 6.18.39 Android 17 kernel: `kernel/xiaomi/sheng-build`; `kernel/xiaomi/sheng` links to its `sources/k618/ws/common` directory.
+- Prebuilt ACK 6.18.39 Android 17 kernel: `device/xiaomi/sheng-kernels/6.18`

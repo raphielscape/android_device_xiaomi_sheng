@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the framework settings that desktop mode needs (docs/DESKTOP_MODE.md).
+"""Check the framework settings that desktop mode needs.
 
 AOSP rule (source.android.com/docs/core/display/multi-window): `config_isDesktopModeSupported` is the
 master switch, and `config_canInternalDisplayHostDesktops` lets the built-in display host desktops.
