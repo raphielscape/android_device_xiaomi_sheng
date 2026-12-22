@@ -14,6 +14,28 @@ soong_namespace {
     ],
 }
 
+// The HALs of the vendor image that AOSP does not know. The matrix goes to system_ext, because the
+// generic system image must not carry files of one device.
+vintf_compatibility_matrix {
+    name: "sheng_framework_matrix.xml",
+    stem: "compatibility_matrix.sheng.xml",
+    system_ext_specific: true,
+    srcs: [
+        "configs/vintf/framework_dolby_matrix.xml",
+        "configs/vintf/framework_face_matrix.xml",
+        "configs/vintf/framework_keyboard_matrix.xml",
+        "configs/vintf/framework_stylus_matrix.xml",
+        "configs/vintf/framework_xiaomi_matrix.xml",
+    ],
+}
+
+// The QCC service runs from system_ext, so its manifest is there too.
+vintf_fragment {
+    name: "sheng_framework_manifest.xml",
+    src: "configs/vintf/framework_manifest.xml",
+    system_ext_specific: true,
+}
+
 // fstab mounts partitions on these directories of the read-only vendor image. Soong has no module
 // for an empty directory, so each one holds a link that the mount hides. PRODUCT_COPY_FILES does not
 // work: Soong takes each vendor path that starts with "firmware" as a firmware file.

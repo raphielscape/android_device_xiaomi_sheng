@@ -10,6 +10,10 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_system_ext.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_product.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_vendor.mk)
 
+PRODUCT_PACKAGES += \
+    sheng_framework_manifest.xml \
+    sheng_framework_matrix.xml
+
 # Install the headphone programs during post-fs-data, before class hal starts.
 PRODUCT_PACKAGES += sheng-bose-import
 

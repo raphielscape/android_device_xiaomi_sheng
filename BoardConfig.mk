@@ -108,6 +108,8 @@ BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := false
 
 # Recovery
 BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
+# A device with two slots does not make recovery from boot.
+BOARD_USES_FULL_RECOVERY_IMAGE := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_UI_LIB := librecovery_ui_sheng
 # Test the available Qualcomm atomic backend for sheng's dual-DSI DSC panel.
@@ -122,15 +124,6 @@ TARGET_USERIMAGES_USE_F2FS := true
 
 # VINTF
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
-DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
-    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
-    $(DEVICE_PATH)/configs/vintf/framework_dolby_matrix.xml \
-    $(DEVICE_PATH)/configs/vintf/framework_face_matrix.xml \
-    $(DEVICE_PATH)/configs/vintf/framework_keyboard_matrix.xml \
-    $(DEVICE_PATH)/configs/vintf/framework_stylus_matrix.xml
-
-DEVICE_FRAMEWORK_MANIFEST_FILE += $(DEVICE_PATH)/configs/vintf/framework_manifest.xml
-
 # Vendor security patch
 
 # Verified Boot
