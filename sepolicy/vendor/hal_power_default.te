@@ -1,3 +1,15 @@
+# The Pixel Power HAL (hardware/google/pixel/power-libperfmgr) with configs/power/powerhint.json.
+vendor_internal_prop(vendor_power_prop)
+set_prop(hal_power_default, vendor_power_prop)
+set_prop(vendor_init, vendor_power_prop)
+
+# Nodes of the power hints.
+allow hal_power_default cgroup:dir search;
+allow hal_power_default cgroup:file rw_file_perms;
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+hal_client_domain(hal_power_default, hal_thermal)
+allow hal_power_default proc_stat:file r_file_perms;
+
 allow hal_power_default sysfs_goodix_touch:dir r_dir_perms;
 allow hal_power_default sysfs_goodix_touch:file rw_file_perms;
 

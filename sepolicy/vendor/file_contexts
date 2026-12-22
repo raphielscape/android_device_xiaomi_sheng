@@ -91,3 +91,6 @@
 /vendor/bin/sheng-histen/etc/audio/audio_hvs_config\.xml         u:object_r:sheng_histen_hp_asset:s0
 /vendor/bin/sheng-histen/etc/audio/hrtfConfig\.bin               u:object_r:sheng_histen_hp_asset:s0
 /vendor/bin/sheng-histen/etc/audio/reverbConfig\.bin             u:object_r:sheng_histen_hp_asset:s0
+
+# Power
+/vendor/bin/hw/android\.hardware\.power-service\.pixel-libperfmgr u:object_r:hal_power_default_exec:s0

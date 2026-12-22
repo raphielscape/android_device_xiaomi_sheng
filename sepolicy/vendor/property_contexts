@@ -22,3 +22,6 @@ ro.vendor.dolby.dax.version u:object_r:vendor_sheng_dolby_prop:s0 exact string
 persist.vendor.sheng.touch.report_high u:object_r:vendor_sheng_touch_report_high_prop:s0 exact bool
 persist.vendor.hostprocess.filmstatus u:object_r:vendor_touch_hostprocess_prop:s0 exact int
 persist.vendor.sheng.battery_health u:object_r:vendor_sheng_battery_health_prop:s0 exact bool
+
+# Power
+vendor.powerhal. u:object_r:vendor_power_prop:s0
