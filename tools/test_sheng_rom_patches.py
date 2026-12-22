@@ -15,6 +15,14 @@ baselines = json.loads((root / 'SOURCE_BASELINES.json').read_text())
 manifest = ET.parse(root / 'patches/local_manifests/sheng-qcom-caf.xml').getroot()
 pinned = {p.get('path'): p.get('revision') for p in manifest.iter('project')}
 
+# repo rejects the local manifest when a base-rev is not the revision that the ROM manifest pins
+rom = {p.get('path', p.get('name')): p.get('revision')
+       for p in ET.parse(root / 'patches/rom-manifest.xml').getroot().iter('project')}
+removed = {r.get('path'): r.get('base-rev') for r in manifest.iter('remove-project')}
+assert removed.keys() == pinned.keys(), 'each replaced project needs one remove-project entry'
+for path, base in removed.items():
+    assert base == rom.get(path), '%s: base-rev %s, but the ROM manifest pins %s' % (path, base, rom.get(path))
+
 # baseline key -> patch name
 checked = {key: Path(baselines[key]['patch']).name for key in ('pal', 'display')}
 for key, name in checked.items():

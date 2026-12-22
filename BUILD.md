@@ -27,6 +27,16 @@ git clone -b lineage-24.0 https://github.com/LineageOS/android_hardware_xiaomi.g
 git -C hardware/xiaomi checkout c3de4412ad6317b820c8cef7c5e80b7cceb4acda
 ```
 
+Take the SM8550 display, PAL and AGM sources from the helluvaOS repos. ROM patches `06` and `07` apply only to these sources. The repos are private, so Git needs an account with access:
+
+```sh
+mkdir -p .repo/local_manifests
+cp device/xiaomi/sheng/patches/local_manifests/sheng-qcom-caf.xml .repo/local_manifests/
+repo sync hardware/qcom-caf/sm8550/display hardware/qcom-caf/sm8550/audio/agm hardware/qcom-caf/sm8550/audio/pal
+```
+
+The local manifest works only on the pinned `patches/rom-manifest.xml` baseline. If `repo` reports `detected base-revision mismatch`, the ROM manifest pins other revisions; use the pinned manifest. After a baseline bump, update the `base-rev` values and run `python3 tools/test_sheng_rom_patches.py` in the device tree.
+
 Check that `hardware/qcom-caf/common`, SM8550 CAF, `device/qcom/sepolicy_vndr`, `vendor/qcom/opensource`, and `tools/extract-utils` are present. This tree uses the 6.18 kernel and does not need the older 5.15 kernel or module repositories.
 
 ## Kernel toolchain
