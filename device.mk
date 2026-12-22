@@ -16,6 +16,10 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/qcom/sm7250 \
     -hardware/qcom/sm8150
 
+# This sample has the module name of the camera extensions of the vendor, and Soong installed the
+# sample in place of the vendor file.
+PRODUCT_SOURCE_ROOT_DIRS += -frameworks/ex/camera2/extensions/sample
+
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
