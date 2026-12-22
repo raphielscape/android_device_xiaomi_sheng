@@ -154,7 +154,6 @@ ro.vendor.net.enable_dual_wifi=1
 # Sensors
 persist.vendor.sensor.deviceorient=true
 persist.vendor.sensor.onetrack=true
-persist.vendor.ssr.restart_level=ALL_ENABLE
 
 # sheng has a side-mounted fingerprint sensor
 ro.hardware.fp.fod=false
