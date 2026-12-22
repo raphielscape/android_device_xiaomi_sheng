@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// The stock Bluetooth HAL links to the ANT+ HIDL interface.
+hidl_package_root {
+    name: "com.dsi.ant",
+    path: "device/xiaomi/sheng/interfaces/bluetooth/ant",
+}
