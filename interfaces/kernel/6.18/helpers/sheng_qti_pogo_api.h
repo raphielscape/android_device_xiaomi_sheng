@@ -111,7 +111,8 @@ static int sheng_pogo_property(u32 property, bool write, u32 value, u32 *result)
 
 	mutex_lock(&sheng_keyboard_charger_lock);
 	ret = sheng_keyboard_bcdev ? sheng_pogo_transfer(sheng_keyboard_bcdev,
-			&request, value, result) : -ENODEV;
+			&request, value, result) :
+		(property == SHENG_POGO_KEYBOARD ? -EPROBE_DEFER : -ENODEV);
 	mutex_unlock(&sheng_keyboard_charger_lock);
 	return ret;
 }

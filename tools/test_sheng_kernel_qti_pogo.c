@@ -33,6 +33,7 @@ typedef struct mutex spinlock_t;
 #define spin_unlock_irqrestore(p, f) do { (void)(f); mutex_unlock(p); } while (0)
 #define READ_ONCE(x) (x)
 #define EXPORT_SYMBOL(x)
+#define EPROBE_DEFER 517 /* kernel-only value from include/linux/errno.h */
 #define PMIC_GLINK_STATE_DOWN 0
 #define PMIC_GLINK_STATE_UP 1
 #define BC_WAIT_TIME_MS 5
@@ -254,7 +255,9 @@ static void api_test(void)
 	pthread_t worker[4];
 	int results[4] = {};
 	unsigned int i;
-	CHECK(qti_set_keyboard_plugin(1) == -ENODEV);
+	/* Only the keyboard caller retries until the charger driver registers. */
+	CHECK(qti_set_keyboard_plugin(1) == -EPROBE_DEFER);
+	CHECK(qti_get_DCIN_STATE() == -ENODEV);
 	bc.client = &bc; sheng_keyboard_bcdev = &bc;
 	reset_link(&bc);
 	CHECK(qti_set_keyboard_plugin(2) == -EINVAL);
@@ -319,7 +322,7 @@ static void api_test(void)
 	mutex_unlock(&sheng_keyboard_charger_lock);
 	CHECK(pthread_join(worker[0],NULL) == 0);
 	CHECK(results[0] == -ENOTCONN);
-	CHECK(qti_set_keyboard_plugin(1) == -ENODEV);
+	CHECK(qti_set_keyboard_plugin(1) == -EPROBE_DEFER);
 	sheng_keyboard_bcdev = NULL;
 }
 int main(void)
