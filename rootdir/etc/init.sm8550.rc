@@ -106,10 +106,6 @@ on boot
     chown system system /sys/class/qcom-battery/reverse_chg_mode
     chmod 0644 /sys/class/qcom-battery/reverse_chg_mode
 
-    # High touch polling rate
-    chown system system /sys/devices/virtual/touch/touch_dev/bump_sample_rate
-    chmod 0660 /sys/devices/virtual/touch/touch_dev/bump_sample_rate
-
 on post-fs-data
     mkdir /data/vendor/misc 01771 system system
     # Battery health protection long-term totals (charging control HAL).

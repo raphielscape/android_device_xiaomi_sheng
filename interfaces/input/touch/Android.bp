@@ -4,7 +4,7 @@ cc_library_static {
     vendor_available: true,
     product_available: true,
     host_supported: true,
-    srcs: ["native/TouchControl.cpp", "native/TouchReportRate.cpp"],
+    srcs: ["native/TouchControl.cpp"],
     export_include_dirs: ["native"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
@@ -23,23 +23,6 @@ cc_library_shared {
     srcs: ["jni/ShengTouchNative.cpp"],
     static_libs: ["libsheng_touch_control"],
     header_libs: ["jni_headers"],
-    cflags: ["-Wall", "-Wextra", "-Werror"],
-}
-
-cc_binary {
-    name: "vendor.lineage.touch-service.sheng",
-    enabled: select(soong_config_variable("sheng", "rom"), {
-        "lineage": true,
-        "pixelos": true,
-        default: false,
-    }),
-    vendor: true,
-    relative_install_path: "hw",
-    srcs: ["hal/HighReportService.cpp"],
-    static_libs: ["libsheng_touch_control"],
-    shared_libs: ["libbase", "liblog", "libbinder_ndk", "vendor.lineage.touch-V1-ndk"],
-    init_rc: ["hal/vendor.lineage.touch-service.sheng.rc"],
-    vintf_fragments: ["hal/vendor.lineage.touch-service.sheng.xml"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
 

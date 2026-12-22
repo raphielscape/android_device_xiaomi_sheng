@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "TouchControl.h"
-#include "TouchReportRate.h"
 
 // Soong defines NDEBUG for host builds too; these checks must always execute.
 #ifdef NDEBUG
@@ -41,14 +40,6 @@ struct FakeIo final : Io {
         assert(request == kTouchCommand);
         last = *static_cast<TouchCommand*>(data);
         return failMode ? -1 : 0;
-    }
-};
-
-struct FakeRateTransport final : RateTransport {
-    int calls = 0;
-    bool last = false, fail = false;
-    bool setReport(Io&, bool enabled, Cancelled, void*) override {
-        ++calls; last = enabled; return !fail;
     }
 };
 
@@ -96,24 +87,5 @@ int main() {
     assert(apply(deferred, 1) == Deferred);
     FakeIo invalid;
     assert(apply(invalid, 2) == Invalid && invalid.opens == 0);
-    FakeRateTransport report;
-    assert(applyReportRate(sleeping, report, 1) == Deferred && report.calls == 0);
-    assert(applyReportRate(invalid, report, 2) == Invalid && report.calls == 0);
-    assert(applyReportRate(awake, report, 1, [](void*) { return true; }) == Deferred);
-    assert(report.calls == 0);
-    const auto originalRequests = awake.requests;
-    assert(applyReportRate(awake, report, 1) == Applied && report.calls == 1 && report.last);
-    assert(applyReportRate(awake, report, 0) == Applied && report.calls == 2 && !report.last);
-    assert(awake.requests == originalRequests); // No driver game/gesture commands.
-    report.fail = true;
-    assert(applyReportRate(awake, report, 1) == Error);
-    TouchCommand ack;
-    ack.mode = 202; ack.count = 0;
-    assert(isReportAcknowledgement(ack));
-    ack.mode = 0; assert(!isReportAcknowledgement(ack));
-    ack.mode = 14; assert(!isReportAcknowledgement(ack));
-    ack.mode = 202; ack.count = 65535; assert(!isReportAcknowledgement(ack));
-    ack.count = 0; ack.operation = 1; assert(!isReportAcknowledgement(ack));
-    ack.operation = 0; ack.panel = 1; assert(!isReportAcknowledgement(ack));
     puts("PASS OFF/cancellation races, narrow V2 ABI, disable, failure and readback states");
 }

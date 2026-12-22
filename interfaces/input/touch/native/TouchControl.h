@@ -10,6 +10,10 @@ namespace sheng::touch {
 constexpr unsigned long kSelectPanel0 = 0x5403;
 constexpr unsigned long kTouchCommand = 0xc2085400;
 constexpr uint16_t kDoubleTapMode = 14;
+// There is no report rate control. The driver has no command that sets the scan rate and
+// ignores the rate request of the THP daemon (mode 1011). Daemon mode 202 ("super report")
+// adds a calculated point between two scans and sends the real point half a scan later, so it
+// increases the latency. Do not use it to make the touch faster.
 
 // The supplied stock touchfeature_v2 ABI, not the newer upstream Xiaomi ABI.
 struct TouchCommand {

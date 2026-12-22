@@ -273,7 +273,7 @@ final class PenShortcutController {
                     media.dispatchMediaKeyEvent(KeyEvent.changeAction(down, KeyEvent.ACTION_UP), false);
                     break;
                 case SCREENSHOT:
-                    new ScreenshotHelper(context).takeScreenshot(WindowManager.TAKE_SCREENSHOT_FULLSCREEN,
+                    new ScreenshotHelper(context).takeScreenshot(
                             WindowManager.ScreenshotSource.SCREENSHOT_KEY_OTHER, main, null);
                     break;
                 case ASSISTANT:
