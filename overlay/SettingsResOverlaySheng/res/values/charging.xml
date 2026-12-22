@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Pixel-style names for the Charging optimization page. -->
-<resources>
-    <string name="charging_control_title">Charging optimization</string>
-    <string name="charging_control_summary">Adaptive charging and charge limit</string>
-    <string name="charging_control_enable_title">Use charging optimization</string>
-    <string name="charging_control_limit_title">Charge limit</string>
-</resources>

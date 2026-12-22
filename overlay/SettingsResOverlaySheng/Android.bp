@@ -7,11 +7,7 @@
 runtime_resource_overlay {
     name: "SettingsResOverlaySheng",
     resource_libs: ["Settings"],
-    // PixelOS exposes its ROM version through the native build-number row.
-    resource_dirs: ["res"] + select(soong_config_variable("sheng", "rom"), {
-        "pixelos": ["res-pixelos"],
-        default: [],
-    }),
+    resource_dirs: ["res"],
     // Keep Settings' absolute 0x7f references separate from overlay-local IDs.
     // This overlay deliberately uses no local resource references: its XML and
     // arrays contain literals, while external resources retain their target IDs.
