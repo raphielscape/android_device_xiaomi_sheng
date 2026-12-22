@@ -3,7 +3,10 @@
 java_library {
     name: "ShengStylusSupport",
     srcs: ["src/**/*.java"],
-    static_libs: ["ShengPenChargeSupport"],
+    static_libs: [
+        "ShengPenChargeSupport",
+        "helluva-accessory",
+    ],
     installable: false,
     system_ext_specific: true,
 }
@@ -17,9 +20,11 @@ android_app {
     min_sdk_version: "35",
     target_sdk_version: "37",
     srcs: ["app/**/*.java"],
+    resource_dirs: ["res"],
     static_libs: [
         "ShengStylusSupport",
         "ShengPenChargeSupport",
+        "helluva-accessory",
         "vendor.lineage.sheng.stylus-V1-java",
     ],
     required: ["privapp-permissions-org.lineageos.sheng.stylus.xml"],

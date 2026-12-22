@@ -161,11 +161,11 @@ public void removeViewImmediate(View view){if(attached!=view)throw new IllegalAr
 }''',
     'android/widget/Toast.java': '''package android.widget;
 public class Toast {public static final int LENGTH_SHORT=0;
-public static Toast makeText(android.content.Context context,String text,int duration){return new Toast();}public void show(){}}''',
+public static Toast makeText(android.content.Context context,int text,int duration){return new Toast();}public void show(){}}''',
     'com/android/internal/util/ScreenshotHelper.java': '''package com.android.internal.util;
 public class ScreenshotHelper {public static int screenshots;
 public ScreenshotHelper(android.content.Context context){}
-public void takeScreenshot(int type,int source,android.os.Handler handler,Object consumer){screenshots++;}}''',
+public void takeScreenshot(int source,android.os.Handler handler,Object consumer){screenshots++;}}''',
     'org/lineageos/sheng/pen/controls/PenControlsSettings.java': '''package org.lineageos.sheng.pen.controls;
 public class PenControlsSettings {
 public static final java.util.Map<PenControls.Gesture,PenControls.Action> actions=new java.util.HashMap<>();
@@ -176,6 +176,10 @@ public static PenControls.Action action(android.content.Context context,PenContr
 public static String read(android.content.Context context,String key,int user){return key.equals(PenControls.APP_OVERRIDES)?selectedApps:null;}}''',
     'org/lineageos/sheng/pen/controls/PenMenuApps.java': '''package org.lineageos.sheng.pen.controls;
 public class PenMenuApps {public static void launch(android.content.Context context,PenMenuEntry entry,int user){}}''',
+    'org/lineageos/sheng/stylus/R.java': '''package org.lineageos.sheng.stylus;
+public class R {public static class string {public static final int menu_app_unavailable_hint=1,action_unavailable=2;}}''',
+    'org/lineageos/sheng/stylus/PenSettingsPage.java': '''package org.lineageos.sheng.stylus;
+class PenSettingsPage {static android.content.Intent intent(){return new android.content.Intent("pen settings");}}''',
     'org/lineageos/sheng/stylus/PenShortcutMenu.java': '''package org.lineageos.sheng.stylus;
 public class PenShortcutMenu {public static PenShortcutMenu latest;public boolean visible;public int toggles;
 public java.util.function.Consumer<org.lineageos.sheng.pen.controls.PenMenuEntry> selected;

@@ -6,7 +6,6 @@
     {"module": "ShengDisplayDefaults", "partition": "system_ext", "package": "org.lineageos.sheng.displaydefaults", "path": "priv-app/ShengDisplayDefaults/ShengDisplayDefaults.apk", "blueprint": "interfaces/display/defaults/Android.bp"},
     {"module": "ShengFaceUnlock", "partition": "system_ext", "package": "org.lineageos.sheng.faceunlock", "path": "priv-app/ShengFaceUnlock/ShengFaceUnlock.apk", "blueprint": "interfaces/biometrics/systemface/Android.bp"},
     {"module": "ShengKeyboardPresence", "partition": "system_ext", "package": "org.lineageos.sheng.keyboard", "path": "priv-app/ShengKeyboardPresence/ShengKeyboardPresence.apk", "blueprint": "interfaces/input/keyboard/Android.bp"},
-    {"module": "ShengPenSettings", "partition": "system_ext", "package": "org.lineageos.sheng.pen", "path": "app/ShengPenSettings/ShengPenSettings.apk", "blueprint": "interfaces/input/pen/Android.bp"},
     {"module": "ShengStylus", "partition": "system_ext", "package": "org.lineageos.sheng.stylus", "path": "priv-app/ShengStylus/ShengStylus.apk", "blueprint": "interfaces/input/stylus/Android.bp"},
     {"module": "ShengUsbPower", "partition": "system_ext", "package": "org.lineageos.sheng.usbpower", "path": "app/ShengUsbPower/ShengUsbPower.apk", "blueprint": "interfaces/usb/power/Android.bp"},
     {"module": "ShengTouch", "partition": "system_ext", "package": "com.xiaomi.sheng.touch", "path": "priv-app/ShengTouch/ShengTouch.apk", "blueprint": "interfaces/input/touch/Android.bp"},

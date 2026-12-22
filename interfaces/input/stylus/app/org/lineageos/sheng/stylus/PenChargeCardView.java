@@ -42,7 +42,7 @@ final class PenChargeCardView extends LinearLayout {
         surface.setCornerRadius(dp(18));surface.setStroke(dp(1),dark?0x30FFFFFF:0x55FFFFFF);
         setBackground(surface);updateBlur(false);
         LayoutParams artwork=new LayoutParams(dp(28),dp(28));artwork.rightMargin=dp(10);
-        addView(new StockPenArtwork(context,ink,true),artwork);
+        addView(new StockPenArtwork(context,ink),artwork);
         LinearLayout words=new LinearLayout(context);words.setOrientation(VERTICAL);
         LinearLayout header=new LinearLayout(context);header.setGravity(Gravity.CENTER_VERTICAL);
         header.setBaselineAligned(false);

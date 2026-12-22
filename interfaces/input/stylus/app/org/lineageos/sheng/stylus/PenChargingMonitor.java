@@ -64,7 +64,7 @@ final class PenChargingMonitor {
         windows = context.getSystemService(WindowManager.class);
         BluetoothManager manager = context.getSystemService(BluetoothManager.class);
         bluetooth = manager == null ? null : manager.getAdapter();
-        displayedName = word("手写笔", "Stylus");
+        displayedName = context.getString(R.string.pen_name);
         PenPopupVisibility.observe(() -> {
             if (PenPopupVisibility.settingsVisible()) {
                 if (session.hasAttachment()) session.dismiss();
@@ -82,11 +82,6 @@ final class PenChargingMonitor {
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         context.registerReceiver(screenChanges, filter, Context.RECEIVER_EXPORTED);
         worker.post(poll);
-    }
-
-    private String word(String chinese, String english) {
-        return context.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh")
-                ? chinese : english;
     }
 
     private void requestSample() {
@@ -112,7 +107,7 @@ final class PenChargingMonitor {
         long now = SystemClock.uptimeMillis();
         if (cachedName != null && Objects.equals(cachedAddress, status.address) && now < nameRefreshAt)
             return cachedName;
-        String result = word("手写笔", "Stylus"), single = null;
+        String result = context.getString(R.string.pen_name), single = null;
         int connected = 0;
         try {
             if (bluetooth != null && bluetooth.isEnabled()) {
@@ -135,14 +130,14 @@ final class PenChargingMonitor {
 
     private String title(ChargeStatus status) {
         switch (status.state) {
-            case ACQUIRING: return word("获取中…", "Getting status…");
-            case CHARGING: return word("充电中", "Charging");
-            case FULL: return word("已充满", "Fully charged");
-            case MISALIGNED: return word("获取失败，请重新吸附", "Couldn't get status. Reattach the pen.");
-            case WAITING: return word("已吸附", "Attached");
+            case ACQUIRING: return context.getString(R.string.charge_acquiring);
+            case CHARGING: return context.getString(R.string.charge_charging);
+            case FULL: return context.getString(R.string.charge_full);
+            case MISALIGNED: return context.getString(R.string.charge_misaligned);
+            case WAITING: return context.getString(R.string.charge_attached);
             case DETACHED:
-            case NOT_CHARGING: return word("未充电", "Not charging");
-            default: return word("充电状态未知", "Charging status unavailable");
+            case NOT_CHARGING: return context.getString(R.string.charge_not_charging);
+            default: return context.getString(R.string.charge_unknown);
         }
     }
 
@@ -156,9 +151,12 @@ final class PenChargingMonitor {
             hide(true); return;
         }
         if (!session.hasAttachment()) return;
-        if (PenPopupVisibility.settingsVisible()) {
+        // The page cannot show that the pen has a wrong position on the charger.
+        if (PenPopupVisibility.settingsVisible() && status.state != ChargeStatus.State.MISALIGNED) {
             // The page already presents this attachment; do not replay it on leaving.
-            session.dismiss(); hide(false); return;
+            // The state is not final while the charger looks for the pen.
+            if (status.state != ChargeStatus.State.ACQUIRING) session.dismiss();
+            hide(false); return;
         }
         if (power.isInteractive()) {
             if (session.shouldShow(status, true)) {
@@ -225,14 +223,13 @@ final class PenChargingMonitor {
 
     private void openSettings() {
         try {
-            context.startActivityAsUser(new Intent().setClassName("org.lineageos.sheng.pen",
-                    "org.lineageos.sheng.pen.CompatibilityActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            context.startActivityAsUser(PenSettingsPage.intent(),
                     UserHandle.of(ActivityManager.getCurrentUser()));
             session.dismiss();hide(true);
             Log.i("ShengPenCharge","Opened pen settings from charging card");
         } catch (RuntimeException error) {
             Log.w("ShengPenCharge","Pen settings unavailable",error);
-            Toast.makeText(context,word("暂时无法打开手写笔设置","Could not open pen settings"),Toast.LENGTH_SHORT).show();
+            Toast.makeText(context,context.getString(R.string.open_settings_failed),Toast.LENGTH_SHORT).show();
             main.postDelayed(dismiss,5500);
         }
     }
@@ -241,7 +238,7 @@ final class PenChargingMonitor {
         float[] down = new float[2];
         PenCardGesture gesture=new PenCardGesture(ViewConfiguration.get(context).getScaledTouchSlop(),dp(40));
         target.setOnClickListener(view->openSettings());
-        target.setTooltipText(word("打开手写笔设置","Open pen settings"));
+        target.setTooltipText(context.getString(R.string.open_settings));
         target.setOnTouchListener((view, event) -> {
             if (view != card) return false;
             float dx = event.getRawX() - down[0], dy = event.getRawY() - down[1];

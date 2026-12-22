@@ -33,7 +33,7 @@ final class PenShortcutMenu {
     private final Handler main;
     private final Consumer<PenMenuEntry> selected;
     private final WindowManager windows;
-    private final boolean dark, chinese;
+    private final boolean dark;
     private final int ink, muted, surface, accent, tile;
     private LinearLayout root;
     private final Runnable timeout = this::hide;
@@ -43,7 +43,6 @@ final class PenShortcutMenu {
         windows = context.getSystemService(WindowManager.class);
         dark = (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        chinese = context.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh");
         ink = context.getColor(dark ? android.R.color.system_neutral1_50 : android.R.color.system_neutral1_900);
         muted = context.getColor(dark ? android.R.color.system_neutral2_200 : android.R.color.system_neutral2_600);
         surface = context.getColor(dark ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
@@ -55,11 +54,11 @@ final class PenShortcutMenu {
         LinearLayout panel = new PenGlassPanel(context, dark); panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12), dp(11), dp(12), dp(12));
         LinearLayout heading = new LinearLayout(context); heading.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text(chinese ? "快捷菜单" : "Pen shortcuts", 14, ink);
+        TextView title = text(context.getString(R.string.menu_title), 14, ink);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView edit = text(chinese ? "编辑" : "Edit", 12, ink);
-        edit.setGravity(Gravity.CENTER);edit.setContentDescription(chinese?"自定义快捷菜单":"Customize pen menu");
+        TextView edit = text(context.getString(R.string.menu_edit), 12, ink);
+        edit.setGravity(Gravity.CENTER);edit.setContentDescription(context.getString(R.string.menu_edit_description));
         edit.setOnClickListener(v->{hide();selected.accept(PenMenuEntry.operation(Action.SETTINGS));});
         heading.addView(edit,new LinearLayout.LayoutParams(dp(48),dp(32)));
         panel.addView(heading);
@@ -90,7 +89,7 @@ final class PenShortcutMenu {
                     icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                     item.addView(icon,new LinearLayout.LayoutParams(dp(26),dp(26)));
                 }
-                String name=PenMenuApps.title(context,entry,user,chinese);
+                String name=PenTexts.title(context,entry,user);
                 TextView label = text(name, 11, ink); label.setGravity(Gravity.CENTER);
                 label.setPadding(0, dp(6), 0, 0); label.setMaxLines(2);label.setEllipsize(android.text.TextUtils.TruncateAt.END);item.addView(label);
                 item.setContentDescription(name);

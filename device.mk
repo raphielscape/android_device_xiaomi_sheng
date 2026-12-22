@@ -542,9 +542,6 @@ PRODUCT_PACKAGES += ShengKeyboardPresence
 PRODUCT_COPY_FILES += \
     $(foreach product,00a1 00a2 00a3 00a4,$(LOCAL_PATH)/interfaces/input/keyboard/idc/Vendor_15d9_Product_$(product).idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/Vendor_15d9_Product_$(product).idc)
 
-# Independent Settings entry for verified Focus Pen identity and information.
-PRODUCT_PACKAGES += ShengPenSettings
-
 # Persistent pen transport with the frozen vendor control interface.
 PRODUCT_PACKAGES += ShengStylus vendor.lineage.sheng.stylus-service
 

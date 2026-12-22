@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The texts of the shortcut menu and of the charging card. The pen page is in Settings. -->
+<resources>
+    <string name="pen_name">手写笔</string>
+    <string name="charge_acquiring">获取中\u2026</string>
+    <string name="charge_charging">充电中</string>
+    <string name="charge_full">已充满</string>
+    <string name="charge_misaligned">获取失败，请重新吸附</string>
+    <string name="charge_attached">已吸附</string>
+    <string name="charge_not_charging">未充电</string>
+    <string name="charge_unknown">充电状态未知</string>
+    <string name="open_settings">打开手写笔设置</string>
+    <string name="open_settings_failed">暂时无法打开手写笔设置</string>
+    <string name="menu_title">快捷菜单</string>
+    <string name="menu_edit">编辑</string>
+    <string name="menu_edit_description">自定义快捷菜单</string>
+    <string name="menu_app_unavailable">应用不可用</string>
+    <string name="menu_app_unavailable_hint">应用不可用，请在手写笔设置中重新选择</string>
+    <string name="action_unavailable">此操作暂不可用</string>
+    <string name="action_play_pause">播放或暂停</string>
+    <string name="action_assistant">语音助理</string>
+    <string name="action_settings">手写笔设置</string>
+    <string name="action_mouse_pointer">鼠标指针</string>
+</resources>

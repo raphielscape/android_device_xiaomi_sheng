@@ -236,8 +236,7 @@ final class PenShortcutController {
         try { PenMenuApps.launch(context,entry,user); }
         catch(RuntimeException error) {
             Log.w(TAG,"Selected app unavailable",error);
-            boolean zh=context.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh");
-            Toast.makeText(context,zh?"应用不可用，请在手写笔设置中重新选择":"App unavailable. Choose another in pen settings.",Toast.LENGTH_SHORT).show();
+            Toast.makeText(context,R.string.menu_app_unavailable_hint,Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -281,15 +280,13 @@ final class PenShortcutController {
                             UserHandle.of(user));
                     break;
                 case SETTINGS:
-                    context.startActivityAsUser(new Intent().setClassName("org.lineageos.sheng.pen",
-                            "org.lineageos.sheng.pen.CompatibilityActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            UserHandle.of(user));
+                    context.startActivityAsUser(PenSettingsPage.intent(), UserHandle.of(user));
                     break;
                 default: break;
             }
         } catch (RuntimeException error) {
             Log.w(TAG, "Shortcut unavailable: " + action, error);
-            Toast.makeText(context, chinese() ? "此操作暂不可用" : "Action unavailable", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.action_unavailable, Toast.LENGTH_SHORT).show();
         }
     }
     private void hideLaser() {
@@ -338,5 +335,4 @@ final class PenShortcutController {
         input.injectInputEvent(down, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
         input.injectInputEvent(KeyEvent.changeAction(down, KeyEvent.ACTION_UP), InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
     }
-    private boolean chinese() { return context.getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh"); }
 }

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The texts of the shortcut menu and of the charging card. The pen page is in Settings. -->
+<resources>
+    <string name="pen_name">Stylus</string>
+    <string name="charge_acquiring">Getting status\u2026</string>
+    <string name="charge_charging">Charging</string>
+    <string name="charge_full">Fully charged</string>
+    <string name="charge_misaligned">Couldn\u2019t get status. Reattach the pen.</string>
+    <string name="charge_attached">Attached</string>
+    <string name="charge_not_charging">Not charging</string>
+    <string name="charge_unknown">Charging status unavailable</string>
+    <string name="open_settings">Open pen settings</string>
+    <string name="open_settings_failed">Couldn\u2019t open pen settings</string>
+    <string name="menu_title">Pen shortcuts</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_edit_description">Customize pen menu</string>
+    <string name="menu_app_unavailable">App unavailable</string>
+    <string name="menu_app_unavailable_hint">App unavailable. Choose another in pen settings.</string>
+    <string name="action_unavailable">Action unavailable</string>
+    <string name="action_play_pause">Play or pause</string>
+    <string name="action_assistant">Assistant</string>
+    <string name="action_settings">Pen settings</string>
+    <string name="action_mouse_pointer">Mouse pointer</string>
+</resources>

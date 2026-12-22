@@ -14,16 +14,17 @@ public final class PenControlsSettings {
         return PenControls.Action.read(read(context, gesture.key(), user), gesture.fallback);
     }
     public static int sensitivity(Context context, int user) {
-        // Keep the OEM P81C initialization default; no user-adjustable strength.
-        return 2;
+        // The default is the OEM P81C initialization.
+        return PenControls.level(read(context, PenControls.SENSITIVITY, user), 2, PenControls.MAX_SENSITIVITY);
     }
     public static int vibration(Context context, int user) {
-        return 3;
+        return PenControls.level(read(context, PenControls.VIBRATION, user), 3, PenControls.MAX_VIBRATION);
     }
-    public static boolean write(Context context, String key, String value) {
-        boolean allowed = key.equals(PenControls.MENU) || key.equals(PenControls.APP_OVERRIDES);
+    public static boolean write(Context context, String key, String value, int user) {
+        boolean allowed = key.equals(PenControls.MENU) || key.equals(PenControls.APP_OVERRIDES)
+                || key.equals(PenControls.SENSITIVITY) || key.equals(PenControls.VIBRATION);
         for (PenControls.Gesture gesture : PenControls.Gesture.values()) allowed |= key.equals(gesture.key());
         if (!allowed) throw new IllegalArgumentException("Unknown pen preference");
-        return Settings.Secure.putString(context.getContentResolver(), key, value);
+        return Settings.Secure.putStringForUser(context.getContentResolver(), key, value, user);
     }
 }
