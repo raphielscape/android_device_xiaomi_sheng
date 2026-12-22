@@ -4,12 +4,14 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Physical power button / side fingerprint sensor on sheng sits on the
-         upper-left edge in natural 3048x2032 landscape orientation (~201px down
-         from the top active display edge, clear of the 66px rounded corner). -->
-    <dimen name="physical_power_button_center_screen_location_y">201px</dimen>
-    <dimen name="physical_fingerprint_sensor_center_screen_location_x">0px</dimen>
-    <dimen name="physical_fingerprint_sensor_center_screen_location_y">201px</dimen>
+    <!-- Rotation 0 is portrait (2032x3048, USB-C at the bottom). In that
+         orientation the power button with the fingerprint sensor is on the top
+         edge, 201px from the right corner: x = 2032 - 201. -->
+    <dimen name="physical_fingerprint_sensor_center_screen_location_x">1831px</dimen>
+    <dimen name="physical_fingerprint_sensor_center_screen_location_y">0px</dimen>
+    <!-- SystemUI always puts the power button on the right edge in portrait.
+         0px is the nearest point to the real button that this value can give. -->
+    <dimen name="physical_power_button_center_screen_location_y">0px</dimen>
 
     <!-- Rotation 0 is portrait (the panel is mounted at 270 degrees). The USB-C
          port is centered on the bottom short edge in that orientation. -->
