@@ -1,5 +1,10 @@
 # Remove the unsupported thermal boot-complete wait
 
+> **Historical record.** The 6.18 kernel supplies the thermal nodes from
+> `sheng_thermal_message.h`, still without `boot_complete`. Commit `8fb9439` removed the
+> boot-time `sconfig 19` write, and commit `82d1960` replaced `mi_thermald` with the HAL in
+> `interfaces/thermal`.
+
 The r28 kernel log records a 5000 ms timeout waiting for
 /sys/class/thermal/thermal_message/boot_complete in init.sm8550.rc.
 The running tablet has no such node; the pinned kernel implementation in

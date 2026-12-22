@@ -1,5 +1,8 @@
 # Thermal BCL completion property
 
+> **Historical record.** Commit `82d1960` removed `mi_thermald`, the only writer of this
+> property. The label remains in `sepolicy/vendor/property_contexts`.
+
 r30 kernel evidence records mi_thermald being denied a property-service set of
 vendor.sys.thermal.bcl.boot_completed, which has the default vendor property type.
 The property remains unset.

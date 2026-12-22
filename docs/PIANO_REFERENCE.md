@@ -19,5 +19,4 @@ of all external repositories in the piano project or prove sheng hardware fixes.
 The sheng PAL installation and six-speaker compatibility are sheng-specific
 work, not an implementation copied from piano. Device-owned modules compiled
 successfully and the validated images were flashed to slot b on 2026-11-06.
-New-image boot and hardware validation remain pending while ADB is unavailable
-after reboot.
+New-image boot and hardware validation were pending on that date.

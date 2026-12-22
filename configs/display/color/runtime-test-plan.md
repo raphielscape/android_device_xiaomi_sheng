@@ -1,5 +1,7 @@
 # Runtime validation and rollback
 
+> **Historical record.** This plan is for the r6 image. Current builds install these files.
+
 The current `/vendor` mount is read-only EROFS and the configuration target
 does not exist. A file bind mount needs an existing target inode, so it cannot
 inject this missing file without first providing a writable vendor layer.

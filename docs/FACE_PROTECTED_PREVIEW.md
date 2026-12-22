@@ -44,7 +44,8 @@ FaceUnlock patch, patch runner, manifests and vendor payload paths. The patch
 changes the co.aospa.sense application's tablet orientation and preview aspect
 ratio; it does not repair protected Xiaomi camera-buffer imports. That app is
 absent from the current sheng LineageOS checkout. No implementation was copied
-and no protected-composition property was changed.
+and no protected-composition property was changed on that date. Commit `3c558a6` later set
+`ro.surface_flinger.protected_contents=true` in `properties/vendor.prop`.
 
 The additional LineageOS nuwa reference and its sm8550-common dependency were
 also reviewed across their five published branches. They retain miface

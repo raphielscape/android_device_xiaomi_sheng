@@ -10,7 +10,7 @@ Add an app to the shortcut exclusion list in Pen Settings to send these keys to 
 
 | Pen input | Key sent |
 | --- | --- |
-| Standard buttons 1 / 2 / 3 | F1 / F2 / F3 |
+| Standard buttons 1 / 2 / 3 | F2 / F1 / F3 |
 | Pro squeeze / barrel double-tap | F1 / F2 |
 | Pro barrel swipe up / down | PageUp / PageDown |
 

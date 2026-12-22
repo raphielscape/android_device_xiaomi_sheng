@@ -1,21 +1,25 @@
 # sheng Dolby integration
 
-`interfaces/compat/dolby` supplies the two stock arm64 Dolby clients and a private
-foundation ABI. Its foundation-defined Android symbols use a private namespace
-so the old AHandler layout does not conflict with unrelated platform clients.
+`interfaces/compat/dolby` supplies four stock arm64 audio libraries (`libdlbdsservice`,
+`libhwdap`, `libdlbpreg` and `libdlbvol`). They use the private `libsheng_audio_vndk33`
+runtime. The Dolby HEVC decoders use the separate private `libshgdolby_foundation`.
+The private symbol names keep the old AHandler layout away from platform clients.
 The DAP coefficient handling uses the verified four-channel, 128-byte bound;
 FORTIFY remains enabled.
 
-The device extraction hook points the generated arm64 client modules at
-device-owned filegroups and their private foundation dependency. They retain
-the original filenames and have only one installation rule. The generated
-stock client blob files and public framework foundation stay unchanged.
-The new foundation gets an exact `vendor_file` context; graphics HAL
-labels retain their existing `same_process_hal_file` contexts.
+`tools/postprocess_vendor.py` points the generated arm64 modules at the device-owned
+filegroups and their private runtime. They keep the original filenames and have only
+one installation rule. The stock blob files and the public framework foundation stay
+unchanged. `libshgdolby_foundation.so` has an exact `vendor_file` context; graphics HAL
+labels keep their `same_process_hal_file` contexts.
 
-`dolby/ShengDolby` provides a Settings/Sound entry, tablet layout, mode selection
-tone/dialog controls and five grouped EQ
-sliders backed by the native 20 bands. The user's saved EQ settings are retained.
+`dolby/ShengDolby` provides a Settings/Sound entry, tablet layout, mode selection,
+tone and dialog controls, and an equalizer page. The page has one slider for each band
+of the Android `Equalizer` effect that it attaches. The controller still restores saved
+DMS 20-band gains.
+
+The sections below record the bring-up in date order.
+
 Temporary validation confirmed six speakers and a changed sound when enabled.
 The r4 image boots normally; the user verified the Settings entry and six
 speakers. However, toggles, modes and EQ had no audible effect. DMS accepted
@@ -32,7 +36,7 @@ devices, tags, raw/call/record/haptics streams retain their original matching.
 EQ and dialog-strength sliders now send changes while dragging. Per-profile
 parameter generations discard superseded writes/readbacks, so rapid gestures
 do not falsely report a mismatch against a newer value. Saved custom values
-and the stock processing profiles are retained. Live A/B testing is pending.
+and the stock processing profiles are retained.
 
 DSP readback diagnostics distinguish DMS's stored values from the actual
 active module. The PAL query copies only the returned data length, excluding
@@ -60,8 +64,8 @@ The stock media volume listener has EFFECT_FLAG_NO_PROCESS, which the upstream
 AudioFlinger supports. It is restored in the music postprocess chain to feed
 playback activity and volume to PregainSynchronizer without touching PCM.
 The arm64 pregain handler has the same old AHandler layout as DAP (its looper
-pointer is at offset 96). Both pregain and listener now use the device-private
-foundation; their stock dumps and public foundation stay unchanged. The
+pointer is at offset 96). Both pregain and listener now use the same private runtime
+as DAP; their stock dumps and public foundation stay unchanged. The
 listener was created, enabled and received media volume on the live track.
 The user still heard no effect while all six speakers worked.
 
@@ -82,7 +86,7 @@ replaced by `vendor.audio.sheng.dap_native_quad`: the decoder supplies stereo
 to DAP, which itself renders four outputs for the four-channel speaker backend.
 Plain graphs without DAP retain the separately verified six-speaker mappings.
 There is no stereo-to-quad copying matrix added after DAP in the final code.
-The ACDB probe also prints bounded calibration values for the converters and
+The ACDB probe also printed bounded calibration values for the converters and
 DAP to distinguish stock formats from PAL's runtime overrides.
 
 Unsaved profiles and an explicit profile reset use a flat 20-band EQ (0 dB).
@@ -98,9 +102,6 @@ with all six speakers sounding. The manual tuning-selection and channel-count
 probes did not fix quad input and remain diagnostics only. The direct-HIDL app
 experiment and its additional policy were removed; normal effect controls use
 the existing protected AudioEffect bridge.
-
-The cleaned build, PCM/offload channel isolation and restart persistence still
-require validation before packaging or flashing a permanent revision.
 
 The r41 Voice-selection repair and normal module/build/flash acceptance are
 recorded in [DOLBY_VOICE_PROFILE.md](DOLBY_VOICE_PROFILE.md). The user accepted

@@ -1,5 +1,9 @@
 # Thermal daemon file ownership
 
+> **Historical record.** Commit `82d1960` replaced `mi_thermald` with the thermal HAL in
+> `interfaces/thermal`. The daemon and its SELinux policy are no longer in the build. Do not
+> restore the permissions that this page describes.
+
 r31 boot logs contain three SELinux capability `chown` denials for mi_thermald.
 The daemon runs with uid 0 and gid 1000, but its SELinux domain lacks the original
 firmware's chown and fowner permissions. Its four thermal state files remain

@@ -42,8 +42,8 @@ uncorrected probe could not restore a raw spatializer ID through the remapping;
 the old app reconciled its requested mode afterward. Both failed and corrected
 probe logs are retained.
 
-Raw build, native disassembly and runtime evidence stays under
-`reports/device/20261110-resume/dolby/`. The image revision is r41. UI switching
+Raw build, native disassembly and runtime evidence is not in this tree.
+In the original build workspace it was in `reports/device/20261110-resume/dolby/`. The image revision is r41. UI switching
 after permanent installation and audible acceptance are recorded separately;
 control readback alone does not establish an audible effect.
 

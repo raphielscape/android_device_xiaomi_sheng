@@ -1,5 +1,7 @@
 # Sheng LHDC V5 hardware offload
 
+**Not usable on the current baseline.** The patches target the pre-QPR2 Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae`. They do not apply to the pinned QPR2 revision `2bb042b42ded8d978a038e95b944f2663e8c5123`, and `build.sh` stops at its revision check. Rebase them first.
+
 From a synced PixelOS tree, run `build.sh /absolute/path/to/new/out full` with Linux mount privileges. `modules` mode builds `com.android.bt`, `ShengDolby`, and `vendorimage`. Use a new output directory for each run.
 
 The script applies `pixelos-bt.patch` and `qti-controller.patch` to PixelOS Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae` in a private mount namespace and generates the QTI NDK bindings. The [normal ROM build](../../BUILD.md) installs the LHDC audio policy without those Bluetooth changes. Ship the patched Bluetooth APEX, vendor audio policy and libraries, and headset effects app together.

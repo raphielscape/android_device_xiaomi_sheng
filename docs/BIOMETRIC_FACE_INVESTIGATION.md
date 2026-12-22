@@ -1,5 +1,8 @@
 # Face enrollment: missing service registration
 
+> **Historical record.** The stock face services are retired and their modules are disabled.
+> See the [current face unlock](../interfaces/biometrics/systemface/README.md).
+
 Offline inspection on 2026-11-08 compared the verified current r30 ODM image
 with the original sheng firmware. r31 changes only vendor and vbmeta, so the
 ODM evidence also describes the unchanged ODM selected for that batch.

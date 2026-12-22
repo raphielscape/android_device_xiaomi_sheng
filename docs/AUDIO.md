@@ -9,7 +9,7 @@ physical slots for the current display angle.
 PAL and AGM come from the helluvaOS repos `vendor_qcom_opensource_arpal-lx` and
 `vendor_qcom_opensource_agm`. They hold CodeLinaro `AUDIO.LA.9.0.r1-09200-lanai.0` with
 the build files and the device-independent fixes. `patches/local_manifests/sheng-qcom-caf.xml`
-puts them in place of the LineageOS copies. The Sheng changes to PAL are in
+puts them in place of the PixelOS-External copies. The Sheng changes to PAL are in
 `patches/06-audio-pal-sheng.patch`, which the ROM patch series applies to the PAL
 checkout. The patch has the speaker rotation, quad coefficients, SCO release and
 master-gain changes. `libar-pal` is built from that checkout, and no second module
@@ -18,9 +18,9 @@ list the stock `libagm.so`, so `tools/postprocess_vendor.py` removes its prebuil
 vendor declarations. The source library exports the same 188 symbols as the stock library,
 except 7 stock-only helpers (log level setters and the Xiaomi silent-observer report) that no
 stock file imports. The patch adds the rotation table `ShengSpeakerRotation.h` to PAL, because
-the PAL module cannot see the device-tree Soong namespace. `audio/rotation` keeps a copy
+the PAL module cannot see the device-tree Soong namespace. `interfaces/audio/rotation` keeps a copy
 for the host tests, and `tools/test_sheng_rom_patches.py` checks that both are equal. Matching
-GSL API headers live in `audio/gsl` and are attached during vendor extraction.
+GSL API headers live in `interfaces/audio/gsl` and are attached during vendor extraction.
 The kernel's normal UAPI export uses `interfaces/kernel/uapi`, a header-only BSP snapshot;
 only the Cirrus kernel-private declarations are guarded from userspace. Header
 export and C90 checks remain enabled.
@@ -31,13 +31,12 @@ Rebuilding these fixes as device-owned modules is a separate validation step.
 The device-owned migration modules compiled successfully and the validated
 images were flashed to slot b on 2026-11-06. The r4 startup followup passed
 boot on 2026-11-07; the user confirmed six speakers at normal volume and the
-installed PAL hash matched the compiled device module. Live Dolby control
-remains under investigation; audibility of that effect is a separate check.
+installed PAL hash matched the compiled device module.
 
 ## Four-angle speaker rotation candidate (2026-11-07)
 
 The phone HAL collapses three display angles into one speaker state, and its
-PAL skips quad rotation. `audio/rotation`, selected by
+PAL skips quad rotation. `interfaces/audio/rotation`, selected by
 `ro.hardware.audio.primary=sheng`, delegates to the unchanged upstream
 `audio.primary.kalama` and forwards all four display angles to device-owned
 PAL. Device-only enum values 0x100..0x103 retain the original LR/RL ABI.
@@ -72,8 +71,7 @@ correct left/right placement at all four poses after reboot.
 The speaker format and matrix probes (removed from the tree; see Git history)
 targeted the stock MFC and tested coefficient tables without changing saved
 Dolby settings. Those matrix experiments did not change audible placement
-and are not used by the production candidate. The channel playback probe
-accepts `on|off` and 1..8 rounds and does not alter saved mode or EQ.
+and are not used by the production candidate.
 
 ## Bluetooth headset volume during calls
 

@@ -10,13 +10,12 @@ while retaining its primary-display lock and stalled reacquiring that lock.
 Live stacks at 19 and 70 seconds showed the same wait. SurfaceFlinger waited for
 composer registration and `sys.boot_completed` remained unset.
 
-The device-owned Android integration patch
-`0004-sheng-dsi-submode-clock.patch` exports the existing per-submode clock from
-the selected source. It does not substitute the full timing clock, alter panel
+`dsi_conn_set_submode_blob_info()` in the kernel's `dsi_drm.c` now exports the existing
+per-submode clock from the selected source. It does not substitute the full timing clock, alter panel
 timings, relax DAL validation or change resource limits. The existing display
 module alone is rebuilt and copied identically into vendor_boot and vendor_dlkm;
 the core kernel image remains unchanged. ABI, BTF, module signature and matched
-image checks passed. Runtime display/boot validation remains pending.
+image checks passed.
 
 The error-path cleanup lock recursion is recorded separately; restoring the
 producer's required clock field does not itself fix that cleanup path.
@@ -50,8 +49,8 @@ With the corrected stock clock ABI, it now defaults on for native-resolution
 Native switching and 144 Hz sleep/wake passed kernel/HWC checks. The user
 confirmed normal output/touch before flashing and after the r6 reboot,
 including a physical power-button sleep/wake test at real 144 Hz.
-The refresh packager uses verified r5 as its base, changes composer, DAL, and DRM
-only, and preserves r5 audio, sensors, inode metadata, and other AVB descriptors.
+The r6 packager (since removed) used verified r5 as its base, changed composer, DAL, and DRM
+only, and preserved r5 audio, sensors, inode metadata, and other AVB descriptors.
 
 The 2026-11-07 focused build exposed an unqualified `move()` rejected by the
 current C++ compiler and a `libsdedrm` Make alias that is not exported after
@@ -59,7 +58,7 @@ preferred-prebuilt selection. The device snapshot now uses `std::move`, and
 the hardware helper requests the two installed library paths. The composer,
 DAL, and DRM outputs compiled successfully through the generated normal Ninja
 graph; the preferred device ELF inputs and installed outputs were verified.
-This is build validation; 144 Hz runtime validation is still pending.
+This is build validation; the runtime result is above.
 
 DSI mode data is validated in `HWDeviceDRM::Init` before the legacy void
 `InitializeConfigs` path. Bounds are checked before topology access, and stock
@@ -85,15 +84,13 @@ contains nonzero stock submode clocks for all seven native timings:
 | 48 | 396826 | 798748 |
 | 30 | 396826 | 798797 |
 
-Raw output is stored locally in
-`reports/device/native-refresh-kernel-mode-properties.txt`; it is not an image.
+The raw output is not in this tree.
 
 The temporary build reached real native 60, 90, 120, and 144 Hz, verified in
 DRM CRTC state and SurfaceFlinger. At 144 Hz, the display entered inactive
 state on sleep and became active again at the same timing on wake, with device
 composition and no observed resource-limit errors. A separate idle period
 ended in `mLastSleepReason=timeout` at the user's current 15-second timeout.
-Visual output and touch still require user confirmation.
 
 Revision r6 changes only the composer and the two compatible display libraries
 over r5. Its preferred inputs, image signatures, EROFS file readback, every

@@ -13,9 +13,9 @@ SHA-256 `22a3662e8e9f834a3c96895d795d0cfbb64f18087a14930fd2de0c17b888ffe4`.
 Its vendor path, init service and policy are unchanged. The Make ELF guard
 remains enabled; no public source or OEM binary bytes are modified.
 
-The selective source preparer migrates only the known copy entry, appends the
+The selective source preparer (since removed) migrated only the known copy entry, appended the
 new module while preserving other root declarations and product lines, and
-checks this Blueprint and ELF in the normal build source-mirror scope.
+checked this Blueprint and ELF in the normal build source-mirror scope.
 Temporary ROM reconciliation checks preserve an unrelated product line and
 module, preserve the ELF bytes, and confirm that a second preparation changes
 no file content. These are source reconciliation checks, not compilation or

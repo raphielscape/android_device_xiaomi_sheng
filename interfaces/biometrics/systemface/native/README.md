@@ -1,16 +1,14 @@
 # Native FaceUnlock protocol
 
-This is a source-owned Android Face V5 provider/session, not a TrustAgent or a
-Settings entry. It is currently a **non-product candidate**: registration,
-real capture, persistent per-user storage and genuine credential-HAT positive
-validation must be completed before product enablement. The interfaces for a
-real capture driver and a repository are explicit; test-only implementations
-are never installed as a Face service.
+This is a source-owned Android Face V5 provider and session, not a TrustAgent or a
+Settings entry. `lineage_sheng.mk` installs it through `ShengFaceUnlock`, which links
+`ShengNativeFaceProtocol` and requires the `sheng-face` service. PixelOS does not
+install it.
 
-`ShengNativeFaceProtocol` and `ShengNativeFaceProtocolProbe` build through normal
-Soong. Neither is in `PRODUCT_PACKAGES`. The probe can run through app_process
-with the original services.jar in its classpath. It does not register a service,
-open cameras, take images, enroll faces, modify Settings or grant trust.
+`ShengNativeFaceProtocolProbe` is a test module and is not in `PRODUCT_PACKAGES`. It can
+run through app_process with the original services.jar in its classpath. It does not
+register a service, open cameras, take images, enroll faces, modify Settings or grant
+trust. Its test-only implementations are never installed as a Face service.
 
 The provider reports one CONVENIENCE sensor, sensor 1 (fingerprint uses 0), a
 single enrollment and HAL-owned native preview. It does not support public
@@ -40,13 +38,9 @@ with an invalid token. Its repository and capture are test-only. They are not
 evidence of persistent-storage, enrollment or real identity accuracy.
 
 Native enrollment requires a real Surface from enrollWithOptions. Legacy
-NativeHandle enrollment fails explicitly. Attention/debug features are not
-implemented and are rejected; diverse-pose collection and its actual guidance
-must be completed with the real capture driver before product enablement. Native
-Settings's attention capability resource must accurately describe the engine.
+NativeHandle enrollment fails explicitly. Attention and debug features are not
+implemented and are rejected. The attention capability resource of Settings must
+describe the engine accurately.
 
-Remaining: production repository, actual camera/engine driver, policy/privacy
-callbacks and native preview transforms; finish feature semantics and negative
-tests; service startup/VINTF/SELinux, normal builds, package/AVB validation and
-announced installation. Then a human performs credential confirmation, native
-enrollment and Keyguard tests. r42 remains installed until that candidate is ready.
+Still open: a human performs credential confirmation, native enrollment and Keyguard
+tests on a LineageOS build.

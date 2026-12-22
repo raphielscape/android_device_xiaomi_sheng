@@ -9,7 +9,7 @@ Independent read-only queries of unchanged OEM calibration confirm that deep
 buffer graph A1000001 has DAP instance 4615, while low-latency A100000E and
 generic A1000014 do not, even with speaker DevicePP AC000002 selected.
 
-The device tree explicitly sets audio.deep_buffer.media=false. The unchanged
+Before r52, the device tree set audio.deep_buffer.media=false. The unchanged
 upstream AudioPolicyConfig reads this property for each output selection.
 AudioPolicyManager::getOutputForDevice uses DEEP_BUFFER for stereo MUSIC only
 when the requested flags are NONE and sample rate is supported. Explicit FAST,
@@ -27,11 +27,12 @@ and shows parameter 10904 written/read back as 0 then 1 twice, all result=0 and
 matches=1. Subsequent direct GETs after playback paused returned -22; those
 are not an active-graph success claim. Trace property was reset to false.
 
-Evidence lives in reports/device/20261111-simple/dolby-cross-app-r51:
+The evidence is not in this tree. In the original build workspace it was in
+reports/device/20261111-simple/dolby-cross-app-r51:
 douyin-audioflinger.txt, douyin-audiopolicy.txt, douyin-dsp-session-scan.txt,
 acdb-*-stock.txt, douyin-trial-accepted-audiopolicy.txt and
-douyin-trial-accepted-dsp.txt. The read-only probes are compiled from device-tree
-tools; no public sources, stock calibration or original libraries were edited.
+douyin-trial-accepted-dsp.txt. The read-only probes were compiled from device-tree
+tools that are now removed; no public sources, stock calibration or original libraries were edited.
 
 Normal vendor/build.prop build passed in 1:35; the scoped mirror matches its
 one input and the fresh public audit confirms all 1243 repositories clean.

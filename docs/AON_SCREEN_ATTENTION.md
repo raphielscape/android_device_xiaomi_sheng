@@ -38,7 +38,7 @@ is in /root/sheng-lineage/aon-review-20261107, with stock input unchanged.
 
 ## Integration and limits
 
-The proprietary extraction list relocates only this APK to system_ext/app;
+The proprietary extraction list keeps this APK in product/app;
 standard extract-utils uses the platform certificate. The extraction hook's
 postprocess import is corrected from the removed scripts directory to tools.
 A section-limited, no-cleanup extraction must retain existing vendor inputs.
@@ -58,7 +58,7 @@ extracts and validates the installed system package. AttentionManager resolves
 its standard intent and BIND_ATTENTION_SERVICE protection without running checks.
 
 Section-limited extraction with --no-cleanup succeeded. The generated vendor
-module is MiAONService, system_ext_specific=true, certificate=platform,
+module is MiAONService, product_specific=true, certificate=platform,
 dex_preopt.enabled=false. The source APK is byte-identical to stock (131486
 bytes, SHA256 recorded above). Existing vendor inputs and the device GSL/Dolby
 postprocessing remain preserved. The proprietary source and generated recipe

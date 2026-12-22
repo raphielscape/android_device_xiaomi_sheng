@@ -8,16 +8,15 @@ and fg2_soh also report 93. The aggregate SOH is authoritative for this
 device; no capacity-ratio estimate or synthetic sysfs value is used.
 
 The device-owned health executable has a distinct .sheng filename and init RC.
-It uses init override to replace vendor.health-default and vendor.charger,
-retaining the original QTI module's IHealth/default version5 manifest and
-charger suspend behavior. Keeping the QTI module supplies its original manifest
-without duplicate declarations; its normal init services are replaced before
-class startup. Its main.cpp
+It defines `vendor.health-default` and `vendor.charger`, and installs its own
+IHealth/default version 5 manifest. The product does not install the QTI service.
+Its main.cpp
 is based on the unmodified pinned QTI source (SHA256
 fc0e48a388eef1a60217d20191d9cd65667accda4a3b00c04b3a514dc7821a88)
-and adds the stock SOH path before BatteryMonitor initialization. The inherited
+and adds the stock SOH path before BatteryMonitor initialization. It also corrects
+the charge counter, charge status and current readings. The inherited
 unused prop_str declaration is removed so the current -Wall/-Werror build passes. The ordinary
-system product selects this module; recovery retains the upstream module.
+system product selects this module; recovery uses `android.hardware.health-service.qti_recovery`.
 The existing pinned QTI policy already grants the health domain read-only
 access to this battery sysfs label; no extra health permissions are added.
 Installation, runtime property return and UI acceptance remain

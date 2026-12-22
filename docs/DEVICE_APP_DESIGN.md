@@ -1,5 +1,9 @@
 # Device-owned application design
 
+Current state (2026-12-22): the installed apps target the API level of the ROM, not API 1.
+The ShengFaceLab test app is no longer built. ROM patches change the WindowManager Shell
+code in SystemUI for desktop mode. The text below keeps the requirements as recorded.
+
 User requirements recorded on 2026-11-10 apply to Dolby, future FaceUnlock and
 other device repair/settings applications developed in this tree.
 

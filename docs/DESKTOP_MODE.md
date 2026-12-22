@@ -1,8 +1,8 @@
 # Desktop mode
 
-Open Settings → System → Interactive → Desktop mode. The main switch controls the built-in display and defaults to off. The system stores the manual choice in `Settings.Global.sheng_desktop_enabled`. External displays use Android's existing external desktop policy.
+Open Settings → System → Interaction → Desktop mode. The main switch controls the built-in display and defaults to off. The system stores the manual choice in `Settings.Global.sheng_desktop_enabled`. External displays use Android's existing external desktop policy.
 
-`sheng_desktop_auto_keyboard` is a separate opt-in. When enabled, an active full physical keyboard requests desktop mode; detaching it restores the separately stored manual choice. With the option off, attaching or waking with a keyboard must keep the built-in display in its selected mode.
+The manual choice is the only control. Attaching, detaching or waking with a keyboard must keep the built-in display in its selected mode.
 
 Add the Desktop mode and Dolby Atmos tiles from the Quick Settings editor. They show the current feature state and are not added automatically.
 
@@ -18,7 +18,7 @@ The tablet follows the AOSP profile "desktop windowing-first large screen" ([des
 | `config_isDesktopModeDevOptionSupported` | `false` | The Settings switch is the only control. |
 | `config_maxDesktopWindowingActiveTasks` | `6` | At most six desktop windows are visible. The system minimizes the oldest one when a seventh opens. This bounds the memory of visible apps on 8 GB. |
 
-The ROM defaults stay: multi-window is on, the `android.software.freeform_window_management` feature is present and `config_maxDesktopWindowingDesks` is 4. The display is 956 dp wide (the minimum is 600 dp) and the device is not low-RAM. On build 20261219-0154 every `com.android.window.flags` desktop flag is enabled and read-only.
+The ROM defaults stay: multi-window is on, the `android.software.freeform_window_management` feature is present and `config_maxDesktopWindowingDesks` is 4. The smallest width is 813 dp at the default 400 dpi (the minimum is 600 dp) and the device is not low-RAM. On build 20261219-0154 every `com.android.window.flags` desktop flag is enabled and read-only.
 
 `properties/system.prop` also sets `persist.wm.debug.desktop_mode_enforce_device_restrictions=false`. It is a workaround for the bundled launcher, which reads the wrong resource ID. The override has a side effect: SystemUI and the launcher then treat every display as desktop capable and skip the per-display eligibility check of the window manager. Test an external monitor in mirror mode when one is available. `tools/test_sheng_desktop_config.py` checks that the overlay keys stay set, so the override never hides a missing key.
 

@@ -15,6 +15,6 @@ If the pen refuses an allocation or returns an invalid or repeated MIPP ID, the 
 
 If a Pro accessory reply times out after the write completes, that command is unavailable until the next GATT session. Writing and other accessory commands can continue.
 
-Dock pairing reads the hall sensors and charger `pen_mac`, then uses Android LE bonding and the standard confirmation dialog. Handwriting recognition comes from the selected input method.
+Dock pairing reads the hall sensors and charger `pen_mac`, then uses Android LE bonding. The app confirms the pairing itself when the charger identifies the attached pen. If it cannot, it shows the system pairing dialog. Handwriting recognition comes from the selected input method.
 
 See [controller lifecycle](STYLUS_SERVICE.md), [protocol and model IDs](ORDINARY_FOCUS_PEN_OFFLINE.md), [controls](../PEN_CONTROLS.md), and [settings](PEN_SETTINGS.md).

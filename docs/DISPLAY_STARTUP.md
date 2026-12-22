@@ -29,9 +29,9 @@ for the first commit.
 The correction retains the actual preferred boot mode (120 Hz on sheng) along
 with native-resolution 60 Hz, preserving original IDs and the raw-config map.
 It lets the normal HWC path defer the framework's 60 Hz request until after
-the first commit. The 144 Hz mode is excluded, unadvertised switches are
-rejected, and external displays are unchanged. The framework default and peak
-remain 60 Hz. The r4 reboot passed: the user saw a normal desktop without an
+the first commit. The r4 build excluded the 144 Hz mode, rejected
+unadvertised switches, and kept the framework default and peak at 60 Hz. The current
+tree advertises 60/90/120/144 Hz and sets the default and peak to 144 Hz. The r4 reboot passed: the user saw a normal desktop without an
 extra off/on cycle, and two cover close/open cycles displayed normally. The
 active mode was 60 Hz, with no SurfaceFlinger backdoor override. High-refresh
 support beyond this preferred-mode handoff remains a separate task.
