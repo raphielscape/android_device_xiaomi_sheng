@@ -1,10 +1,10 @@
 # Sheng LHDC V5 hardware offload
 
-**Not usable on the current baseline.** The patches target the pre-QPR2 Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae`. They do not apply to the pinned QPR2 revision `2bb042b42ded8d978a038e95b944f2663e8c5123`, and `build.sh` stops at its revision check. Rebase them first.
+**Not usable at the moment.** The patches were made for PixelOS and target its Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae`. They do not apply to the Bluetooth module in this tree, and `build.sh` stops at its revision check. Rebase them first. They also need a Bluetooth module that we build, so set `HELLUVA_GOOGLE_MODULES := false`: nobody can patch the module that Google signs.
 
-From a synced PixelOS tree, run `build.sh /absolute/path/to/new/out full` with Linux mount privileges. `modules` mode builds `com.android.bt`, `ShengDolby`, and `vendorimage`. Use a new output directory for each run.
+From the top of a synced tree, run `build.sh /absolute/path/to/new/out full` with Linux mount privileges. `modules` mode builds `com.android.bt`, `ShengDolby`, and `vendorimage`. Use a new output directory for each run.
 
-The script applies `pixelos-bt.patch` and `qti-controller.patch` to PixelOS Bluetooth revision `af925d08ea46426e27b1dc6f8d15e7a7f1b2f7ae` in a private mount namespace and generates the QTI NDK bindings. The [normal ROM build](../../BUILD.md) installs the LHDC audio policy without those Bluetooth changes. Ship the patched Bluetooth APEX, vendor audio policy and libraries, and headset effects app together.
+The script applies `pixelos-bt.patch` and `qti-controller.patch` to `packages/modules/Bluetooth` in a private mount namespace and generates the QTI NDK bindings. The [normal ROM build](../../BUILD.md) installs the LHDC audio policy without those Bluetooth changes. Ship the patched Bluetooth APEX, vendor audio policy and libraries, and headset effects app together.
 
 The QTI declarations in `aidl/vendor/qti/hardware/bluetooth/audio` retain their original package names. They come from the Onyx interface reference at `8f3e8423fe0ab3d4da4d649a7f7ae9574661c4f1` (interface patch SHA-256 `21a563e20c23986b9e4a739a06d182e7566e9579c54f1224fc3f8b0e31694064`). `os3-lhdc-capability.parcel` is the capability object serialized by the stock Sheng audio library.
 
