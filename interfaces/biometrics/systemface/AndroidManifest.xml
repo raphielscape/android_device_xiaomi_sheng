@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.sheng.faceunlock" android:sharedUserId="android.uid.system"
+    package="com.helluva.sheng.faceunlock" android:sharedUserId="android.uid.system"
     android:versionCode="1" android:versionName="0.1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -21,9 +21,9 @@
             <meta-data android:name="com.android.settings.icon_tintable" android:value="true" />
             <meta-data android:name="com.android.settings.order" android:value="-40" />
         </activity>
-        <activity android:name="org.lineageos.sheng.facelab.FaceUnlockActivity"
+        <activity android:name="com.helluva.sheng.facelab.FaceUnlockActivity"
             android:exported="false" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
-        <service android:name="org.lineageos.sheng.facelab.FaceUnlockService"
+        <service android:name="com.helluva.sheng.facelab.FaceUnlockService"
             android:permission="android.permission.BIND_TRUST_AGENT" android:exported="true">
             <intent-filter><action android:name="android.service.trust.TrustAgentService" /></intent-filter>
             <meta-data android:name="android.service.trust.trustagent" android:resource="@xml/trust_agent" />

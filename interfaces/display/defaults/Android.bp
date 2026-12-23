@@ -16,13 +16,13 @@ android_app {
     certificate: "platform",
     privileged: true,
     system_ext_specific: true,
-    required: ["privapp-permissions-org.lineageos.sheng.displaydefaults.xml"],
+    required: ["privapp-permissions-com.helluva.sheng.displaydefaults.xml"],
     optimize: { enabled: false },
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.sheng.displaydefaults.xml",
+    name: "privapp-permissions-com.helluva.sheng.displaydefaults.xml",
     system_ext_specific: true,
     sub_dir: "permissions",
-    src: "privapp-permissions-org.lineageos.sheng.displaydefaults.xml",
+    src: "privapp-permissions-com.helluva.sheng.displaydefaults.xml",
 }

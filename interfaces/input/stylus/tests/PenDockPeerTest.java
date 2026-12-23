@@ -1,9 +1,9 @@
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 import java.util.HashMap;
 import java.util.Map;
-import org.lineageos.sheng.pen.charge.ChargeStatus;
-import org.lineageos.sheng.pen.charge.PenDockPeer;
+import com.helluva.sheng.pen.charge.ChargeStatus;
+import com.helluva.sheng.pen.charge.PenDockPeer;
 
 public final class PenDockPeerTest {
     private static int checks;

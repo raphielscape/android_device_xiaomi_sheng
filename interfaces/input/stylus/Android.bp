@@ -25,16 +25,16 @@ android_app {
         "ShengStylusSupport",
         "ShengPenChargeSupport",
         "helluva-accessory",
-        "vendor.lineage.sheng.stylus-V1-java",
+        "vendor.helluva.sheng.stylus-V1-java",
     ],
-    required: ["privapp-permissions-org.lineageos.sheng.stylus.xml"],
+    required: ["privapp-permissions-com.helluva.sheng.stylus.xml"],
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.sheng.stylus.xml",
+    name: "privapp-permissions-com.helluva.sheng.stylus.xml",
     system_ext_specific: true,
     sub_dir: "permissions",
-    src: "privapp-permissions-org.lineageos.sheng.stylus.xml",
+    src: "privapp-permissions-com.helluva.sheng.stylus.xml",
 }
 
 cc_library_static {
@@ -56,12 +56,12 @@ cc_library_static {
 }
 
 aidl_interface {
-    name: "vendor.lineage.sheng.stylus",
-    srcs: ["aidl/vendor/lineage/sheng/stylus/*.aidl"],
+    name: "vendor.helluva.sheng.stylus",
+    srcs: ["aidl/vendor/helluva/sheng/stylus/*.aidl"],
     local_include_dir: "aidl",
     vendor_available: true,
     stability: "vintf",
-    owner: "lineage",
+    owner: "helluva",
     min_sdk_version: "35",
     frozen: true,
     backend: {
@@ -88,7 +88,7 @@ aidl_interface {
 }
 
 cc_binary {
-    name: "vendor.lineage.sheng.stylus-service",
+    name: "vendor.helluva.sheng.stylus-service",
     min_sdk_version: "35",
     vendor: true,
     relative_install_path: "hw",
@@ -98,10 +98,10 @@ cc_binary {
         "libbase",
         "liblog",
         "libbinder_ndk",
-        "vendor.lineage.sheng.stylus-V1-ndk",
+        "vendor.helluva.sheng.stylus-V1-ndk",
     ],
-    init_rc: ["native/vendor.lineage.sheng.stylus-service.rc"],
-    vintf_fragments: ["native/vendor.lineage.sheng.stylus-service.xml"],
+    init_rc: ["native/vendor.helluva.sheng.stylus-service.rc"],
+    vintf_fragments: ["native/vendor.helluva.sheng.stylus-service.xml"],
     cflags: [
         "-Wall",
         "-Wextra",

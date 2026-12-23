@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.face;
+package com.helluva.sheng.face;
 
-import org.lineageos.sheng.facelab.FaceLandmarkPose;
+import com.helluva.sheng.facelab.FaceLandmarkPose;
 
 public final class EnrollmentPoseTests {
     private static int checks;

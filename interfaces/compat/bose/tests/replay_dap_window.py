@@ -57,7 +57,7 @@ def speaker_observation(policy, flinger):
     if int(fx_session) != int(session) or (flag == 'y') != (enabled == 'Enabled'):
         raise ValueError('policy and flinger disagree about DAP')
     owner = one(r'^\s*(\d+) +10 +yes +yes +\d+ +\d+$', block)
-    one(rf'^ +{owner} +\d+ +org\.lineageos\.sheng\.dolby$', flinger)
+    one(rf'^ +{owner} +\d+ +com\.helluva\.sheng\.dolby$', flinger)
     return dict(io=int(io), mix_port=int(mix), speaker_device_port=int(sink),
                 **client, dap_session=int(session), dap_effect_id=int(effect),
                 dap_impl=IMPL, dap_type=TYPE, dap_enabled=(flag == 'y'), controller_pid=int(owner))

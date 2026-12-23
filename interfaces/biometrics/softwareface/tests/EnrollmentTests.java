@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.facelab;
+package com.helluva.sheng.facelab;
 
 /** Synthetic geometry and credential/camera lifecycle; no face or credential data. */
 public final class EnrollmentTests {

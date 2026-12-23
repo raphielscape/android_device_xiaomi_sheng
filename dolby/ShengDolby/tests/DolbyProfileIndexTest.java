@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.dolby;
+package com.helluva.sheng.dolby;
 
 public final class DolbyProfileIndexTest {
     public static void main(String[] args) {

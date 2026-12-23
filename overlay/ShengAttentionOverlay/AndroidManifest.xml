@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.overlay.sheng.attention">
+    package="com.helluva.sheng.overlay.attention">
     <application android:hasCode="false" />
     <!-- Apply the stock attention service after the board framework defaults. -->
     <overlay android:isStatic="true" android:priority="900"

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.dolby;
+package com.helluva.sheng.dolby;
 
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;

@@ -3,7 +3,7 @@
 set -euo pipefail
 serial=${1:?ADB serial}; route=${2:?speaker, wired, usb or a2dp}; out=${3:?new evidence directory}
 case "$route" in speaker|wired|usb|a2dp) ;; *) exit 2;; esac
-adb=("${ADB:-adb}" -s "$serial"); pkg=org.lineageos.sheng.harmanprobe
+adb=("${ADB:-adb}" -s "$serial"); pkg=com.helluva.sheng.harmanprobe
 shell() { "${adb[@]}" shell "$@"; }
 [[ $(shell getprop ro.product.device | tr -d '\r') == sheng ]]
 mkdir "$out"; cd "$out"

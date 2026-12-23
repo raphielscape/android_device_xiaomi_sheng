@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 /** Exhaustive host check of the panel frequency request queue; no hardware. */
 public final class PenFrequencyRequestsTest {

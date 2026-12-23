@@ -5,7 +5,7 @@ from subprocess import run
 from tempfile import TemporaryDirectory
 
 TESTS = Path(__file__).resolve().parent
-PKG = 'org.lineageos.sheng.dolby'
+PKG = 'com.helluva.sheng.dolby'
 STUBS = {
     'android.content.SharedPreferences': '''public class SharedPreferences {
         Integer value;

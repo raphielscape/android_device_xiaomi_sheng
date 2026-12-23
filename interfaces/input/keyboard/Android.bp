@@ -9,7 +9,7 @@ android_app {
     system_ext_specific: true,
     required: [
         "init.sheng-keyboard-presence.rc",
-        "privapp-permissions-org.lineageos.sheng.keyboard.xml",
+        "privapp-permissions-com.helluva.sheng.keyboard.xml",
     ],
 }
 
@@ -21,8 +21,8 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.sheng.keyboard.xml",
-    src: "privapp-permissions-org.lineageos.sheng.keyboard.xml",
+    name: "privapp-permissions-com.helluva.sheng.keyboard.xml",
+    src: "privapp-permissions-com.helluva.sheng.keyboard.xml",
     sub_dir: "permissions",
     system_ext_specific: true,
 }

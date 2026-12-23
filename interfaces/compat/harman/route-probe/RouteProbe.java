@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.harmanprobe;
+package com.helluva.sheng.harmanprobe;
 
 import android.app.Activity;
 import android.media.AudioAttributes;

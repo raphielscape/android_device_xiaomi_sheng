@@ -1,4 +1,4 @@
-package org.lineageos.sheng.batterymodes;
+package com.helluva.sheng.batterymodes;
 
 import android.app.Application;
 import android.content.*;

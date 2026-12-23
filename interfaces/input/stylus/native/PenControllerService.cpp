@@ -3,7 +3,7 @@
 #include "PenController.h"
 #include "PenHidEndpoint.h"
 #include "PenLeaseJournal.h"
-#include <aidl/vendor/lineage/sheng/stylus/BnPenController.h>
+#include <aidl/vendor/helluva/sheng/stylus/BnPenController.h>
 #include <android-base/logging.h>
 #include <android-base/unique_fd.h>
 #include <android/binder_ibinder.h>
@@ -19,7 +19,7 @@
 #include <thread>
 
 namespace {
-using aidl::vendor::lineage::sheng::stylus::BnPenController;
+using aidl::vendor::helluva::sheng::stylus::BnPenController;
 using namespace sheng::stylus;
 using ndk::ScopedAStatus;
 using ndk::SpAIBinder;

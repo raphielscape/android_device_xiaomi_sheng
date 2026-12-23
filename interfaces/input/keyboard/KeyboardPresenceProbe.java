@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.keyboard;
+package com.helluva.sheng.keyboard;
 
 import android.net.LocalServerSocket;
 import android.os.IBinder;

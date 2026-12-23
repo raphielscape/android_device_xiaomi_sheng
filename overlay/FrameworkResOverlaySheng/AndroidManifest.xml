@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.overlay.sheng.framework">
+    package="com.helluva.sheng.overlay.framework">
     <application android:hasCode="false" />
     <overlay android:isStatic="true" android:priority="800"
         android:targetPackage="android" android:targetName="XiaomiFrameworkResOverlay" />

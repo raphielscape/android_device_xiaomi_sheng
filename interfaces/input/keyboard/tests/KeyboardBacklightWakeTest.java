@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.keyboard;
+package com.helluva.sheng.keyboard;
 
 public final class KeyboardBacklightWakeTest {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }

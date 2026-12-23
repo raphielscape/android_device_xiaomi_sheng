@@ -1,0 +1,8 @@
+<permissions>
+    <privapp-permissions package="com.helluva.sheng.stylus">
+        <permission name="android.permission.BLUETOOTH_PRIVILEGED" />
+        <permission name="android.permission.LOCAL_MAC_ADDRESS" />
+        <permission name="android.permission.RESTRICT_DISPLAY_MODES" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

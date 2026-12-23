@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 
-PACKAGE = "org.lineageos.sheng.dolby"
+PACKAGE = "com.helluva.sheng.dolby"
 SOURCE = Path(__file__).resolve().parents[1] / "src" / PACKAGE.replace(".", "/")
 STUBS = {
     "android.media.AudioDeviceInfo": """

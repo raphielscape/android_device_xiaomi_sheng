@@ -27,7 +27,7 @@ if not javac or not java:
     parser.error(f'java and javac are required in {jdk_bin or "PATH"}')
 os.environ.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
 fixtures = {
-'org/lineageos/sheng/stylus/PenChargingMonitor.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenChargingMonitor.java': '''package com.helluva.sheng.stylus;
 // The separate read-only UI is compiled against Android by the UI builder.
 class PenChargingMonitor { PenChargingMonitor(android.content.Context context){} }
 ''',
@@ -206,43 +206,43 @@ public class BluetoothGatt {
  public void close(){closes++;if(failClose)throw new IllegalStateException("Bluetooth close unavailable");}
 }
 ''',
-'vendor/lineage/sheng/stylus/IPenController.java': '''package vendor.lineage.sheng.stylus;
+'vendor/helluva/sheng/stylus/IPenController.java': '''package vendor.helluva.sheng.stylus;
 import android.os.Binder;
 public interface IPenController{int APPLIED=0,DEFERRED=1,BUSY=2,INVALID=3,ERROR=4;
  class Stub {public static IPenController asInterface(Object value){return (IPenController)value;}}
  int acquire(Binder owner,int product,String address)throws Exception;int setMode(Binder owner,int mode,int value)throws Exception;
  int release(Binder owner)throws Exception;long getForwardedCount(Binder owner)throws Exception;}
 ''',
-'org/lineageos/sheng/stylus/DisplayRateLease.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/DisplayRateLease.java': '''package com.helluva.sheng.stylus;
 import android.content.Context;
 public class DisplayRateLease{static android.view.Display display;private boolean held;
  public DisplayRateLease(Context c){}public void acquire(float rate){held=true;display.rate=rate;}public void close(){if(held){display.rate=144;held=false;}}}
 ''',
-'org/lineageos/sheng/stylus/PenInputCutover.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenInputCutover.java': '''package com.helluva.sheng.stylus;
 final class PenInputCutover {
  static boolean allowed=true;
  static boolean ready(android.content.Context context){return allowed;}
 }
 ''',
-'org/lineageos/sheng/stylus/PenPanelObserver.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenPanelObserver.java': '''package com.helluva.sheng.stylus;
 import android.os.Handler;import java.util.function.IntConsumer;
 public class PenPanelObserver{static PenPanelObserver latest;private final IntConsumer callback;boolean active,failClose;
  PenPanelObserver(Handler h,IntConsumer cb){callback=cb;latest=this;}void start(){active=true;}void close(){active=false;if(failClose)throw new IllegalStateException("observer close unavailable");}void event(int value){if(active)callback.accept(value);}}
 ''',
-'org/lineageos/sheng/stylus/PenShortcutController.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenShortcutController.java': '''package com.helluva.sheng.stylus;
 class PenShortcutController {static PenShortcutController latest;boolean available,closed;PenModel model;int reports;
  java.util.function.Consumer<Boolean> pointer;java.util.function.IntConsumer haptic;
  PenShortcutController(android.content.Context context,android.os.Handler actor,java.util.function.IntConsumer feedback,java.util.function.Consumer<Boolean> pointerMode,java.util.function.Consumer<Boolean> pointerButton){latest=this;pointer=pointerMode;haptic=feedback;}
  void setModel(PenModel value){model=value;}void setPointerIdentity(int product,String address){}void setAvailable(boolean value){available=value;}
  void report(byte[] value){if(available&&!closed)reports++;}void close(){closed=true;available=false;}}
 ''',
-'org/lineageos/sheng/pen/controls/PenControlsSettings.java': '''package org.lineageos.sheng.pen.controls;
+'com/helluva/sheng/pen/controls/PenControlsSettings.java': '''package com.helluva.sheng.pen.controls;
 public class PenControlsSettings{public static int vibration(android.content.Context context,int user){return 3;}
  public static int sensitivity(android.content.Context context,int user){return 2;}}
 ''',
-'org/lineageos/sheng/stylus/PenActorTest.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenActorTest.java': '''package com.helluva.sheng.stylus;
 import android.bluetooth.*;import android.os.*;import android.content.Context;import android.hardware.display.DisplayManager;import android.view.Display;
-import vendor.lineage.sheng.stylus.IPenController;import java.util.*;
+import vendor.helluva.sheng.stylus.IPenController;import java.util.*;
 public class PenActorTest {
  static int checks; static void check(boolean value,String reason){checks++;if(!value)throw new AssertionError(reason);}
  static class Native implements IPenController {
@@ -558,7 +558,7 @@ public class PenActorTest {
 public static void main(String[] args)throws Exception{dockWake();failures();ordinary();pressureReferenceFallback();nativePauseRecovery();deferredActive();delayedGuardOff();pointerOffRetry();if(args.length>0){screenOffWake();setupOffWake();initialScreenAckOff();dockedScreenWake();statusAckReordered();ordinaryWake();screenWriteTimeout();}cleanupFailures();activeStateOrder();unavailableDock();displayConstraintLoss();transitionStress();PenApplicationTest.run();System.out.println("PASS actor_checks="+checks+" hardware_tested=false");}
 }
 ''',
-'org/lineageos/sheng/stylus/PenApplicationTest.java': '''package org.lineageos.sheng.stylus;
+'com/helluva/sheng/stylus/PenApplicationTest.java': '''package com.helluva.sheng.stylus;
 import android.bluetooth.*;import android.os.*;import android.hardware.display.DisplayManager;
 import java.lang.reflect.Field;import java.util.*;
 public class PenApplicationTest {
@@ -615,15 +615,15 @@ public class PenApplicationTest {
 }
 '''
 }
-actual = [SOURCE/'app/org/lineageos/sheng/stylus/PenGattSession.java',
-          SOURCE/'app/org/lineageos/sheng/stylus/ShengStylusApplication.java',
-          SOURCE/'src/org/lineageos/sheng/stylus/PenModel.java',
-          SOURCE/'src/org/lineageos/sheng/stylus/MippProfile.java',
-          SOURCE/'src/org/lineageos/sheng/stylus/PenWakeGate.java',
-          SOURCE/'src/org/lineageos/sheng/stylus/PenFeatureCommands.java',
-          SOURCE/'src/org/lineageos/sheng/stylus/PenFrequencyRequests.java',
-          SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java',
-          SOURCE.parent/'pen/common/org/lineageos/sheng/pen/charge/PenDockPeer.java']
+actual = [SOURCE/'app/com/helluva/sheng/stylus/PenGattSession.java',
+          SOURCE/'app/com/helluva/sheng/stylus/ShengStylusApplication.java',
+          SOURCE/'src/com/helluva/sheng/stylus/PenModel.java',
+          SOURCE/'src/com/helluva/sheng/stylus/MippProfile.java',
+          SOURCE/'src/com/helluva/sheng/stylus/PenWakeGate.java',
+          SOURCE/'src/com/helluva/sheng/stylus/PenFeatureCommands.java',
+          SOURCE/'src/com/helluva/sheng/stylus/PenFrequencyRequests.java',
+          SOURCE.parent/'pen/common/com/helluva/sheng/pen/charge/ChargeStatus.java',
+          SOURCE.parent/'pen/common/com/helluva/sheng/pen/charge/PenDockPeer.java']
 with tempfile.TemporaryDirectory(prefix='sheng-actor-') as workdir:
     work = Path(workdir)
     sources = []
@@ -636,6 +636,6 @@ with tempfile.TemporaryDirectory(prefix='sheng-actor-') as workdir:
     compiled = subprocess.run([javac, '-encoding', 'UTF-8', '-d', classes, *sources, *actual])
     if compiled.returncode:
         raise SystemExit(compiled.returncode)
-    result = subprocess.run([java, '-cp', classes, 'org.lineageos.sheng.stylus.PenActorTest',
+    result = subprocess.run([java, '-cp', classes, 'com.helluva.sheng.stylus.PenActorTest',
                              *(['--power-lifecycle'] if args.power_lifecycle else [])])
     raise SystemExit(result.returncode)

@@ -5,7 +5,7 @@ package {
 
 filegroup {
     name: "sheng-native-face-match-source",
-    srcs: ["src/org/lineageos/sheng/facelab/MatchSession.java"],
+    srcs: ["src/com/helluva/sheng/facelab/MatchSession.java"],
     visibility: ["//device/xiaomi/sheng/interfaces/biometrics/systemface/native:__pkg__"],
 }
 
@@ -47,7 +47,7 @@ android_app {
     compile_multilib: "64",
     use_embedded_native_libs: true,
     optimize: { enabled: false },
-    required: ["privapp-permissions-org.lineageos.sheng.faceunlock.xml", "sheng-face",
+    required: ["privapp-permissions-com.helluva.sheng.faceunlock.xml", "sheng-face",
                "ShengNativeFaceBootstrap", "sheng-face-native-fragment"],
 }
 
@@ -68,7 +68,7 @@ android_app {
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.sheng.faceunlock.xml",
+    name: "privapp-permissions-com.helluva.sheng.faceunlock.xml",
     src: "privapp-permissions.xml",
     sub_dir: "permissions",
     system_ext_specific: true,

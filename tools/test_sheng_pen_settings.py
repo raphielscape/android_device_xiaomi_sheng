@@ -10,7 +10,7 @@ import tempfile
 
 DEVICE = Path(__file__).resolve().parents[1]
 STYLUS = DEVICE/'interfaces/input/stylus'
-CONTROLS = DEVICE/'interfaces/input/pen/common/org/lineageos/sheng/pen/controls'
+CONTROLS = DEVICE/'interfaces/input/pen/common/com/helluva/sheng/pen/controls'
 
 
 def enum_source(aidl):
@@ -32,7 +32,7 @@ def main():
     jdk = root/'prebuilts/jdk/jdk21/linux-x86/bin'
     aidl = args.interface/'aidl/com/helluva/accessory'
     sources = [CONTROLS/f'{name}.java' for name in ('PenControls', 'PenAppOverrides')]
-    sources += [STYLUS/f'src/org/lineageos/sheng/stylus/{name}.java'
+    sources += [STYLUS/f'src/com/helluva/sheng/stylus/{name}.java'
                 for name in ('PenCapabilities', 'PenInformation', 'PenModel', 'PenFeatureCommands')]
     sources.append(STYLUS/'tests/PenCapabilitiesTest.java')
     with tempfile.TemporaryDirectory(prefix='sheng-pen-settings-') as directory:
@@ -43,7 +43,7 @@ def main():
             sources.append(source)
         subprocess.run([jdk/'javac', '-encoding', 'UTF-8', '-d', work/'classes', *sources], check=True)
         subprocess.run([jdk/'java', '-cp', work/'classes',
-                        'org.lineageos.sheng.stylus.PenCapabilitiesTest'], check=True)
+                        'com.helluva.sheng.stylus.PenCapabilitiesTest'], check=True)
 
 
 if __name__ == '__main__':

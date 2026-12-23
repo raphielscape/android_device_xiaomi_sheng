@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.sheng.stylus" android:sharedUserId="android.uid.system"
+    package="com.helluva.sheng.stylus" android:sharedUserId="android.uid.system"
     android:versionCode="17" android:versionName="1.16">
     <uses-sdk android:minSdkVersion="35" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

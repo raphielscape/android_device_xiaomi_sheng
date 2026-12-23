@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.overlay.sheng.networkstack">
+    package="com.helluva.sheng.overlay.networkstack">
     <application android:hasCode="false" />
     <overlay android:isStatic="true" android:priority="800"
         android:targetPackage="com.android.networkstack"

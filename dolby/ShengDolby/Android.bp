@@ -15,13 +15,13 @@ android_app {
     target_sdk_version: "37",
     system_ext_specific: true,
     privileged: true,
-    required: ["privapp-permissions-org.lineageos.sheng.dolby.xml", "default-permissions-sheng-audio-route.xml"],
+    required: ["privapp-permissions-com.helluva.sheng.dolby.xml", "default-permissions-sheng-audio-route.xml"],
     overrides: ["AudioFX", "MusicFX"],
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.sheng.dolby.xml",
-    src: "privapp-permissions-org.lineageos.sheng.dolby.xml",
+    name: "privapp-permissions-com.helluva.sheng.dolby.xml",
+    src: "privapp-permissions-com.helluva.sheng.dolby.xml",
     sub_dir: "permissions",
     system_ext_specific: true,
 }

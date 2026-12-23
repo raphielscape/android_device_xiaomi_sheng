@@ -166,7 +166,7 @@ public static Toast makeText(android.content.Context context,int text,int durati
 public class ScreenshotHelper {public static int screenshots;
 public ScreenshotHelper(android.content.Context context){}
 public void takeScreenshot(int source,android.os.Handler handler,Object consumer){screenshots++;}}''',
-    'org/lineageos/sheng/pen/controls/PenControlsSettings.java': '''package org.lineageos.sheng.pen.controls;
+    'com/helluva/sheng/pen/controls/PenControlsSettings.java': '''package com.helluva.sheng.pen.controls;
 public class PenControlsSettings {
 public static final java.util.Map<PenControls.Gesture,PenControls.Action> actions=new java.util.HashMap<>();
 public static int vibrationLevel=0;
@@ -174,19 +174,19 @@ public static String selectedApps;
 public static int vibration(android.content.Context context,int user){return vibrationLevel;}
 public static PenControls.Action action(android.content.Context context,PenControls.Gesture gesture,int user){return actions.getOrDefault(gesture,gesture.fallback);}
 public static String read(android.content.Context context,String key,int user){return key.equals(PenControls.APP_OVERRIDES)?selectedApps:null;}}''',
-    'org/lineageos/sheng/pen/controls/PenMenuApps.java': '''package org.lineageos.sheng.pen.controls;
+    'com/helluva/sheng/pen/controls/PenMenuApps.java': '''package com.helluva.sheng.pen.controls;
 public class PenMenuApps {public static void launch(android.content.Context context,PenMenuEntry entry,int user){}}''',
-    'org/lineageos/sheng/stylus/R.java': '''package org.lineageos.sheng.stylus;
+    'com/helluva/sheng/stylus/R.java': '''package com.helluva.sheng.stylus;
 public class R {public static class string {public static final int menu_app_unavailable_hint=1,action_unavailable=2;}}''',
-    'org/lineageos/sheng/stylus/PenSettingsPage.java': '''package org.lineageos.sheng.stylus;
+    'com/helluva/sheng/stylus/PenSettingsPage.java': '''package com.helluva.sheng.stylus;
 class PenSettingsPage {static android.content.Intent intent(){return new android.content.Intent("pen settings");}}''',
-    'org/lineageos/sheng/stylus/PenShortcutMenu.java': '''package org.lineageos.sheng.stylus;
+    'com/helluva/sheng/stylus/PenShortcutMenu.java': '''package com.helluva.sheng.stylus;
 public class PenShortcutMenu {public static PenShortcutMenu latest;public boolean visible;public int toggles;
-public java.util.function.Consumer<org.lineageos.sheng.pen.controls.PenMenuEntry> selected;
-public org.lineageos.sheng.pen.controls.PenMenuEntry[] entries;
+public java.util.function.Consumer<com.helluva.sheng.pen.controls.PenMenuEntry> selected;
+public com.helluva.sheng.pen.controls.PenMenuEntry[] entries;
 public PenShortcutMenu(android.content.Context context,android.os.Handler handler,
-java.util.function.Consumer<org.lineageos.sheng.pen.controls.PenMenuEntry> selected){latest=this;this.selected=selected;}
-public void toggle(org.lineageos.sheng.pen.controls.PenMenuEntry[] entries,float screenX,float screenY){this.entries=entries;toggles++;visible=!visible;}
+java.util.function.Consumer<com.helluva.sheng.pen.controls.PenMenuEntry> selected){latest=this;this.selected=selected;}
+public void toggle(com.helluva.sheng.pen.controls.PenMenuEntry[] entries,float screenX,float screenY){this.entries=entries;toggles++;visible=!visible;}
 public void hide(){visible=false;}}''',
     'android/graphics/Rect.java': '''package android.graphics;
 public class Rect {public float exactCenterX(){return 1524;}public float exactCenterY(){return 1016;}}''',

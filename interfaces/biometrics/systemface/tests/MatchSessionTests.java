@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.facelab;
+package com.helluva.sheng.facelab;
 
 public final class MatchSessionTests {
     private static int checks;

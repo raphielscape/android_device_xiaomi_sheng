@@ -1,4 +1,4 @@
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
@@ -16,11 +16,11 @@ import android.view.WindowManager;
 import com.android.internal.util.ScreenshotHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
-import org.lineageos.sheng.pen.controls.PenControls.Action;
-import org.lineageos.sheng.pen.controls.PenControls.Gesture;
-import org.lineageos.sheng.pen.controls.PenControlsSettings;
-import org.lineageos.sheng.pen.controls.PenAppOverrides;
-import org.lineageos.sheng.pen.controls.PenMenuEntry;
+import com.helluva.sheng.pen.controls.PenControls.Action;
+import com.helluva.sheng.pen.controls.PenControls.Gesture;
+import com.helluva.sheng.pen.controls.PenControlsSettings;
+import com.helluva.sheng.pen.controls.PenAppOverrides;
+import com.helluva.sheng.pen.controls.PenMenuEntry;
 
 public final class PenShortcutControllerTest {
     private static int checks;

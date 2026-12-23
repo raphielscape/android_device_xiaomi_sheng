@@ -20,9 +20,9 @@ filegroup {
 filegroup {
     name: "sheng-native-face-math-sources",
     srcs: [
-        "src/org/lineageos/sheng/facelab/FaceEmbedding.java",
-        "src/org/lineageos/sheng/facelab/FaceDescriptor.java",
-        "src/org/lineageos/sheng/facelab/SampleCollector.java",
+        "src/com/helluva/sheng/facelab/FaceEmbedding.java",
+        "src/com/helluva/sheng/facelab/FaceDescriptor.java",
+        "src/com/helluva/sheng/facelab/SampleCollector.java",
     ],
     visibility: ["//device/xiaomi/sheng/interfaces/biometrics/systemface/native:__pkg__"],
 }
@@ -30,10 +30,10 @@ filegroup {
 filegroup {
     name: "sheng-native-face-engine-sources",
     srcs: [
-        "src/org/lineageos/sheng/facelab/OpenCvEngine.java",
-        "src/org/lineageos/sheng/facelab/FrameMath.java",
-        "src/org/lineageos/sheng/facelab/EnrollmentFraming.java",
-        "src/org/lineageos/sheng/facelab/FaceLandmarkPose.java",
+        "src/com/helluva/sheng/facelab/OpenCvEngine.java",
+        "src/com/helluva/sheng/facelab/FrameMath.java",
+        "src/com/helluva/sheng/facelab/EnrollmentFraming.java",
+        "src/com/helluva/sheng/facelab/FaceLandmarkPose.java",
     ],
     visibility: ["//device/xiaomi/sheng/interfaces/biometrics/systemface:__pkg__"],
 }

@@ -16,7 +16,7 @@
 #include <unistd.h>
 
 namespace {
-constexpr const char* kMain = "org.lineageos.sheng.face.NativeFaceMain";
+constexpr const char* kMain = "com.helluva.sheng.face.NativeFaceMain";
 class FaceRuntime final : public android::AndroidRuntime {
   public:
     FaceRuntime(char* args, size_t length, bool test)
@@ -27,7 +27,7 @@ class FaceRuntime final : public android::AndroidRuntime {
         // Resolve the non-boot class before RuntimeInit changes the JNI caller's
         // classloader, as the pinned AOSP AppRuntime does. AndroidRuntime's
         // findClass declaration has no exported implementation.
-        jclass local = env->FindClass("org/lineageos/sheng/face/NativeFaceMain");
+        jclass local = env->FindClass("com/helluva/sheng/face/NativeFaceMain");
         LOG_ALWAYS_FATAL_IF(local == nullptr, "Native Face bootstrap class missing");
         main_ = reinterpret_cast<jclass>(env->NewGlobalRef(local));
         env->DeleteLocalRef(local);

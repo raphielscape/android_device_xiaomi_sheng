@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 import com.helluva.accessory.PenAction;
 import com.helluva.accessory.PenGesture;
@@ -8,10 +8,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.lineageos.sheng.pen.controls.PenAppOverrides;
-import org.lineageos.sheng.pen.controls.PenControls;
-import org.lineageos.sheng.pen.controls.PenControls.Action;
-import org.lineageos.sheng.pen.controls.PenControls.Gesture;
+import com.helluva.sheng.pen.controls.PenAppOverrides;
+import com.helluva.sheng.pen.controls.PenControls;
+import com.helluva.sheng.pen.controls.PenControls.Action;
+import com.helluva.sheng.pen.controls.PenControls.Gesture;
 
 /** The values that the service gives to Settings, and the values that it accepts. */
 public final class PenCapabilitiesTest {

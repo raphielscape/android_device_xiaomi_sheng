@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.sheng.faceunlock" android:sharedUserId="android.uid.system"
+    package="com.helluva.sheng.faceunlock" android:sharedUserId="android.uid.system"
     android:versionCode="4" android:versionName="0.2.2-native">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.CAMERA" />

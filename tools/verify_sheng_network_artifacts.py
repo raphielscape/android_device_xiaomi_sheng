@@ -12,11 +12,11 @@ MIUI = 'connect.rom.miui.com/generate_204'
 HICLOUD = 'connectivitycheck.platform.hicloud.com/generate_204'
 CHECKS = (
     ('system/framework/framework-res.apk', 'product/overlay/FrameworkResOverlaySheng.apk',
-     'product', ('org.lineageos.overlay.sheng.framework', 'android', 'XiaomiFrameworkResOverlay'),
+     'product', ('com.helluva.sheng.overlay.framework', 'android', 'XiaomiFrameworkResOverlay'),
      {'array/config_ntpServers': ['ntp://time.apple.com']}),
     ('system/priv-app/NetworkStack/NetworkStack.apk',
      'product/overlay/NetworkStackResOverlaySheng.apk', 'product',
-     ('org.lineageos.overlay.sheng.networkstack', 'com.android.networkstack', 'NetworkStackConfig'), {
+     ('com.helluva.sheng.overlay.networkstack', 'com.android.networkstack', 'NetworkStackConfig'), {
          'string/config_captive_portal_http_url': ['http://' + MIUI],
          'string/config_captive_portal_https_url': ['https://' + MIUI],
          'array/config_captive_portal_http_urls': ['http://' + MIUI],

@@ -9,14 +9,14 @@ import tempfile
 
 device = Path(__file__).resolve().parents[1]
 os.environ.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
-source = device/'interfaces/input/pen/common/org/lineageos/sheng/pen/charge/ChargeStatus.java'
+source = device/'interfaces/input/pen/common/com/helluva/sheng/pen/charge/ChargeStatus.java'
 acquisition_source = source.with_name('ChargeAcquisition.java')
-session_source = device/'interfaces/input/stylus/app/org/lineageos/sheng/stylus/PenChargeSession.java'
+session_source = device/'interfaces/input/stylus/app/com/helluva/sheng/stylus/PenChargeSession.java'
 work = Path(tempfile.mkdtemp(prefix='charge-state-test-'))
 test = work/'ChargeStateTest.java'
-test.write_text('''package org.lineageos.sheng.stylus;
-import org.lineageos.sheng.pen.charge.ChargeStatus;
-import org.lineageos.sheng.pen.charge.ChargeAcquisition;
+test.write_text('''package com.helluva.sheng.stylus;
+import com.helluva.sheng.pen.charge.ChargeStatus;
+import com.helluva.sheng.pen.charge.ChargeAcquisition;
 public class ChargeStateTest {
  static int checks;
  static void check(boolean condition) { ++checks; if(!condition)throw new AssertionError("check "+checks); }
@@ -143,8 +143,8 @@ jdk = Path(os.environ.get('SHENG_ROM_ROOT','/root/sheng-pixelos/android'))/'preb
 commands = []
 for argv in ([jdk/'javac','-encoding','UTF-8','-d',work/'classes',source,acquisition_source,session_source,test,
               source.with_name('PenDockPeer.java'), session_source.parents[5]/'tests/PenDockPeerTest.java'],
-             [jdk/'java','-cp',work/'classes','org.lineageos.sheng.stylus.ChargeStateTest'],
-             [jdk/'java','-cp',work/'classes','org.lineageos.sheng.stylus.PenDockPeerTest']):
+             [jdk/'java','-cp',work/'classes','com.helluva.sheng.stylus.ChargeStateTest'],
+             [jdk/'java','-cp',work/'classes','com.helluva.sheng.stylus.PenDockPeerTest']):
     result = subprocess.run(list(map(str,argv)),capture_output=True,text=True)
     commands.append(dict(argv=list(map(str,argv)),exit_code=result.returncode,stdout=result.stdout,stderr=result.stderr))
     if result.returncode: break

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.lineageos.sheng.pen.controls.PenControls;
-import org.lineageos.sheng.pen.controls.PenControls.Gesture;
-import org.lineageos.sheng.pen.controls.PenMenuEntry;
+import com.helluva.sheng.pen.controls.PenControls;
+import com.helluva.sheng.pen.controls.PenControls.Gesture;
+import com.helluva.sheng.pen.controls.PenMenuEntry;
 
 /** Gesture edge, deadline and protocol-boundary checks without synthesizing device input. */
 public final class PenButtonsTest {

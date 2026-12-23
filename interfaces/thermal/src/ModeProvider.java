@@ -1,4 +1,4 @@
-package org.lineageos.sheng.batterymodes;
+package com.helluva.sheng.batterymodes;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -9,7 +9,7 @@ import java.util.ArrayList;
 
 public final class ModeProvider extends ContentProvider {
     private static final String PREFIX = "com.android.settings.";
-    private static final String URI = "content://org.lineageos.sheng.batterymodes.settings";
+    private static final String URI = "content://com.helluva.sheng.batterymodes.settings";
     private static final String KEY = "sheng_full_charge";
     private static final String HEALTH_KEY = "sheng_battery_health";
 

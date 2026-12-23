@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lineageos.sheng.keyboard" android:versionCode="3" android:versionName="1.2">
+    package="com.helluva.sheng.keyboard" android:versionCode="3" android:versionName="1.2">
     <uses-sdk android:minSdkVersion="37" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.DISABLE_INPUT_DEVICE" />
     <uses-permission android:name="android.permission.TABLET_MODE" />

@@ -1,0 +1,11 @@
+on early-init
+    # tmpfs marker survives a daemon restart, and disappears at a real reboot.
+    mkdir /dev/sheng-stylus 0700 system system
+    restorecon_recursive /dev/sheng-stylus
+
+service vendor.sheng-stylus /vendor/bin/hw/vendor.helluva.sheng.stylus-service
+    class hal
+    user system
+    group system input
+    gentle_kill
+    interface aidl vendor.helluva.sheng.stylus.IPenController/default

@@ -1,7 +1,7 @@
 import java.util.Arrays;
 import java.util.Collections;
-import org.lineageos.sheng.transition.EmbeddedLaunchPolicy;
-import org.lineageos.sheng.transition.EmbeddedLaunchPolicy.Change;
+import com.helluva.sheng.transition.EmbeddedLaunchPolicy;
+import com.helluva.sheng.transition.EmbeddedLaunchPolicy.Change;
 
 public final class EmbeddedLaunchPolicyTest {
     private static boolean run(String device, String remote, int type, Change... changes) {

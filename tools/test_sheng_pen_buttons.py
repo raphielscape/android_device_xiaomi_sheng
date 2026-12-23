@@ -27,12 +27,12 @@ def main():
     snapshot = lambda: {p.relative_to(device).as_posix(): digest(p)
         for root in (stylus, device/'interfaces/input/pen') for p in sorted(root.rglob('*')) if p.is_file()}
     before = snapshot()
-    sources = [common/'org/lineageos/sheng/pen/controls/PenControls.java',
-               common/'org/lineageos/sheng/pen/controls/PenMenuEntry.java',
-               stylus/'src/org/lineageos/sheng/stylus/PenCardGesture.java',
-               stylus/'src/org/lineageos/sheng/stylus/PenButtonState.java',
-               stylus/'src/org/lineageos/sheng/stylus/PenFeatureCommands.java',
-               stylus/'src/org/lineageos/sheng/stylus/PenWakeGate.java',
+    sources = [common/'com/helluva/sheng/pen/controls/PenControls.java',
+               common/'com/helluva/sheng/pen/controls/PenMenuEntry.java',
+               stylus/'src/com/helluva/sheng/stylus/PenCardGesture.java',
+               stylus/'src/com/helluva/sheng/stylus/PenButtonState.java',
+               stylus/'src/com/helluva/sheng/stylus/PenFeatureCommands.java',
+               stylus/'src/com/helluva/sheng/stylus/PenWakeGate.java',
                stylus/'tests/PenButtonsTest.java']
     receipt = dict(date_utc=datetime.now(timezone.utc).isoformat(), passed=False,
                    source_sha256=before, hardware_gestures_verified=False,
@@ -42,7 +42,7 @@ def main():
                                 *map(str, sources)], capture_output=True, text=True, timeout=60)
         (out/'javac.log').write_text(build.stdout+build.stderr); build.check_returncode()
         result = subprocess.run([str(jdk/'java'), '-cp', str(work/'classes'),
-                                 'org.lineageos.sheng.stylus.PenButtonsTest'], capture_output=True, text=True, timeout=30)
+                                 'com.helluva.sheng.stylus.PenButtonsTest'], capture_output=True, text=True, timeout=30)
         (out/'tests.log').write_text(result.stdout+result.stderr); result.check_returncode()
         assert before == snapshot()
         receipt.update(passed=True, assertions=int(re.search(r'pen_button_checks=(\d+)', result.stdout)[1]),

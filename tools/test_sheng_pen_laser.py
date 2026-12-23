@@ -45,15 +45,15 @@ for name, contents in fixtures.items():
     path = work / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(contents)
-actual = [source / 'app/org/lineageos/sheng/stylus/PenLaserView.java',
-          source / 'app/org/lineageos/sheng/stylus/PenShortcutController.java',
-          source / 'app/org/lineageos/sheng/stylus/PenAppRouting.java',
-          source / 'src/org/lineageos/sheng/stylus/PenButtonState.java',
-          source / 'src/org/lineageos/sheng/stylus/PenModel.java',
-          source / 'app/org/lineageos/sheng/stylus/PenInputIdentity.java',
-          source.parent / 'pen/common/org/lineageos/sheng/pen/controls/PenControls.java',
-          source.parent / 'pen/common/org/lineageos/sheng/pen/controls/PenAppOverrides.java',
-          source.parent / 'pen/common/org/lineageos/sheng/pen/controls/PenMenuEntry.java',
+actual = [source / 'app/com/helluva/sheng/stylus/PenLaserView.java',
+          source / 'app/com/helluva/sheng/stylus/PenShortcutController.java',
+          source / 'app/com/helluva/sheng/stylus/PenAppRouting.java',
+          source / 'src/com/helluva/sheng/stylus/PenButtonState.java',
+          source / 'src/com/helluva/sheng/stylus/PenModel.java',
+          source / 'app/com/helluva/sheng/stylus/PenInputIdentity.java',
+          source.parent / 'pen/common/com/helluva/sheng/pen/controls/PenControls.java',
+          source.parent / 'pen/common/com/helluva/sheng/pen/controls/PenAppOverrides.java',
+          source.parent / 'pen/common/com/helluva/sheng/pen/controls/PenMenuEntry.java',
           source / 'tests/PenLaserViewTest.java', source / 'tests/PenShortcutControllerTest.java']
 framework = java.parents[4] / os.environ.get('OUT_DIR', 'out') / ('soong/.intermediates/frameworks/base/'
                              'framework-minus-apex/android_common/combined/framework.jar')
@@ -71,13 +71,13 @@ try:
     receipt['compile_output'] = result.stdout + result.stderr
     result.check_returncode()
     result = subprocess.run([str(java / 'java'), '-cp', classpath,
-                             'org.lineageos.sheng.stylus.PenLaserViewTest'],
+                             'com.helluva.sheng.stylus.PenLaserViewTest'],
                             text=True, capture_output=True, timeout=60)
     receipt['stdout'] = result.stdout
     receipt['stderr'] = result.stderr
     result.check_returncode()
     result = subprocess.run([str(java / 'java'), '-cp', classpath,
-                             'org.lineageos.sheng.stylus.PenShortcutControllerTest'],
+                             'com.helluva.sheng.stylus.PenShortcutControllerTest'],
                             text=True, capture_output=True, timeout=60)
     receipt['controller_stdout'] = result.stdout
     receipt['controller_stderr'] = result.stderr

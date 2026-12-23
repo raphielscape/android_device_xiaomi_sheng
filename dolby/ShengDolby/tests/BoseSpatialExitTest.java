@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.dolby;
+package com.helluva.sheng.dolby;
 
-import static org.lineageos.sheng.dolby.BoseSpatialExit.Step.*;
+import static com.helluva.sheng.dolby.BoseSpatialExit.Step.*;
 
 /** Exercise the picker handoff while membership persistence and route callbacks arrive separately. */
 public final class BoseSpatialExitTest {

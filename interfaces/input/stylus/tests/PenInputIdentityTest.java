@@ -1,4 +1,4 @@
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 public final class PenInputIdentityTest {
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     public static void main(String[] args) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.face;
+package com.helluva.sheng.face;
 
 import android.hardware.keymaster.HardwareAuthToken;
 import android.hardware.keymaster.HardwareAuthenticatorType;

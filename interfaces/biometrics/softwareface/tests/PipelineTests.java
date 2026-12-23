@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.facelab;
+package com.helluva.sheng.facelab;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;

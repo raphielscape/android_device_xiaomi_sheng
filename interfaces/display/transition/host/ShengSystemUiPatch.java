@@ -21,7 +21,7 @@ import java.util.zip.ZipOutputStream;
 /** Builds from this invocation's SystemUI outputs; never edits a platform source file. */
 public final class ShengSystemUiPatch {
     private static final String HANDLER = "com/android/wm/shell/transition/RemoteTransitionHandler.class";
-    private static final String BRIDGE = "org/lineageos/sheng/transition/EmbeddedTransitionBridge";
+    private static final String BRIDGE = "com/helluva/sheng/transition/EmbeddedTransitionBridge";
     private static byte[] instrument(byte[] data) {
         ClassWriter writer = new ClassWriter(0);
         int[] patched = {0};

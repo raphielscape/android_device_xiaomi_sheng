@@ -556,7 +556,7 @@ PRODUCT_COPY_FILES += \
     $(foreach product,00a1 00a2 00a3 00a4,$(LOCAL_PATH)/interfaces/input/keyboard/idc/Vendor_15d9_Product_$(product).idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/Vendor_15d9_Product_$(product).idc)
 
 # Persistent pen transport with the frozen vendor control interface.
-PRODUCT_PACKAGES += ShengStylus vendor.lineage.sheng.stylus-service
+PRODUCT_PACKAGES += ShengStylus vendor.helluva.sheng.stylus-service
 
 PRODUCT_COPY_FILES += \
     $(foreach product,4d80 3280 5081 3281,$(LOCAL_PATH)/configs/keylayout/sheng-pen-companion.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/Vendor_0022_Product_$(product).kl)

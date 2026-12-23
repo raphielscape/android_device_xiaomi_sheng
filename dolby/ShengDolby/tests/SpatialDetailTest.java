@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.dolby;
+package com.helluva.sheng.dolby;
 
 /** A zero hint enables the OReality detail switch. Other values identify its subtitle. */
 public final class SpatialDetailTest {

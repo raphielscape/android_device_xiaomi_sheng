@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.sheng.stylus;
+package com.helluva.sheng.stylus;
 
 /** Stock packet fixtures and namespace/model boundaries; no hardware acceptance. */
 public final class PenProtocolOfflineTest {

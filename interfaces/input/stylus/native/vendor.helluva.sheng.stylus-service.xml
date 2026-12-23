@@ -1,0 +1,7 @@
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>vendor.helluva.sheng.stylus</name>
+        <version>1</version>
+        <fqname>IPenController/default</fqname>
+    </hal>
+</manifest>
