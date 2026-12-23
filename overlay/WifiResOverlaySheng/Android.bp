@@ -8,3 +8,12 @@ runtime_resource_overlay {
     name: "WifiResOverlaySheng",
     device_specific: true,
 }
+
+// The same values for the module that Google signs. Its package has a different name.
+runtime_resource_overlay {
+    name: "WifiGoogleResOverlaySheng",
+    manifest: "AndroidManifest-google.xml",
+    resource_dirs: ["res"],
+    sdk_version: "current",
+    device_specific: true,
+}
