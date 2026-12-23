@@ -45,6 +45,11 @@
     <bool name="config_media_vibration_supported">false</bool>
     <bool name="config_show_vibrate_input_devices">false</bool>
 
+    <!-- sheng has no modem: no emergency calls, no SIM card and no text messages that cost money -->
+    <bool name="config_show_emergency_settings">false</bool>
+    <bool name="config_show_sim_info">false</bool>
+    <bool name="config_show_premium_sms">false</bool>
+
     <!-- Whether to show Smooth Display feature in Settings Options -->
     <bool name="config_show_smooth_display">true</bool>
 
