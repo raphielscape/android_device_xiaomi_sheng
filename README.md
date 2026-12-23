@@ -1,8 +1,8 @@
-# Xiaomi Pad 6S Pro 12.4 (`sheng`) device tree
+# Xiaomi Pad 6S Pro 12.4 (`sheng`)
 
-Android 17 device tree for helluvaOS, on AOSP. See the [build guide](BUILD.md).
+This is the Android 17 device tree for the Xiaomi Pad 6S Pro 12.4. It builds helluvaOS, or plain AOSP for the same tablet.
 
-## [Hardware specifications](https://www.mi.com/global/product/xiaomi-pad-6s-pro-124/specs/)
+## Hardware
 
 | Item | Specification |
 | --- | --- |
@@ -21,8 +21,12 @@ Android 17 device tree for helluvaOS, on AOSP. See the [build guide](BUILD.md).
 | Dimensions and weight | 278.70 × 191.58 × 6.26 mm; 590 g |
 | Factory OS | Xiaomi HyperOS based on Android 14 |
 
+Xiaomi has the [full specifications](https://www.mi.com/global/product/xiaomi-pad-6s-pro-124/specs/).
+
 ## Source layout
 
-- This tree: `device/xiaomi/sheng`
-- Proprietary files: `vendor/xiaomi/sheng`
-- Prebuilt ACK 6.18.39 Android 17 kernel: `device/xiaomi/sheng-kernels/6.18`
+This repository goes to `device/xiaomi/sheng`. It also needs the proprietary files in `vendor/xiaomi/sheng` and the prebuilt 6.18 kernel in `device/xiaomi/sheng-kernels/6.18`.
+
+## Build
+
+See [BUILD.md](BUILD.md).

@@ -1,37 +1,53 @@
-# Building for Xiaomi Pad 6S Pro (`sheng`)
+# Building for the Xiaomi Pad 6S Pro (`sheng`)
 
 ## Products
 
-| Lunch target | Contents |
-| --- | --- |
-| `aosp_sheng-cp4a-userdebug` | AOSP and the device. It builds without `vendor/helluva`. Use it to find out if a fault is in the device tree or in the ROM. |
-| `helluva_sheng-cp4a-userdebug` | helluvaOS for development. |
-| `helluva_sheng-cp4a-user` | helluvaOS for release. Do not give `userdebug` builds to users. |
+- `helluva_sheng` is helluvaOS.
+- `aosp_sheng` is AOSP with only the device support. It does not need `vendor/helluva`. Use it to find out if a problem comes from the device tree or from helluvaOS.
 
-`dual-abi.mk` and `aosp_sheng.mk` stack the platform layers in the order of the Pixel products. The generic system image must not contain device files: the build stops if a device makefile installs a file to `system`. Install device files to `vendor`, `odm`, `system_ext` or `product`.
+Both have a `userdebug` variant for development and a `user` variant. Give only `user` builds to users.
 
 ## Sources
 
-The base is AOSP `android-17.0.0_r2`, build `CP4A.261205.010`. The organization repositories are private, so Git needs an account with access. Install Git LFS first.
+The base is AOSP `android-17.0.0_r2`. Install Git LFS, then initialize the tree:
 
 ```sh
-repo init -u https://github.com/helluvaOS/platform_manifest -b Crimson -m sheng.xml --git-lfs
+repo init -u https://github.com/helluvaOS/platform_manifest -b Crimson --git-lfs
+```
+
+The platform manifest does not contain this device. Before you sync, add a manifest to `.repo/local_manifests` with the projects of `snippets/sm8550.xml` from the platform manifest, and with these paths:
+
+- `device/xiaomi/sheng`
+- `device/xiaomi/sheng-kernels`
+- `hardware/xiaomi`
+- `vendor/xiaomi/sheng`
+
+`vendor/gms` and `vendor/google_modules` are on our GitLab, and you need an account to sync them. They are optional. Without an account, add a `remove-project` entry for each to your local manifest:
+
+```xml
+<remove-project name="platform_vendor_gms" />
+<remove-project name="platform_vendor_google_modules" />
+```
+
+Then sync the tree and prepare the vendor files:
+
+```sh
 repo sync -c -j8
 python3 device/xiaomi/sheng/tools/postprocess_vendor.py vendor/xiaomi/sheng
 ```
 
-The vendor repository holds extracted files. `postprocess_vendor.py` removes the entries that `proprietary-files.txt` does not list and applies the build changes. You can run it again without effect.
-
-There are no patches to apply. Changes to other projects are commits in the organization repositories.
+Run the last command again after each update of `vendor/xiaomi/sheng` or `proprietary-files.txt`. It is safe to run it more than once.
 
 ## Kernel
 
-The platform build does not build the kernel. It uses the package in `device/xiaomi/sheng-kernels/6.18`. Set `SHENG_KERNEL_DIR` to test another package. To make a package from the product output of a kernel build:
+The platform build uses the prebuilt kernel in `device/xiaomi/sheng-kernels/6.18`. Set `SHENG_KERNEL_DIR` to use another kernel package. After a kernel build, make a new package from its product output:
 
 ```sh
 python3 device/xiaomi/sheng/tools/package_sheng_kernel.py --product-out DIR \
     --headers DIR --dtb FILE --dtbo FILE --out device/xiaomi/sheng-kernels/6.18
 ```
+
+`--headers` is the cleaned `usr/include` directory of the kernel build.
 
 ## Build
 
@@ -41,25 +57,28 @@ lunch helluva_sheng-cp4a-userdebug
 m
 ```
 
-Soong analysis needs about 40 GiB of memory. On a smaller host, set `GOMEMLIMIT` for `soong_build` and add swap. Ninja jobs need about 2 GiB each.
+Soong needs about 40 GiB of memory to analyze the tree. On a smaller host, add swap and set `GOMEMLIMIT` for `soong_build`. Allow about 2 GiB for each Ninja job.
 
-For a release, build `helluva_sheng-cp4a-user` and follow `vendor/helluva/README.md`.
+The build stops if a device makefile installs a file to `system`. Use `vendor`, `odm`, `system_ext` or `product` instead.
+
+For a release, build `helluva_sheng-cp4a-user` and follow the release steps in `vendor/helluva/README.md`.
 
 ## VINTF
 
-The build checks the built kernel version and config during OTA packaging. The Android 17 ACK 6.18 kernel targets FCM `202604` independently of the device HAL manifest. The device manifest does not set the kernel level: `interfaces/kernel/6.18/gki-release.config` gives the kernel the GKI release `6.18.39-android17-6-sheng`, and libvintf reads FCM `202604` from it on the device and during OTA packaging. Keep the fragment equal to `BRANCH` and `KMI_GENERATION` in the kernel's `build.config.constants`.
+The device manifests declare target FCM level 8, and the shipping API level is 34. The kernel has its own FCM level, 202604. It is not in a manifest: libvintf reads it from the kernel release, for example `6.18.39-android17-6-sheng`. If you change the kernel branch or its KMI generation, also change `interfaces/kernel/6.18/gki-release.config`, or the OTA package can fail its compatibility check.
 
-The device HAL manifests declare target FCM `8` and shipping API `34`. Compatibility adapters keep existing vendor and hardware integrations working:
+Several HALs in `interfaces` adapt the stock vendor code to the interfaces that Android 17 expects: Gatekeeper, Bluetooth audio, the graphics allocator and the composer.
 
-- **Gatekeeper (`interfaces/biometrics/gatekeeper/`):** Serves AIDL `IGatekeeper/default` v1 over the stock QTI TEE backend, preserving password handles, secure user IDs, retry timeouts, and signed hardware auth tokens.
-- **Bluetooth Audio (`interfaces/bluetooth/audio/`):** Serves AIDL `IBluetoothAudioProviderFactory/default` v3 from the audio HAL service, forwarding to the QTI v2 offload provider while filtering v3-only latency modes and rejecting v3-only LE codecs.
-- **Graphics Allocator (`interfaces/display/gralloc/`):** Serves AIDL `IAllocator/default` v1 over `QtiAllocator` and provides a passthrough `vendor.qti.hardware.display.allocator@4.0` shim for legacy camera and sensor clients without declaring HIDL `IAllocator` 4.0.
-- **Graphics Composer (`interfaces/display/composer/`):** Serves Composer3 AIDL `IComposer/default` v2 over Sheng's `HWCSession` backend alongside `DisplayConfigAIDL` v14 and the vendor display HIDL services.
+## Test
 
-Verify assembled target-files with `check_target_files_vintf` during a full ROM build. On hardware, test PIN unlock and throttling, A2DP offload playback, camera capture, and display rotation and refresh-rate switching.
+`check_target_files_vintf` checks the HAL manifests, the kernel version and the kernel config against the framework. The build runs it when it makes the OTA package.
 
-## Feature checks
+On the tablet, test these after a change to the HALs or the vendor files:
 
-- **LHDC V5:** The normal build installs the audio policy but leaves out the Bluetooth V5 patches and generated QTI interface. See the [LHDC build guide](bluetooth/lhdcv5/README.md).
-- **Camera:** Test preview interleaved with full-resolution JPEG requests, check the JPEG dimensions, and measure the recorded frame rate for 60 fps modes.
-- **Stylus:** Test drawing, the two buttons and the pen page of Settings at 120 Hz.
+- PIN unlock, and the delay after wrong PINs
+- Bluetooth A2DP playback with offload
+- Display rotation and refresh rate changes
+- Camera preview while you take full-resolution photos, the size of the photos, and the frame rate of 60 fps video
+- Drawing with the pen at 120 Hz, its two buttons, and the pen page in Settings
+
+LHDC V5 does not work in a normal build. See [bluetooth/lhdcv5](bluetooth/lhdcv5/README.md).
