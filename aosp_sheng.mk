@@ -12,10 +12,14 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_vendor.mk)
 
 # The parts of aosp_product.mk for a tablet. sheng has no modem, so it does not need the telephony
 # product with the phone and message apps.
+# A product with its own sounds sets SHENG_AOSP_SOUNDS to false. The first copy of a file wins, so the AOSP
+# sounds would otherwise replace sounds with the same name.
+ifneq ($(SHENG_AOSP_SOUNDS),false)
 $(call inherit-product-if-exists, frameworks/base/data/sounds/AllAudio.mk)
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.config.ringtone?=Ring_Synth_04.ogg \
     ro.config.notification_sound?=pixiedust.ogg
+endif
 PRODUCT_PACKAGES += \
     initial-package-stopped-states-aosp.xml \
     PhotoTable \
