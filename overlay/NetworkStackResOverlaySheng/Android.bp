@@ -8,6 +8,7 @@ runtime_resource_overlay {
 // The same values for the module that Google signs. Its package has a different name.
 runtime_resource_overlay {
     name: "NetworkStackGoogleResOverlaySheng",
+    overrides: ["NetworkStackResOverlaySheng"],
     manifest: "AndroidManifest-google.xml",
     resource_dirs: ["res"],
     sdk_version: "current",

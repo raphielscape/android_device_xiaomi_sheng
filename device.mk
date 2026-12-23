@@ -320,12 +320,10 @@ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
 PRODUCT_PACKAGES += \
     FrameworkResOverlaySheng \
     NetworkStackResOverlaySheng \
-    NetworkStackGoogleResOverlaySheng \
     SystemUIResOverlaySheng \
     SettingsProviderResOverlaySheng \
     SettingsResOverlaySheng \
-    WifiResOverlaySheng \
-    WifiGoogleResOverlaySheng
+    WifiResOverlaySheng
 
 # Partitions
 PRODUCT_PACKAGES += \
