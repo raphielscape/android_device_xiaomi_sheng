@@ -8,7 +8,7 @@ ro.audio.stereo_spatialization_binaural_enabled=true
 # Bluetooth
 bluetooth.auto_connect_profiles.enabled=true
 bluetooth.core.le.max_number_of_concurrent_connections=10
-bluetooth.device.class_of_device=90,2,12
+bluetooth.device.class_of_device=90,65,16
 bluetooth.leaudio.dual_bidirection_swb.supported=true
 bluetooth.profile.pan.nap.enabled=true
 bluetooth.profile.pan.panu.enabled=true
