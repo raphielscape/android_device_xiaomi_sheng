@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # AOSP on sheng: the platform layers in the order of the Pixel products, then the device.
-$(call inherit-product, device/xiaomi/sheng/dual-abi.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_system.mk)
 
 # The device and vendor makefiles must not add files to the generic system image.

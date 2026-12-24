@@ -24,7 +24,6 @@ BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := \
 BOARD_RECOVERY_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES)
 BOARD_RECOVERY_KERNEL_MODULES_LOAD := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD)
 
-# SM8550 permits AArch32 EL0 only on some of its cores.
-BOARD_KERNEL_CMDLINE += sched_proxy_exec=0 allow_mismatched_32bit_el0
+BOARD_KERNEL_CMDLINE += sched_proxy_exec=0
 # mkbootimg uses its last --cmdline. Recovery turns off the boot-only logger.
 BOARD_RECOVERY_MKBOOTIMG_ARGS = $(BOARD_MKBOOTIMG_ARGS) --cmdline "$(INTERNAL_KERNEL_CMDLINE) sheng_bootlog.enable=0 sheng_bootlog.test_timeout=0"
