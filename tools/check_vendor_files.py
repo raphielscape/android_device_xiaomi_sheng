@@ -34,6 +34,9 @@ REPLACED_BY = {
 KNOWN = {
     'odm/etc/dolby/dax-default.xml': 'aosp_sheng.mk installs configs/audio/dax-default.xml',
     'odm/firmware/n81a_nova_thp_config.ini': 'aosp_sheng.mk installs configs/touch/n81a_nova_thp_config.ini',
+    'odm/lib/libXMFaceFocus.so': 'a 64-bit file in the 32-bit folder, the same file is in odm/lib64',
+    'odm/lib/libmiaio_aio_inst_seg.so': 'a 64-bit file in the 32-bit folder, the same file is in odm/lib64',
+    'odm/lib/libmialgo_ai_vision.so': 'a 64-bit file in the 32-bit folder, the same file is in odm/lib64',
 }
 
 
