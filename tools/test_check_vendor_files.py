@@ -75,6 +75,19 @@ class VendorFilesTest(unittest.TestCase):
         self.assertEqual(self.problems(), ['vendor/a.so: not in the image',
                                            f'vendor/new.so: not in {check.VENDOR}'])
 
+    def test_arm32_library_must_not_be_in_the_image(self):
+        header = '\x7fELF\x01' + '\0' * 13 + '\x28\0'
+        self.put(f'{check.BLOBS}/vendor/a.so', header)
+        self.put(f'{check.PRODUCT}/vendor/a.so', header)
+        self.assertEqual(self.problems(), ['vendor/a.so: a 32-bit library in a 64-bit image'])
+        Path(check.PRODUCT, 'vendor/a.so').unlink()
+        self.assertEqual(self.problems(), [])
+
+    def test_dsp_library_must_be_in_the_image(self):
+        self.put(f'{check.BLOBS}/vendor/a.so', '\x7fELF\x01' + '\0' * 13 + '\x7f\0')
+        Path(check.PRODUCT, 'vendor/a.so').unlink()
+        self.assertEqual(self.problems(), ['vendor/a.so: not in the image'])
+
     def test_a_new_signature_is_no_difference(self):
         for name, signature in (('a.apk', '1'), ('b.apk', '2')):
             with zipfile.ZipFile(name, 'w') as package:

@@ -34,10 +34,14 @@ REPLACED_BY = {
 KNOWN = {
     'odm/etc/dolby/dax-default.xml': 'aosp_sheng.mk installs configs/audio/dax-default.xml',
     'odm/firmware/n81a_nova_thp_config.ini': 'aosp_sheng.mk installs configs/touch/n81a_nova_thp_config.ini',
-    'odm/lib/libXMFaceFocus.so': 'the camera provider has 64 bits only',
-    'odm/lib/libmiaio_aio_inst_seg.so': 'the camera provider has 64 bits only',
-    'odm/lib/libmialgo_ai_vision.so': 'the camera provider has 64 bits only',
 }
+
+
+def is_arm32_library(path):
+    """The image has no 32-bit ARM libraries. The 32-bit programs of the DSP are not for ARM."""
+    with path.open('rb') as file:
+        header = file.read(20)
+    return path.suffix == '.so' and header[:5] == b'\x7fELF\x01' and header[18:20] == b'\x28\x00'
 
 
 def listed_files(text):
@@ -89,6 +93,12 @@ def main():
         count += 1
         if not blob.is_file():
             problems.append(f'{path}: not in {VENDOR}')
+            continue
+        if is_arm32_library(blob):
+            if os.path.lexists(image):
+                problems.append(f'{path}: a 32-bit library in a 64-bit image')
+            else:
+                expected['a 32-bit library, the image has 64 bits only'] += 1
             continue
         if image.is_file() and contents(blob) == contents(image):
             continue
