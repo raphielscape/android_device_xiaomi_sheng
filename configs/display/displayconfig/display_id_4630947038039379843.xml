@@ -1,6 +1,19 @@
 <?xml version='1.0' encoding='utf-8'?>
 <displayConfiguration>
     <name>sheng built-in display</name>
+    <!-- The scaled resolution keeps the size of the content: 400 * 1520 / 2032 = 299. -->
+    <densityMapping>
+        <density>
+            <width>1520</width>
+            <height>2280</height>
+            <density>299</density>
+        </density>
+        <density>
+            <width>2032</width>
+            <height>3048</height>
+            <density>400</density>
+        </density>
+    </densityMapping>
     <autoBrightness enabled="true">
         <brighteningLightDebounceMillis>4000</brighteningLightDebounceMillis>
         <darkeningLightDebounceMillis>8000</darkeningLightDebounceMillis>
