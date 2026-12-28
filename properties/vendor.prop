@@ -141,15 +141,15 @@ debug.egl.hw=0
 # Reuse unchanged GPU composites. Keep GPU backpressure off: on sheng,
 # enabling it regresses app-drawer and app-launch animations at 120 Hz.
 debug.sf.disable_client_composition_cache=0
-# Stock HyperOS work durations. A frame presents on time when SurfaceFlinger's
-# wake delay, its work and the composer's ~2 ms kick-off margin fit the sf
-# duration. At 120 Hz the traced work was 1.9 ms at p50 and 5.9 ms at p99, so
-# 4-6 ms budgets left 9% of frames late or dropped; 10.5 ms leaves 0.2% short
-# of margin. WorkDuration aligns durations longer than one VSYNC period.
+# The app durations are from stock HyperOS. The sf duration is two VSYNC periods
+# at 144 Hz. A frame presents on time when SurfaceFlinger's wake delay, its work
+# and the composer's margin fit the sf duration. With the stock 10.5 ms, one
+# late frame kept the next frames late: 36-53% of the frames at 144 Hz were
+# late, and below 1% are late with 13.9 ms. An on-time frame shows 3.4 ms later.
 debug.sf.early.app.duration=13666666
-debug.sf.early.sf.duration=10500000
+debug.sf.early.sf.duration=13888888
 debug.sf.earlyGl.app.duration=13666666
-debug.sf.earlyGl.sf.duration=10500000
+debug.sf.earlyGl.sf.duration=13888888
 debug.sf.enable_advanced_sf_phase_offset=1
 debug.sf.enable_gl_backpressure=0
 debug.sf.enable_hwc_vds=0
@@ -157,7 +157,7 @@ debug.sf.frame_rate_multiple_threshold=120
 debug.sf.hw=0
 debug.sf.latch_unsignaled=1
 debug.sf.late.app.duration=13666666
-debug.sf.late.sf.duration=10500000
+debug.sf.late.sf.duration=13888888
 debug.sf.predict_hwc_composition_strategy=0
 debug.sf.treat_170m_as_sRGB=1
 # Apply the explicit app/SF work budgets above to the display scheduler.
