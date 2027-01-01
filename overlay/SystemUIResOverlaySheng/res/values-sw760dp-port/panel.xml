@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Separate notification and Quick Settings panels in portrait. Without this,
+     SystemUI caps each panel at half of the screen width. -->
+<resources>
+    <bool name="config_isFullWidthShade">true</bool>
+    <integer name="quick_settings_dual_shade_num_columns">6</integer>
+</resources>
