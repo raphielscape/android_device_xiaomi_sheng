@@ -203,3 +203,4 @@ DEVICE_MANIFEST_FILE := \
 include vendor/xiaomi/sheng/BoardConfigVendor.mk
 
 include $(DEVICE_PATH)/BoardConfig-kernel.mk
+include hardware/helluva/gnss/BoardConfigGnss.mk

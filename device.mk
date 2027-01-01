@@ -575,3 +575,6 @@ PRODUCT_PACKAGES += \
 # ShengDolby selects the ViPER insert for the active media output.
 PRODUCT_PACKAGES += libsheng_viper_re
 $(call inherit-product, device/xiaomi/sheng/interfaces/compat/viper/cure-product.mk)
+
+# The tablet has no GNSS chip. Take the location from an external receiver.
+$(call inherit-product, hardware/helluva/gnss/gnss.mk)
