@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Separate notification and Quick Settings panels use the full width in portrait. sw600dp, so
+     that it applies at each Display size. -->
+<resources>
+    <bool name="config_dualShadeWidePortraitPanels">true</bool>
+    <integer name="quick_settings_dual_shade_num_columns">6</integer>
+</resources>
