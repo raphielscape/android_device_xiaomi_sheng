@@ -42,7 +42,18 @@ TARGET_NO_BOOTLOADER := true
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/configs/config.fs
 
 # Snapdragon 8 Gen 2
-include hardware/qcom-caf/common/kalama/BoardConfig.mk
+TARGET_BOARD_PLATFORM := kalama
+TARGET_BOOTLOADER_BOARD_NAME := kalama
+BOARD_USES_QCOM_HARDWARE := true
+AUDIO_FEATURE_ENABLED_AGM_HIDL := true
+AUDIO_FEATURE_ENABLED_GEF_SUPPORT := true
+AUDIO_FEATURE_ENABLED_INSTANCE_ID := true
+AUDIO_FEATURE_ENABLED_KEEP_ALIVE := true
+AUDIO_FEATURE_ENABLED_PAL_HIDL := true
+AUDIO_FEATURE_ENABLED_SVA_MULTI_STAGE := true
+$(call soong_config_set,android_hardware_audio,run_64bit,true)
+include hardware/qcom-caf/common/BoardConfigQcom.mk
+include device/qcom/sepolicy_vndr/sm8550/SEPolicy.mk
 
 # Kernel
 BOARD_KERNEL_BASE        := 0x00000000

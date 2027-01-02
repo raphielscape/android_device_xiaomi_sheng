@@ -7,7 +7,7 @@ LOCAL_PATH := device/xiaomi/sheng
 #
 
 # Snapdragon 8 Gen 2
-$(call inherit-product, hardware/qcom-caf/common/kalama/product.mk)
+$(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 # sheng uses the SM8550 CAF BSP; these legacy AOSP Qualcomm namespaces
 # reference interfaces removed from Android 17 and are not this board's HALs.
