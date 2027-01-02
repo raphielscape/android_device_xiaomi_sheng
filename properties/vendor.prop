@@ -201,6 +201,10 @@ vendor.mm.enable.qcom_parser=16777215
 # OEM unlock
 ro.oem_unlock_supported=1
 
+# Power
+# CPU and GPU headroom for games (ADPF)
+ro.vendor.powerhal.headroom=true
+
 # Perf
 # Stock blobs such as fingerprint.fpc.so dlopen this library to resolve
 # perf_hint. It is the no-op libqti-perfd-client shim; without the name the
