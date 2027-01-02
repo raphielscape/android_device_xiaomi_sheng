@@ -209,7 +209,6 @@ ro.vendor.extension_library=libqti-perfd-client.so
 
 # Power
 vendor.power.pasr.enabled=true
-vendor.powerhal.disp.idle_support=false
 debug.sf.enable_adpf_cpu_hint=true
 
 # PSI
